@@ -1,33 +1,31 @@
 # CaissaMinds Handoff Log
 
-- **Branch:** `merge/integration` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-integration`)
-- **Commit:** `3cb5ef59530d549f6c9cff50c364dbf4a09e3814` (`Merge pull request #2 from AishwaryaSingh123/backup/current-work`)
+- **Branch:** `feat/cpp-replay-detector` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-a`)
+- **Base:** `merge/integration` (`c8725c3`)
+- **Testing Team commit:** `9a6c0aa` (`docs/tests/part-a.md` — original FAIL verdict exposing DEFECT-1 & DEFECT-2)
 - **Workspace checkout:** `remake` (`e134efa`) — left untouched with 9 untracked paths and uncommitted `master-parallel.md`
-- **Archive branch:** `origin/legacy-main` (`7894035 First commit`) — unrelated history, preserved as archive only
 
-## Done
-- Stage 0.1: Confirmed `fix/post-backup` (`d590a38`) merged into `backup/current-work` (`baab47a`) via PR #1.
-- Stage 0.2: Recorded test baseline (see below).
-- Stage 0.3: `merge/integration` exists locally and on `origin`, fast-forwarded to `origin/main` (`3cb5ef5`).
-- Stage 0.4: Confirmed `origin/main` (`3cb5ef5`) and `origin/merge/integration` (`baab47a`) are **RELATED** (identical trees; fast-forward). Old `First commit` (`7894035`) is on `origin/legacy-main`.
-- Stage 0.5 (draft, uncommitted): Added `.gitignore` exceptions for `docs/design/*.md` and `docs/tests/*.md`, drafted `docs/design/contracts.md`, and created this `docs/design/handoff.md`.
+## Done (Defect Fixes — Local, Not Pushed)
+- **DEFECT-1 (HIGH) fixed:** Added `ReplayAttackDetector.check_bytes(payload, source_ip, connection_id, timestamp)` hashing raw bytes directly (no `latin1`/UTF-8 transcoding). `check_message()` delegates to `check_bytes()`. Updated `offline_replay.py` and `test_replay_parity.py` to use `check_bytes()` and added non-ASCII `b"\x80\xff\xfe\x00replay"` to the parity test.
+- **DEFECT-2 (MEDIUM) fixed:** Strict `endptr` / `errno` / `isfinite` / sign validation for `--window`, `--max-hashes`, and `--max-entry-bytes` in `native/replay/src/main.cpp`.
+- **DEFECT-3 (LOW) fixed:** Fractional `window_seconds` preserved via per-instance `window_seconds` on `ReplayAttackDetector`.
+- **DEFECT-4 (LOW) fixed:** Unknown `REPLAY_ENGINE` logs a warning and sets `fallback_used=True` (updated `test_invalid_replay_engine_falls_through_to_python` to assert `True` + warning).
+- **DEFECT-6 (LOW) fixed:** Removed module-global mutation of `REPLAY_WINDOW_SECONDS` / `MAX_HASHES` in `offline_replay.py`.
 
-## Test Baseline (from `d590a38`, Python 3.14.2, Windows)
-- Fresh clone (no `.env`, no `bin/stockfish.exe`, `--only-binary=:all:`):
-  - `pip install -r backend/requirements.txt -r security/admin_panel/requirements.txt -r security/complete/requirements.txt` → exit `0`
-  - `frontend`: `npm ci --no-audit --no-fund` + `npx tsc --noEmit` → exit `0` (14 packages)
-  - `pytest security/complete/tests/` → **5 passed, 0 failed**
-  - `pytest tests/` → **206 passed, 0 failed, 5 skipped** (4 Stockfish without `bin/stockfish.exe` + 1 LCZero without `lc0`)
-- Local workspace (with `bin/stockfish.exe` present):
-  - `pytest tests/` → **210 passed, 0 failed, 1 skipped** (LCZero absent)
+## Verification Results
+- **WSL2 Ubuntu (`g++ 15.2.0`, `cmake 4.2.3`, `libpcap 1.10.6`, `OpenSSL 3.5.5`):**
+  - Release CMake + `ctest`: `100% tests passed, 0 tests failed out of 1` (0.01s)
+  - ASan + UBSan CMake + `ctest`: `100% tests passed, 0 tests failed out of 1` (0.07s)
+  - Invalid CLI args (`--window nan|abc|-1`, `--max-hashes -1|0`, `--max-entry-bytes abc`): all exit `2` (`CLI_CHECKS_OK`)
+  - End-to-end Python ↔ C++ parity (14 analyzed packets incl. non-ASCII raw bytes, 5000 B oversized, full table, expiry boundary, backwards timestamps): `END_TO_END_PARITY_OK packets=14 replays=5 oversized=2 skipped=3`
+- **Windows Python 3.14.2:**
+  - `pytest tests/native/test_offline_replay_integration.py tests/phase9/test_replay_attack_detector.py -v`: **`19 passed in 0.23s`**
 
 ## Next
-1. Wait for user approval of `docs/design/contracts.md` and `.gitignore` diff.
-2. Commit & push `.gitignore`, `docs/design/contracts.md`, and `docs/design/handoff.md` on `merge/integration`.
-3. Create feature worktrees one at a time (saving usage): Part A (`feat/cpp-replay-detector`), then Part B (`feat/nn-evaluator`), then Part C (`feat/cpp-inference`).
+1. **Team 4 recheck on `a9a264c`: PASS** (`docs/tests/part-a.md` updated; DEFECT-1/2/3/4/6 verified fixed).
+2. Wait for user approval to push `feat/cpp-replay-detector` (`9a6c0aa`, `a9a264c`, recheck docs commit) to `origin` and confirm GitHub Actions CI passes.
+3. Part B (`feat/nn-evaluator`) design doc `docs/design/part-b.md` awaits approval in `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-b`.
 
-## Open Problems
-- Transient GitHub 502 errors occur occasionally on push/fetch (retry succeeds).
-- `master-parallel.md` is saved uncommitted in the `remake` root (`*.md` ignored).
-- No `bin/stockfish.exe` in fresh clones (expected — 100.6 MB binary excluded).
-- `origin/main` and `origin/merge/integration` both point to `3cb5ef5`.
+## Open Notes
+- `DEFECT-5` (LOW, non-blocking): big-endian/nanosecond pcap reader & truncated record warning in `offline_replay.py`.
+- `DEFECT-8` (LOW, non-blocking): CMake `Release` defines `-DNDEBUG`, compiling `<cassert>` `assert()` checks in `test_replay.cpp` into no-ops (causing `-Wunused-variable` on `raw` / `threw`). ASan+UBSan CI job runs without `-DNDEBUG`, so all assertions execute there.
