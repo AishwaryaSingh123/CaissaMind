@@ -92,3 +92,89 @@ DRY_RUN: {'train': 6, 'val': 2, 'test': 2} cmw_size= 832804 exact= True all_fini
 | **DEFECT-B5** | **INFO** | `ml/dataset.py:19-44` | `iter_pgn_games` assigns sequential integer `game_id` ignoring PGN headers (safe against position leakage due to global `seen_keys` dedup). |
 | **PENDING-1** | **GATE** | `tests/ml/test_model_and_export.py:106` | `onnx` package missing locally; run `CI ML Evaluator (Part B)` on GitHub Actions to verify opset 17 ONNX <-> PyTorch parity. |
 | **PENDING-2** | **GATE** | `ml/data_card.md` | 2,000-position Lichess pilot (with month, CC0 1.0 licence, and untouched test metrics vs both baselines) has not been run yet. |
+
+---
+
+## Recheck (`4411607`) — Independent Testing Team (Team 4)
+
+- **Gate Verdict:** **CONDITIONAL PASS (pending CI confirmation for `4411607`)** — all local code defects and data-card gates pass; `test_onnx_export_parity` awaits GitHub Actions CI confirmation on commit `4411607` (not assumed passed because `onnx` is not installed locally and CI output has not yet been pasted).
+- **Branch / HEAD:** `feat/nn-evaluator` at `4411607` (tracking `origin/feat/nn-evaluator`)
+- **Worktree:** `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-b`
+- **Date:** 2026-12-28
+- **Commits Verified:**
+  - `09de557` (`ml/runtime.py`, `ml/labels.py`, `docs/design/handoff.md`): wraps ORT load/run failures in `RuntimeError`, resets cached session on load failure, rejects non-finite model output, rejects `NaN`/`Inf` in `target_to_cp_approx`, updates `sign_accuracy` comment.
+  - `8dbe715` (`docs/design/handoff.md`) & `5c97cca` (`.gitignore`, `ml/data_card.md`, `docs/design/handoff.md`): adds `!ml/data_card.md` and tracks `ml/data_card.md` with 2k pilot (`depth=8`) and 50k scaled (`depth=12`) results.
+  - `4411607` (`requirements-ml.txt`, `ml/export.py`, `docs/design/handoff.md`): adds `onnxscript>=0.1` and conditionally sets `dynamo=False` in `torch.onnx.export` when supported by signature.
+- **Files Modified by Testing Team (this recheck):** `docs/tests/part-b.md`, `docs/design/handoff.md` (zero edits to `ml/`, `backend/`, or `tests/`).
+
+### R.1 Exact Commands & Real Outputs
+
+#### Diff Inspection
+```powershell
+git status -sb
+# ## feat/nn-evaluator...origin/feat/nn-evaluator
+
+git log -n 6 --oneline
+# 4411607 fix(part-b): add onnxscript dep and use legacy dynamo=False ONNX export
+# 5c97cca docs(part-b): track ml/data_card.md with 2k pilot and 50k depth-12 results
+# 8dbe715 docs(part-b): add 2k Lichess pilot data card and handoff results
+# 09de557 fix(part-b): wrap ORT errors as RuntimeError (503), reject non-finite targets, clarify sign comment
+# 779ed86 test(part-b): add edge/hostile tests and Team 4 test report (GATE FAIL)
+# bc656d9 feat(part-b): expose experimental GET /analysis/nn behind NN_EVAL_ENABLED
+
+git show --stat 09de557 8dbe715 5c97cca 4411607
+git show 09de557 4411607 -- ml/ requirements-ml.txt
+# Confirmed changes match summary above; no unintended edits.
+```
+
+#### Test Suite & `DEFECT-B3` Direct Check
+```powershell
+python -m pytest tests/ml/ tests/phase3/test_auth_coverage.py -v --tb=short
+# tests/ml/test_nn_endpoint.py::test_nn_endpoint_returns_503_on_corrupt_onnx_file PASSED [ 95%]
+# tests/phase3/test_auth_coverage.py::test_all_protected_routes_return_401_without_token_when_user_seeded PASSED [100%]
+# FAILED tests/ml/test_model_and_export.py::test_onnx_export_parity - Failed: `onnx` package is missing; install requirements-ml.txt to verify ONNX parity.
+# ================== 1 failed, 21 passed, 34 warnings in 8.54s ==================
+```
+```powershell
+python -c "from ml.labels import target_to_cp_approx
+for v in [float('nan'), float('inf'), float('-inf')]:
+    try:
+        r = target_to_cp_approx(v)
+        print(f'FAIL {v!r} -> {r!r}')
+    except ValueError as e:
+        print(f'OK {v!r} -> ValueError: {e}')
+"
+# OK nan -> ValueError: Target value must be finite, got nan.
+# OK inf -> ValueError: Target value must be finite, got inf.
+# OK -inf -> ValueError: Target value must be finite, got -inf.
+```
+
+#### Data Card, Artifact Size & Git Hygiene Audit
+```powershell
+(Get-Item 'ml/data/scaled_50k_d12/eval_model.cmw').Length
+# 832804
+
+git check-ignore -v ml/data/ ml/data/scaled_50k_d12/eval_model.cmw ml/data/scaled_50k_d12/summary_50k_d12.json ml/data_card.md
+# .gitignore:52:ml/data/	ml/data/
+# .gitignore:52:ml/data/	ml/data/scaled_50k_d12/eval_model.cmw
+# .gitignore:52:ml/data/	ml/data/scaled_50k_d12/summary_50k_d12.json
+# (ml/data_card.md is NOT ignored — tracked)
+```
+- `git ls-files` audit for forbidden extensions (`.cmw`, `.onnx`, `.pt`, `.zst`, `.pgn`, `.parquet`, `.bin`, `.pth`), `ml/data/`, and files `> 102400` bytes: **0 hits**.
+- Filename/regex secret scan across tracked files: only `.env.example` matched filename filter; **0 secret hits**.
+- `ml/data_card.md` vs `ml/data/scaled_50k_d12/summary_50k_d12.json`: **exact match** on source archive (`lichess_db_standard_rated_2013-01.pgn.zst`), `games_read=12000`, `unique_games_used=8451`, `positions=50000`, `stockfish_depth=12`, `workers=6`, `label_elapsed_s=252.8`, `label_pos_per_s=197.78`, `train_elapsed_s=25.87`, `mate_count=1622`, `y_mean=0.049961`, `y_std=0.677881`, `cmw_size_bytes=832804`, splits (`40032`/`5027`/`4941`), `best_val_mse=0.173762`, `best_epoch=6`, and all untouched test metrics (`n=4,941`):
+  - Material: `0.317701 / 0.452473 / 0.518721 / 0.750072`
+  - Linear: `0.354609 / 0.459113 / 0.780814 / 0.756544`
+  - `ChessEvalMLP`: `0.294142 / 0.423748 / 0.787492 / 0.775897` (beats both baselines on all 4 metrics).
+
+### R.2 Defect & Gate Status Summary
+
+| ID | Status | Notes |
+| --- | --- | --- |
+| **DEFECT-B1** | **CLOSED** | Fixed in `09de557` (`ml/runtime.py`); `test_nn_endpoint_returns_503_on_corrupt_onnx_file` **PASSED**. |
+| **DEFECT-B2** | **CLOSED** | Fixed in `09de557` (`ml/labels.py` comment now matches exact `np.sign` equality). |
+| **DEFECT-B3** | **CLOSED** | Fixed in `09de557` (`ml/labels.py:target_to_cp_approx` raises `ValueError` for `nan`/`inf`/`-inf`; `ml/runtime.py` rejects non-finite scores). |
+| **DEFECT-B4** | **OPEN (INFO)** | Non-blocking; `load_cmw` unpacks `_reserved` without asserting `== 0`. |
+| **DEFECT-B5** | **OPEN (INFO)** | Non-blocking; `iter_pgn_games` assigns sequential `game_id` (no leakage due to global `seen_keys` dedup). |
+| **PENDING-1** | **AWAITING CI** | `test_onnx_export_parity` fails locally only due to missing `onnx` package; awaiting GitHub Actions CI paste for `4411607` (`onnxscript>=0.1` + `dynamo=False`). |
+| **PENDING-2** | **CLOSED** | `ml/data_card.md` tracked (`5c97cca`), CC0 1.0 + `2013-01` documented, 50k `depth=12` metrics verified verbatim against `summary_50k_d12.json`, `eval_model.cmw` = `832,804` B (gitignored). |
