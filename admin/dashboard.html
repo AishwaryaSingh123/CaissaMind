@@ -32,6 +32,9 @@
       }
     }
   </script>
+  <style>
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
@@ -57,7 +60,7 @@
         <span>📋</span>
         <span class="text-sm font-semibold">Live Logs</span>
       </a>
-      <a href="index.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+      <a href="index.html" onclick="localStorage.removeItem('admin_token'); sessionStorage.removeItem('admin_token');" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
         <span>🔐</span>
         <span class="text-sm font-semibold">Logout</span>
       </a>
@@ -79,20 +82,20 @@
         <!-- Status 1 -->
         <div class="bg-bg-card border border-border-color rounded-xl p-6 flex justify-between items-center">
           <div>
-            <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Monitor Listener</span>
-            <span class="text-lg font-bold text-text-primary block mt-1">PyShark Monitor</span>
+            <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Security Event Feed</span>
+            <span id="monitorStatusLabel" class="text-lg font-bold text-text-primary block mt-1">Connecting…</span>
           </div>
-          <span class="flex h-3 w-3 relative">
-            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
-            <span class="relative inline-flex rounded-full h-3 w-3 bg-success"></span>
+          <span id="monitorStatusDot" class="flex h-3 w-3 relative">
+            <span class="animate-ping absolute inline-flex h-full w-full bg-warning opacity-75"></span>
+            <span class="relative inline-flex h-3 w-3 bg-warning"></span>
           </span>
         </div>
 
         <!-- Status 2 -->
         <div class="bg-bg-card border border-border-color rounded-xl p-6 flex justify-between items-center">
           <div>
-            <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Threats Blocked (Today)</span>
-            <span class="text-2xl font-bold text-accent-red font-mono block mt-1">0</span>
+            <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Security Events</span>
+            <span id="statThreats" class="text-2xl font-bold text-accent-red font-mono block mt-1">0</span>
           </div>
           <span class="text-2xl">⚡</span>
         </div>
@@ -101,7 +104,7 @@
         <div class="bg-bg-card border border-border-color rounded-xl p-6 flex justify-between items-center">
           <div>
             <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Total Banned IPs</span>
-            <span class="text-2xl font-bold text-text-primary font-mono block mt-1">14</span>
+            <span id="statBanned" class="text-2xl font-bold text-text-primary font-mono block mt-1">0</span>
           </div>
           <span class="text-2xl">🚫</span>
         </div>
@@ -125,98 +128,333 @@
               <table class="w-full text-xs">
                 <thead>
                   <tr class="border-b border-border-color text-text-muted uppercase text-left">
-                    <th class="pb-3 font-semibold">Timestamp</th>
+                    <th class="pb-3 font-semibold">Time (UTC)</th>
                     <th class="pb-3 font-semibold">Incident Type</th>
                     <th class="pb-3 font-semibold">Source IP</th>
-                    <th class="pb-3 font-semibold">Action Taken</th>
+                    <th class="pb-3 font-semibold">Action & Details</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-border-color/30 text-text-secondary">
-                  <!-- Row 1 -->
-                  <tr>
-                    <td class="py-3.5 font-mono">2026-08-27 02:10:14</td>
-                    <td class="py-3.5"><span class="px-2 py-0.5 rounded bg-danger/10 border border-danger/25 text-danger font-semibold">Replay Attack</span></td>
-                    <td class="py-3.5 font-mono">198.51.100.42</td>
-                    <td class="py-3.5 text-text-primary font-medium">IP Blocked (Docker Rule)</td>
-                  </tr>
-                  <!-- Row 2 -->
-                  <tr>
-                    <td class="py-3.5 font-mono">2026-08-27 01:54:21</td>
-                    <td class="py-3.5"><span class="px-2 py-0.5 rounded bg-warning/10 border border-warning/25 text-warning font-semibold">Auth Brute Force</span></td>
-                    <td class="py-3.5 font-mono">203.0.113.88</td>
-                    <td class="py-3.5 text-text-primary font-medium">Session Dropped</td>
-                  </tr>
-                  <!-- Row 3 -->
-                  <tr>
-                    <td class="py-3.5 font-mono">2026-08-26 23:41:09</td>
-                    <td class="py-3.5"><span class="px-2 py-0.5 rounded bg-warning/10 border border-warning/25 text-warning font-semibold">Port Scan Detect</span></td>
-                    <td class="py-3.5 font-mono">192.0.2.155</td>
-                    <td class="py-3.5 text-text-primary font-medium">Alert Logged</td>
-                  </tr>
+                <tbody id="incidentFeedBody" class="divide-y divide-border-color/30 text-text-secondary">
+                  <tr><td class="py-3.5 text-text-muted" colspan="4">Loading recorded security events…</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
         </div>
 
-        <!-- Right: Actions & Counters (1 col) -->
-        <div class="space-y-6">
-          <!--
-            COMPONENT: QuickActionsPanel
-            TECHNICAL: Forms to execute immediate administrative ban or unban instructions on IPs.
-            PLAIN ENGLISH: Tools to manually ban or unban specific network IP addresses instantly.
-            Phase: 1 | Sprint: 4 | Status: Static placeholder
-          -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-text-primary mb-4">Quick Firewalls</h3>
-            
-            <div class="space-y-4">
-              <!-- Ban IP -->
-              <div>
-                <label class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-2">Ban IP Address</label>
-                <div class="flex gap-2">
-                  <input type="text" class="flex-1 bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent-red font-mono" placeholder="0.0.0.0">
-                  <button class="px-4 py-2 bg-accent-red hover:bg-accent-red-hover text-text-primary rounded-lg font-semibold text-xs transition-colors">
-                    Ban
-                  </button>
-                </div>
-              </div>
+      
 
-              <!-- Unban IP -->
-              <div>
-                <label class="block text-xs font-semibold text-text-muted uppercase tracking-wider mb-2">Unban IP Address</label>
-                <div class="flex gap-2">
-                  <input type="text" class="flex-1 bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-xs text-text-primary focus:outline-none focus:border-accent-red font-mono" placeholder="0.0.0.0">
-                  <button class="px-4 py-2 bg-bg-secondary hover:bg-bg-hover border border-border-color text-text-primary rounded-lg font-semibold text-xs transition-colors">
-                    Unban
+      <section class="col-span-full w-full bg-bg-card border border-border-color rounded-xl p-6 text-left">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-blue-300 uppercase mb-1">Secure support</p>
+            <h2 class="text-base font-bold text-text-primary">Raise an Encrypted Ticket</h2>
+            <p class="text-xs text-text-secondary mt-1">Ticket descriptions and optional proof images are encrypted before storage. The event log records operation timings, never ticket text or image content.</p>
+            <a href="/support.html" target="_blank" rel="noopener" class="inline-block mt-2 text-xs text-blue-300 underline">Open customer support page</a>
+          </div>
+        </div>
+        <form id="secureTicketForm" class="mt-4 block space-y-4 rounded-lg border border-border-color bg-bg-secondary/30 p-4">
+          <div class="block space-y-2">
+            <label for="ticketTitle" class="block text-xs font-semibold text-text-secondary">Ticket title <span class="text-text-muted font-normal">(min. 3 characters)</span></label>
+            <input id="ticketTitle" required minlength="3" maxlength="160" class="block w-full bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-sm text-text-primary focus:outline-none focus:border-blue-500" placeholder="Issue title">
+          </div>
+          <div class="block space-y-2">
+            <label for="ticketDescription" class="block text-xs font-semibold text-text-secondary">Ticket description (encrypted)</label>
+            <textarea id="ticketDescription" required maxlength="20000" rows="4" class="block w-full bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-xs text-text-primary font-mono focus:outline-none focus:border-blue-500" placeholder="Describe the issue, steps to reproduce, and any relevant game or move details."></textarea>
+          </div>
+          <div class="block space-y-2">
+              <p class="block text-xs font-semibold text-text-secondary mb-2">Optional image proof <span class="text-text-muted font-normal">(PNG or JPEG &middot; max 5 MiB)</span></p>
+              <div id="ticketDropZone" class="block border border-dashed border-border-color hover:border-blue-500/70 rounded-lg p-3 bg-bg-secondary/50 transition-colors space-y-2">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button type="button" id="browseTicketProof" class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover border border-border-color rounded-lg text-xs font-medium text-text-primary cursor-pointer transition-colors inline-flex items-center gap-1.5 select-none">
+                    <span>📎</span> Choose file
                   </button>
+                  <input id="ticketProofImage" type="file" accept=".png,.jpg,.jpeg,image/png,image/jpeg" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden" aria-label="Choose proof image" tabindex="-1">
+                  <span id="ticketProofFilename" class="text-xs text-text-muted truncate max-w-[200px]" aria-live="polite">No file selected</span>
+                  <button id="clearTicketProof" type="button" class="hidden text-xs text-red-400 hover:text-red-300 underline cursor-pointer">Clear</button>
                 </div>
+                <div id="ticketProofPreviewContainer" class="hidden flex items-center gap-3 bg-bg-secondary border border-border-color/60 rounded-md p-2">
+                  <img id="ticketProofThumbnail" src="" alt="Proof preview" class="w-12 h-12 object-cover rounded border border-border-color">
+                  <div class="text-[11px] text-text-secondary">
+                    <p id="ticketProofPreviewMeta" class="font-medium text-text-primary truncate max-w-[220px]"></p>
+                    <p class="text-[10px] text-emerald-400 font-semibold">Attached &middot; Ready to encrypt with ticket</p>
+                  </div>
+                </div>
+                <p class="text-[10px] text-text-muted">Click "Choose file" or the file button, drag & drop, or paste (Ctrl+V) an image.</p>
               </div>
+          </div>
+          <button id="raiseCryptoTicket" type="submit" class="block w-full sm:w-auto px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold text-xs transition-colors">Encrypt &amp; raise ticket</button>
+        </form>
+        <div class="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-3 items-end mt-4">
+          <label for="existingTicketId" class="text-xs font-semibold text-text-secondary">
+            Retrieve a previously raised ticket by ID
+            <input id="existingTicketId" class="block w-full mt-1 bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-xs text-text-primary font-mono" placeholder="Ticket ID">
+          </label>
+          <button id="loadCryptoTicket" type="button" class="px-4 py-2 bg-bg-secondary border border-border-color text-text-primary rounded-lg text-xs">Load encrypted ticket</button>
+        </div>
+        <p id="cryptoTicketStatus" class="text-xs text-text-secondary my-3" role="status">No ticket raised yet.</p>
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-5 mt-8 border-t border-border-color pt-6 items-start">
+          <div class="bg-bg-secondary/50 border border-border-color rounded-lg p-4">
+            <div class="flex items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider">Ticket Log</h3>
+                <p class="text-[11px] text-text-muted mt-0.5">Ticket IDs and creation timestamps (UTC).</p>
+              </div>
+              <button id="refreshTicketList" type="button" class="px-3 py-1 bg-bg-secondary hover:bg-bg-hover border border-border-color rounded text-xs text-text-primary transition-colors">Refresh</button>
+            </div>
+            <div class="max-h-80 overflow-y-auto">
+              <table class="w-full text-xs">
+                <thead class="sticky top-0 bg-bg-card">
+                  <tr class="border-b border-border-color text-text-muted uppercase text-left">
+                    <th class="py-2 pr-3">Ticket ID</th>
+                    <th class="py-2 pr-3">Created (UTC)</th>
+                    <th class="py-2 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="ticketListTableBody" class="divide-y divide-border-color/30 text-text-secondary">
+                  <tr><td class="py-3 text-text-muted" colspan="3">Sign in to load encrypted tickets.</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
 
-          <!--
-            COMPONENT: ActiveConnectionsCounter
-            TECHNICAL: Displays statistics on current client WebSocket and HTTP sessions.
-                       Will receive: active_ws_connections, active_http_sessions.
-            PLAIN ENGLISH: Real-time counter of total users currently connected to the game server.
-            Phase: 1 | Sprint: 4 | Status: Static placeholder
-          -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <h3 class="text-sm font-semibold text-text-primary mb-3">Server Traffic</h3>
-            <div class="bg-bg-secondary p-4 rounded-lg border border-border-color flex justify-between items-center">
-              <div>
-                <span class="text-xs text-text-secondary block">Active Connections</span>
-                <span class="text-2xl font-bold font-mono text-success block mt-1">428</span>
-              </div>
-              <span class="text-[10px] text-text-muted font-mono">180 wss | 248 http</span>
+          <div class="bg-bg-secondary/50 border border-border-color rounded-lg p-4 min-w-0">
+            <h3 class="text-xs font-bold text-text-primary uppercase tracking-wider mb-3">Loaded Ticket</h3>
+            <p id="loadedTicketPlaceholder" class="text-xs text-text-muted">Choose a ticket from the log or enter a ticket ID above to load its encrypted details.</p>
+            <div id="cryptoTicketResult" class="hidden space-y-5">
+          <div class="bg-bg-secondary border border-border-color rounded-lg p-4 space-y-2 text-xs">
+            <p class="text-text-secondary">Ticket ID: <code id="cryptoTicketId" class="text-text-primary font-mono"></code></p>
+            <p class="text-text-secondary">SHA-256: <code id="cryptoTicketDigest" class="break-all text-text-primary font-mono"></code></p>
+            <p class="text-text-secondary">ECDSA signature: <code id="cryptoTicketSignature" class="break-all text-text-primary font-mono"></code></p>
+            <p id="cryptoTicketMetrics" class="text-text-primary font-mono"></p>
+          </div>
+          <div class="flex flex-wrap items-end gap-3 rounded-lg border border-border-color bg-bg-secondary p-3">
+            <label for="ticketStatusSelect" class="text-xs text-text-secondary">Ticket status
+              <select id="ticketStatusSelect" class="mt-1 block rounded border border-border-color bg-bg-primary px-3 py-2 text-text-primary">
+                <option value="OPEN">Open</option>
+                <option value="COMPLETED">Completed</option>
+              </select>
+            </label>
+            <button id="updateTicketStatus" type="button" class="px-3 py-2 bg-bg-primary border border-border-color text-text-primary rounded-lg text-xs">Update status</button>
+            <span id="ticketCurrentStatus" class="text-xs text-text-muted">Open</span>
+          </div>
+          <div>
+            <label for="encryptedTicketText" class="block text-xs font-semibold text-text-secondary mb-2">Encrypted ticket package payload (Base64 ciphertext)</label>
+            <textarea id="encryptedTicketText" readonly rows="4" class="w-full bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-[11px] text-text-primary font-mono"></textarea>
+          </div>
+          <div id="encryptedImageSection" class="hidden space-y-2">
+            <p class="text-xs font-semibold text-text-secondary">Encrypted proof image — ciphertext rendered as noise</p>
+            <div class="flex flex-wrap gap-2">
+              <button id="downloadEncryptedPackage" type="button" class="px-3 py-2 bg-bg-secondary border border-border-color text-text-primary rounded-lg text-xs">Download encrypted ticket</button>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="decryptCryptoTicket" type="button" class="px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white rounded-lg font-semibold text-xs">Verify & decrypt ticket</button>
+            <button id="runCryptoBenchmark" type="button" disabled class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg font-semibold text-xs disabled:opacity-50">Run ticket performance report</button>
+            <button id="downloadCryptoReport" type="button" disabled class="px-4 py-2 bg-bg-secondary border border-border-color text-text-primary rounded-lg font-semibold text-xs disabled:opacity-50">Download performance report</button>
+          </div>
+          <div id="decryptedTicketSection" class="hidden space-y-3">
+            <p class="text-xs font-semibold text-emerald-300">Signature verified · decrypted ticket description</p>
+            <pre id="decryptedTicketText" class="whitespace-pre-wrap break-words bg-bg-secondary border border-border-color rounded-lg p-3 text-xs text-text-primary"></pre>
+            <p id="decryptCryptoMetrics" class="text-[11px] text-text-secondary font-mono"></p>
+            <div>
+              <h4 class="text-xs font-semibold text-text-secondary">Conversation</h4>
+              <div id="adminTicketMessages" class="mt-2 space-y-2"></div>
+              <label for="adminTicketReply" class="mt-3 block text-xs font-semibold text-text-secondary">Reply to customer
+                <textarea id="adminTicketReply" rows="3" maxlength="8000" class="mt-1 w-full rounded-lg border border-border-color bg-bg-secondary px-3 py-2 text-text-primary" placeholder="Write a reply to the customer."></textarea>
+              </label>
+              <button id="sendAdminTicketReply" type="button" class="mt-2 px-3 py-2 bg-blue-700 hover:bg-blue-600 text-white rounded-lg text-xs">Encrypt & send reply</button>
+            </div>
+            <div id="decryptedImageSection" class="hidden space-y-2">
+              <p class="text-xs font-semibold text-text-secondary">Decrypted proof image</p>
+              <p id="decryptedImageMeta" class="text-[11px] font-mono text-emerald-400"></p>
+              <img id="decryptedTicketImage" class="max-w-full max-h-96 border border-border-color rounded" alt="Decrypted ticket proof">
+              <button id="downloadDecryptedImage" type="button" class="px-3 py-2 bg-bg-secondary border border-border-color text-text-primary rounded-lg text-xs">Download decrypted image</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-[11px] font-bold tracking-widest text-blue-300 uppercase mb-1">Measured algorithm performance</p>
+            <p id="cryptoBenchmarkStatus" class="text-xs text-text-secondary my-3" role="status">Raise a ticket to measure its crypto operations.</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs">
+                <thead>
+                  <tr class="border-b border-border-color text-text-muted uppercase text-left">
+                    <th class="py-2 pr-3">Payload</th>
+                    <th class="py-2 pr-3">AES enc ms</th>
+                    <th class="py-2 pr-3">AES dec ms</th>
+                    <th class="py-2 pr-3">SHA-256 ms</th>
+                    <th class="py-2 pr-3">Sign ms</th>
+                    <th class="py-2 pr-3">Verify ms</th>
+                    <th class="py-2">Enc / Dec MiB/s</th>
+                  </tr>
+                </thead>
+                <tbody id="cryptoBenchmarkBody" class="divide-y divide-border-color/30 text-text-secondary">
+                  <tr><td class="py-3 text-text-muted" colspan="7">Raise a ticket to populate measured results.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="mt-4">
+              <p class="text-xs text-text-secondary mb-2">Operation time by input size (logarithmic scale; lower is faster)</p>
+              <canvas id="cryptoBenchmarkChart" class="w-full bg-bg-secondary border border-border-color rounded-lg" width="1000" height="300" aria-label="Ticket cryptographic performance chart"></canvas>
+            </div>
+            <p class="text-[11px] leading-relaxed text-text-muted mt-3">Report values are local measurements for this run and machine. Ticket text and image contents are not saved in benchmark history or security logs.</p>
+          </div>
             </div>
           </div>
         </div>
+      </section>
 
-      </div>
+      <section class="bg-bg-card border border-border-color rounded-xl p-6 mt-8 text-left">
+        <p class="text-[11px] font-bold tracking-widest text-amber-300 uppercase mb-1">Offline test data</p>
+        <h2 class="text-base font-bold text-text-primary">Seed Packet & Game Simulations</h2>
+        <p class="text-xs text-text-secondary mt-1 mb-4">Generates local PCAP test data and security events only; it does not send traffic to the chess server.</p>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <label class="text-xs text-text-secondary">
+            Scenario
+            <select id="simulationScenario" class="block w-full mt-1 bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-text-primary">
+              <option value="actual_game">Valid chess game packets</option>
+              <option value="broken_game">Broken game / illegal move</option>
+              <option value="replay_attack">Replay attack</option>
+              <option value="brute_force">Failed-login burst</option>
+              <option value="port_scan">Port scan</option>
+              <option value="benign_traffic">Benign app traffic</option>
+            </select>
+          </label>
+          <label class="text-xs text-text-secondary md:col-span-2">
+            SAN moves (space-separated; set an illegal move for the broken-game test)
+            <input id="simulationMoves" value="e4 e5 Nf3 Nc6 Bb5 a6" class="block w-full mt-1 bg-bg-secondary border border-border-color rounded-lg px-3 py-2 text-text-primary font-mono">
+          </label>
+        </div>
+        <div class="flex flex-wrap gap-3 items-center mt-4">
+          <button id="runSecuritySimulation" type="button" class="px-4 py-2 bg-amber-700 hover:bg-amber-600 text-white rounded-lg font-semibold text-xs">Run offline simulation</button>
+          <button id="downloadSimulationPcap" type="button" disabled class="px-4 py-2 bg-bg-secondary border border-border-color text-text-primary rounded-lg text-xs disabled:opacity-50">Download PCAP</button>
+          <p id="simulationStatus" class="text-xs text-text-secondary" role="status">No simulation run yet.</p>
+        </div>
+      </section>
 
     </div>
   </main>
+
+  <script src="crypto-performance.js?v=20261030-v12" defer></script>
+  <script>
+    async function ensureAdminToken() {
+      const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+      if (!token) {
+        window.location.href = 'index.html';
+        return null;
+      }
+      return token;
+    }
+
+    async function refreshDashboard() {
+      try {
+        const token = await ensureAdminToken();
+        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        if (!token) return;
+        const [logsRes, metricsRes, bannedRes] = await Promise.all([
+          fetch('/admin/logs/recent?limit=15', { headers }),
+          fetch('/admin/logs/stats', { headers }),
+          fetch('/admin/banned/ips', { headers })
+        ]);
+        if ([logsRes, metricsRes, bannedRes].some(response => response.status === 401)) {
+          localStorage.removeItem('admin_token');
+          sessionStorage.removeItem('admin_token');
+          window.location.href = 'index.html';
+          return;
+        }
+
+        if (logsRes.ok) {
+          const logsData = await logsRes.json();
+          const tbody = document.getElementById('incidentFeedBody');
+          if (tbody) {
+            tbody.replaceChildren();
+            if (logsData.events && logsData.events.length > 0) {
+              logsData.events.forEach(e => {
+                const severity = String(e.severity || 'LOW').toUpperCase();
+                const details = typeof e.details === 'string'
+                  ? (() => { try { return JSON.parse(e.details); } catch { return {}; } })()
+                  : (e.details || {});
+                const action = details.action || details.defense_action || 'Recorded';
+                const formatUtc = value => value ? `${new Date(value).toISOString().replace('T', ' ').replace('Z', '')} UTC` : '';
+                const timingDetails = [
+                  details.attack_time ? `Attack: ${formatUtc(details.attack_time)}` : '',
+                  details.defense_time ? `Defense: ${formatUtc(details.defense_time)}` : '',
+                  details.time_difference ? `Δt: ${details.time_difference}` : '',
+                ].filter(Boolean);
+                const detailFields = Object.entries(details)
+                  .filter(([key]) => !['action', 'defense_action', 'attack_time', 'defense_time', 'time_difference'].includes(key))
+                  .map(([key, value]) => `${key}: ${typeof value === 'object' ? JSON.stringify(value) : value}`);
+                const detailText = [action, ...timingDetails, ...detailFields].join(' · ');
+                const row = document.createElement('tr');
+                const values = [
+                  (e.timestamp || '').replace('T', ' ').slice(0, 19),
+                  `${severity} · ${e.event_type || 'SECURITY_EVENT'}`,
+                  e.source_ip || 'Internal',
+                  detailText
+                ];
+                values.forEach((value, index) => {
+                  const cell = document.createElement('td');
+                  cell.className = 'py-3.5 text-text-primary font-medium text-[11px]';
+                  if (index < 3) cell.classList.add('font-mono');
+                  if (index === 3) cell.classList.add('whitespace-normal', 'break-words', 'min-w-[260px]', 'max-w-[520px]', 'align-top');
+                  cell.textContent = String(value);
+                  if (index === 3) cell.title = String(value);
+                  row.appendChild(cell);
+                });
+                tbody.appendChild(row);
+              });
+            } else {
+              const row = document.createElement('tr');
+              const cell = document.createElement('td');
+              cell.className = 'py-3.5 text-text-muted';
+              cell.colSpan = 4;
+              cell.textContent = 'No recorded security events yet.';
+              row.appendChild(cell);
+              tbody.appendChild(row);
+            }
+          }
+          const monitorLabel = document.getElementById('monitorStatusLabel');
+          const monitorDot = document.getElementById('monitorStatusDot');
+          if (monitorLabel) monitorLabel.textContent = 'Connected · polling event log';
+          if (monitorDot) {
+            monitorDot.classList.remove('text-danger');
+            monitorDot.classList.add('text-success');
+            monitorDot.firstElementChild.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75';
+            monitorDot.lastElementChild.className = 'relative inline-flex rounded-full h-3 w-3 bg-success';
+          }
+        }
+
+        if (metricsRes.ok) {
+          const mData = await metricsRes.json();
+          const statThreats = document.getElementById('statThreats');
+          if (statThreats && mData.stats) {
+            statThreats.textContent = mData.stats.total ?? 0;
+          }
+        }
+
+        if (bannedRes.ok) {
+          const bData = await bannedRes.json();
+          const statBanned = document.getElementById('statBanned');
+          if (statBanned && bData.banned_ips) {
+            statBanned.textContent = bData.banned_ips.length;
+          }
+        }
+
+      } catch (err) {
+        const monitorLabel = document.getElementById('monitorStatusLabel');
+        const monitorDot = document.getElementById('monitorStatusDot');
+        if (monitorLabel) monitorLabel.textContent = 'Disconnected · event log unavailable';
+        if (monitorDot) {
+          monitorDot.firstElementChild.className = 'animate-ping absolute inline-flex h-full w-full rounded-full bg-danger opacity-75';
+          monitorDot.lastElementChild.className = 'relative inline-flex rounded-full h-3 w-3 bg-danger';
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshDashboard();
+      setInterval(refreshDashboard, 2000);
+    });
+  </script>
 </body>
 </html>

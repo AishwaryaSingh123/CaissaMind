@@ -1,0 +1,21 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    tshark \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY security/admin_panel/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt pyshark>=0.6
+
+COPY security/ /app/security/
+
+ENV PYTHONPATH=/app
+ENV ADMIN_PORT=9000
+ENV CAPTURE_INTERFACE=eth0
+
+EXPOSE 9000
+
+CMD ["uvicorn", "security.admin_panel.main:app", "--host", "0.0.0.0", "--port", "9000"]

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>CaissaMinds | Solo Crypto Lab</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CAISSAMINDS · INFORMATION SECURITY</p>
+      <h1>Chess Crypto Lab</h1>
+    </div>
+    <nav aria-label="Lab views">
+      <a id="playerLink" href="user.html">Player / User</a>
+      <a id="adminLink" href="admin.html">Admin monitor</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero card">
+      <div>
+        <p class="eyebrow">LOCAL TWO-ENTITY DEMO</p>
+        <h2 id="viewTitle">Player workspace</h2>
+        <p id="viewDescription">Encrypt a chess message or board image in this browser, then send only its ciphertext to the local relay.</p>
+      </div>
+      <div class="status-box">
+        <span class="status-dot"></span>
+        <span id="healthStatus">Checking local relay…</span>
+        <span class="muted">No Docker required</span>
+      </div>
+    </section>
+
+    <section class="card room-card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SHARED CHESS ROOM</p>
+          <h2>Entity and passphrase</h2>
+        </div>
+        <span class="pill" id="entityBadge">Generating signing identity…</span>
+      </div>
+      <div class="form-grid">
+        <label>Room code
+          <input id="roomId" value="caissa-demo" maxlength="64" autocomplete="off">
+        </label>
+        <label>Shared passphrase
+          <input id="passphrase" type="password" placeholder="Use the same phrase in both browsers" autocomplete="new-password">
+        </label>
+      </div>
+      <p class="hint">For the demo, enter the same passphrase in both browser profiles. It is used in each browser to derive an AES key and is never sent to the relay.</p>
+    </section>
+
+    <section id="sendSection" class="card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PLAYER → RELAY</p>
+          <h2>Send protected chess data</h2>
+        </div>
+        <span class="pill">AES-256-GCM · ECDSA P-256</span>
+      </div>
+      <div class="form-grid">
+        <label>Chess text, chat, or PGN
+          <textarea id="sendText" rows="3">1. e4 e5 2. Nf3 Nc6</textarea>
+        </label>
+        <label>Move notation
+          <div class="inline-field">
+            <input id="moveText" value="Nf3" maxlength="16">
+            <button id="sendMoveButton" class="button secondary">Send move packet</button>
+          </div>
+          <span class="hint">The encrypted move payload contains move, sequence, timestamp, nonce, and room.</span>
+        </label>
+      </div>
+      <div class="action-row">
+        <button id="sendTextButton" class="button">Encrypt and send text</button>
+        <label class="button secondary file-button">Choose board image
+          <input id="sendImageInput" type="file" accept="image/*">
+        </label>
+      </div>
+      <pre id="sendResult" class="result" aria-live="polite">Ready. Plaintext and keys stay in this browser.</pre>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">RECEIVED CIPHERTEXT</p>
+          <h2>Room inbox</h2>
+        </div>
+        <button id="refreshButton" class="button secondary">Refresh inbox</button>
+      </div>
+      <p class="hint">The relay stores ciphertext and signed metadata only. Admin view renders image ciphertext as noise; the recipient decrypts it here with the shared passphrase.</p>
+      <div id="inbox" class="inbox"><p class="muted">No encrypted items loaded yet.</p></div>
+    </section>
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">SOLO CHECKLIST</p>
+          <h2>Cryptography demonstrations</h2>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-tab="textCrypto">Text encrypt / decrypt</button>
+        <button class="tab" data-tab="imageCrypto">Image encrypt / decrypt</button>
+        <button class="tab" data-tab="metrics">Cipher metrics</button>
+        <button class="tab" data-tab="performance">Performance</button>
+        <button class="tab" data-tab="hash">Hash</button>
+        <button class="tab" data-tab="hmac">HMAC</button>
+        <button class="tab" data-tab="signature">Signature</button>
+      </div>
+
+      <div id="textCrypto" class="tab-panel active">
+        <label>Plaintext (chess example)
+          <textarea id="cryptoPlaintext" rows="3">1. e4 e5 2. Nf3 Nc6</textarea>
+        </label>
+        <div class="action-row">
+          <button id="encryptTextButton" class="button">Encrypt text</button>
+          <button id="decryptTextButton" class="button secondary">Decrypt shown ciphertext</button>
+        </div>
+        <label>Ciphertext (Base64)
+          <textarea id="textCiphertext" rows="3" readonly></textarea>
+        </label>
+        <label>Decrypted plaintext
+          <textarea id="textDecrypted" rows="2" readonly></textarea>
+        </label>
+        <p id="textCryptoTiming" class="hint"></p>
+      </div>
+
+      <div id="imageCrypto" class="tab-panel">
+        <label>Select a chessboard screenshot or position diagram
+          <input id="localImageInput" type="file" accept="image/*">
+        </label>
+        <div class="preview-grid">
+          <div><h3>Encrypted bytes as noise</h3><canvas id="localNoise" class="noise-canvas"></canvas></div>
+          <div><h3>Decrypted image</h3><img id="localDecryptedImage" class="image-preview" alt="Decrypted image preview"></div>
+        </div>
+        <p id="imageCryptoTiming" class="hint">Image is encrypted locally with AES-GCM; its ciphertext can be previewed as noise.</p>
+      </div>
+
+      <div id="metrics" class="tab-panel">
+        <label>Chess text sample
+          <textarea id="metricSample" rows="2">1. e4 e5 2. Nf3 Nc6</textarea>
+        </label>
+        <button id="metricsButton" class="button">Measure AES block response</button>
+        <div id="metricResults" class="metric-grid"></div>
+        <canvas id="metricsChart" class="chart" width="760" height="250" aria-label="Cipher bit and character change chart"></canvas>
+        <p class="hint">Bit-level avalanche is commonly expected near 50% over many samples. Character percentages are observed measurements; 100% is not a guaranteed cryptographic property.</p>
+      </div>
+
+      <div id="performance" class="tab-panel">
+        <p class="hint">Browser Web Crypto AES-GCM timings, measured locally using median samples. No plaintext or key is uploaded for benchmarking.</p>
+        <button id="benchmarkButton" class="button">Run encryption / decryption benchmark</button>
+        <div id="benchmarkResults" class="table-wrap"></div>
+        <canvas id="performanceChart" class="chart" width="760" height="250" aria-label="Encryption and decryption timing chart"></canvas>
+      </div>
+
+      <div id="hash" class="tab-panel">
+        <label>Chess PGN or move text
+          <textarea id="hashInput" rows="3">1. e4 e5 2. Nf3 Nc6</textarea>
+        </label>
+        <button id="hashButton" class="button">Generate SHA-256 digest</button>
+        <label>SHA-256 digest
+          <input id="hashOutput" readonly>
+        </label>
+        <p id="hashTiming" class="hint"></p>
+        <div class="explanation-grid">
+          <p><strong>Pre-image resistance</strong><br>Given a digest, finding any input that produces it should be infeasible.</p>
+          <p><strong>Second pre-image resistance</strong><br>Given one game record, finding a different record with the same digest should be infeasible.</p>
+          <p><strong>Collision resistance</strong><br>Finding any two different records with the same digest should be infeasible.</p>
+        </div>
+        <p class="hint">These are security properties, not proven by a single digest-generation demo. Changing a move should produce a different digest.</p>
+      </div>
+
+      <div id="hmac" class="tab-panel">
+        <label>Shared HMAC secret
+          <input id="hmacSecret" type="password" autocomplete="off" placeholder="Enter a demo secret">
+        </label>
+        <label>Message to authenticate
+          <textarea id="hmacMessage" rows="3">1. e4 e5 2. Nf3 Nc6</textarea>
+        </label>
+        <div class="action-row">
+          <button id="hmacSignButton" class="button">Compute HMAC-SHA-256</button>
+          <button id="hmacVerifyButton" class="button secondary">Verify HMAC</button>
+          <button id="hmacTamperButton" class="button secondary">Change message and verify</button>
+        </div>
+        <label>HMAC tag (Base64)
+          <textarea id="hmacOutput" rows="2" readonly></textarea>
+        </label>
+        <p id="hmacTiming" class="hint"></p>
+        <p id="hmacStatus" class="result">HMAC authenticates a message with a shared secret. It does not encrypt or hide the message.</p>
+      </div>
+
+      <div id="signature" class="tab-panel">
+        <label>Chess game / result to sign
+          <textarea id="signatureInput" rows="3">[Result "*"]&#10;1. e4 e5 2. Nf3 Nc6 *</textarea>
+        </label>
+        <div class="action-row">
+          <button id="signButton" class="button">Sign and store locally</button>
+          <button id="verifyButton" class="button secondary">Verify stored signature</button>
+          <button id="tamperButton" class="button secondary">Change a move and verify</button>
+        </div>
+        <label>Signature (Base64)
+          <textarea id="signatureOutput" rows="2" readonly></textarea>
+        </label>
+        <label>Public key (Base64)
+          <textarea id="publicKeyOutput" rows="2" readonly></textarea>
+        </label>
+        <p id="signatureTiming" class="hint"></p>
+        <p id="signatureStatus" class="result">ECDSA P-256 identity is generated for this browser session.</p>
+      </div>
+    </section>
+
+    <footer>
+      <p>Educational localhost demo only. Use HTTPS/WSS, managed identity, secure key storage, and operational replay controls before production.</p>
+    </footer>
+  </main>
+  <script src="app.js?v=3" defer></script>
+</body>
+</html>
