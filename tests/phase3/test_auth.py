@@ -104,7 +104,8 @@ def test_me_returns_profile_with_valid_access_token(client) -> None:
 
 
 def test_me_rejects_missing_token(client) -> None:
-    """Failure case: missing Authorization header returns 401."""
+    """Failure case: missing Authorization header returns 401 even when a user exists."""
+    _register(client, email="seeded_me@example.com", username="seeded_me")
     response = client.get("/auth/me")
     assert response.status_code == 401
 

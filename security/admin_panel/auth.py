@@ -2,9 +2,12 @@
 import os
 import logging
 from datetime import datetime, timedelta
+from dotenv import load_dotenv
 from jose import jwt, JWTError
 from fastapi import Request, HTTPException, Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+
+load_dotenv()
 
 logger = logging.getLogger("caissaminds.security.admin_auth")
 

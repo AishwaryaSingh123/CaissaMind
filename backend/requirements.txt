@@ -1,19 +1,23 @@
-# CaissaMinds Phase 3 — pinned dependencies (Sprint 9-security)
-# Note: motor 3.6 requires pymongo>=4.9,<4.10
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
-sqlalchemy==2.0.36
+# CaissaMinds backend + test dependencies (verified prebuilt wheels for Python 3.14 on Windows)
+fastapi==0.136.3
+uvicorn[standard]==0.41.0
+sqlalchemy==2.0.51
 psycopg2-binary==2.9.12
-pymongo==4.9.2
-motor==3.6.0
-python-jose[cryptography]==3.3.0
+pymongo==4.17.0
+motor==3.7.1
+python-jose[cryptography]==3.5.0
 passlib[bcrypt]==1.7.4
 bcrypt==4.2.1
-pydantic[email]==2.10.3
-pydantic-settings==2.6.1
-python-dotenv==1.0.1
-python-multipart==0.0.20
-pytest==8.3.4
-pytest-asyncio==0.24.0
+pydantic[email]==2.12.5
+pydantic-settings==2.14.1
+python-dotenv==1.2.1
+python-multipart==0.0.32
+slowapi==0.1.10
+python-chess>=1.999
+cryptography>=44,<47
+psutil>=5.9.0
+
+# Test tools
+pytest==9.1.1
+pytest-asyncio==1.4.0
 httpx==0.28.1
-slowapi==0.1.9

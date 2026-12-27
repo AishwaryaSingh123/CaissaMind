@@ -31,9 +31,16 @@ def get_user_blind_spots(
 ) -> list[dict[str, Any]]:
     """
     TECHNICAL: Returns ordered cognitive blind spots for user_id.
-               Accessible by the user themselves, or by authenticated players in dev mode.
+               Object-level authorization: users may only access their own
+               blind spots. Returns 403 for any other user_id.
     PLAIN ENGLISH: Gets your personalized list of detected chess weaknesses.
     """
+    if user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not authorized to view another user's blind spots.",
+        )
+
     records = (
         db.query(BlindSpotRecord)
         .filter(BlindSpotRecord.user_id == user_id)

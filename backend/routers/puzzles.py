@@ -3,10 +3,11 @@ Puzzles router — targeted puzzle fetch and solution submission endpoints.
 
 TECHNICAL: Endpoints for generating targeted tactical puzzles based on detected user
 blind spot patterns and verifying user solution move attempts in SAN notation.
-All endpoints require authentication and are rate-limited via SlowAPI.
+All endpoints are rate-limited via SlowAPI; /official/daily is public (30/minute)
+while all other puzzle endpoints require Bearer authentication.
 
 PLAIN ENGLISH: Fetches custom puzzles to practice your weak areas and checks your move answers.
-               Requires authentication on all endpoints.
+               The daily puzzle is public and rate-limited; other endpoints require login.
 
 Phase: 3 | Sprint: 9-security
 """

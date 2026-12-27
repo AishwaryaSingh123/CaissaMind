@@ -55,9 +55,12 @@ async def capture_volatile_data(
         if len(processes) >= 50:
             break
 
-    # Capture network connections safely
-    connections = []
+    # Capture network connections safely (never report unavailable data as empty/zero)
+    connections = None
+    connections_status = "available"
+    connections_error = None
     try:
+        connections = []
         for c in psutil.net_connections()[:30]:
             connections.append({
                 "fd": c.fd,
@@ -69,8 +72,10 @@ async def capture_volatile_data(
                          if c.raddr else "",
                 "status": c.status
             })
-    except (psutil.AccessDenied, PermissionError):
-        connections = [{"error": "Access denied — run as admin"}]
+    except (psutil.AccessDenied, PermissionError, RuntimeError, OSError) as exc:
+        connections = None
+        connections_status = "unavailable"
+        connections_error = f"Network connections unavailable: {exc}"
 
     # Memory and CPU
     mem = psutil.virtual_memory()
@@ -79,6 +84,8 @@ async def capture_volatile_data(
         "captured_by": ip,
         "processes": processes,
         "network_connections": connections,
+        "network_connections_status": connections_status,
+        "network_connections_error": connections_error,
         "memory": {
             "total_gb": round(mem.total / 1e9, 2),
             "available_gb": round(mem.available / 1e9, 2),

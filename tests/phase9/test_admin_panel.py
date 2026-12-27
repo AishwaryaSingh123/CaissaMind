@@ -88,9 +88,22 @@ def test_endpoints_reject_unauthenticated_request(client):
     assert client.get("/admin/logs/stats").status_code == 401
 
 
-def test_forensics_capture_returns_data(client, admin_headers):
-    """Forensics capture returns system snapshot when authenticated."""
-    response = client.get("/admin/forensics/capture", headers=admin_headers)
+def test_forensics_capture_returns_data(client, admin_headers, monkeypatch, tmp_path):
+    """Forensics capture returns system snapshot when network connections are available."""
+    from types import SimpleNamespace
+    from security.admin_panel.routers import forensics
+
+    monkeypatch.setattr(forensics, "FORENSICS_DIR", str(tmp_path))
+    fake_conn = SimpleNamespace(
+        fd=3,
+        family="AF_INET",
+        type="SOCK_STREAM",
+        laddr=SimpleNamespace(ip="127.0.0.1", port=9000),
+        raddr=None,
+        status="LISTEN",
+    )
+    with patch("security.admin_panel.routers.forensics.psutil.net_connections", return_value=[fake_conn]):
+        response = client.get("/admin/forensics/capture", headers=admin_headers)
     assert response.status_code == 200
     data = response.json()
     assert "snapshot" in data
@@ -98,7 +111,26 @@ def test_forensics_capture_returns_data(client, admin_headers):
     assert "processes" in snapshot
     assert "memory" in snapshot
     assert isinstance(snapshot["processes"], list)
+    assert snapshot["network_connections_status"] == "available"
+    assert len(snapshot["network_connections"]) == 1
     assert data["isl_topic"] == "Topic 6: Capturing Volatile Data"
+
+
+def test_forensics_capture_marks_connections_unavailable_on_runtime_error(client, admin_headers, monkeypatch, tmp_path):
+    """Forensics capture reports unavailable (never empty/zero) when psutil raises RuntimeError."""
+    from security.admin_panel.routers import forensics
+
+    monkeypatch.setattr(forensics, "FORENSICS_DIR", str(tmp_path))
+    with patch(
+        "security.admin_panel.routers.forensics.psutil.net_connections",
+        side_effect=RuntimeError("GetExtendedTcpTable failed"),
+    ):
+        response = client.get("/admin/forensics/capture", headers=admin_headers)
+    assert response.status_code == 200
+    snapshot = response.json()["snapshot"]
+    assert snapshot["network_connections"] is None
+    assert snapshot["network_connections_status"] == "unavailable"
+    assert "GetExtendedTcpTable failed" in snapshot["network_connections_error"]
 
 
 def test_logs_recent_returns_events(client, admin_headers):
@@ -120,10 +152,78 @@ def test_logs_stats_returns_summary(client, admin_headers):
 
 
 def test_traffic_metrics_are_real_process_socket_counts(client, admin_headers):
-    response = client.get("/admin/traffic", headers=admin_headers)
+    """Traffic endpoint returns exact counts when process socket inspection succeeds."""
+    from types import SimpleNamespace
+    import psutil
+
+    fake_conns = [
+        SimpleNamespace(status=psutil.CONN_ESTABLISHED),
+        SimpleNamespace(status=psutil.CONN_ESTABLISHED),
+        SimpleNamespace(status=psutil.CONN_LISTEN),
+    ]
+    with patch.object(psutil.Process, "net_connections", return_value=fake_conns):
+        response = client.get("/admin/traffic", headers=admin_headers)
     assert response.status_code == 200
     data = response.json()
-    assert isinstance(data["established_connections"], int)
-    assert isinstance(data["listening_sockets"], int)
+    assert data["established_connections"] == 2
+    assert data["listening_sockets"] == 1
     assert "wss_connections" not in data
     assert "http_connections" not in data
+
+
+def test_traffic_metrics_returns_503_when_psutil_runtime_error(client, admin_headers):
+    """Traffic endpoint returns 503 (never zeroes) when psutil raises RuntimeError."""
+    import psutil
+
+    with patch.object(
+        psutil.Process,
+        "net_connections",
+        side_effect=RuntimeError("GetExtendedTcpTable failed"),
+    ):
+        response = client.get("/admin/traffic", headers=admin_headers)
+    assert response.status_code == 503
+    assert "unavailable" in response.json()["detail"].lower()
+
+
+def test_banned_routes_require_admin_auth(client):
+    """All six /admin/banned endpoints must return 401 without an admin JWT."""
+    assert client.get("/admin/banned/ips").status_code == 401
+    assert client.post("/admin/banned/ips", json={"ip_address": "198.51.100.1", "reason": "test"}).status_code == 401
+    assert client.delete("/admin/banned/ips/198.51.100.1").status_code == 401
+    assert client.get("/admin/banned/users").status_code == 401
+    assert client.post("/admin/banned/users", json={"username": "baduser", "reason": "test"}).status_code == 401
+    assert client.delete("/admin/banned/users/baduser").status_code == 401
+
+
+def test_banned_routes_succeed_with_admin_auth(client, admin_headers, monkeypatch, tmp_path):
+    """All six /admin/banned endpoints work with a valid admin JWT."""
+    from security.admin_panel.routers import banned
+    from security.database.banned_ips import BannedIPStore
+    from security.database.banned_users import BannedUserStore
+
+    db_file = str(tmp_path / "bans.sqlite")
+    orig_ip, orig_user = banned._ip_store, banned._user_store
+    banned.set_stores(BannedIPStore(db_file), BannedUserStore(db_file))
+    monkeypatch.setenv("SECURITY_DB_PATH", str(tmp_path / "ban-events.sqlite"))
+    try:
+        assert client.post(
+            "/admin/banned/ips",
+            headers=admin_headers,
+            json={"ip_address": "198.51.100.42", "reason": "unit test"},
+        ).status_code == 200
+        ip_list = client.get("/admin/banned/ips", headers=admin_headers)
+        assert ip_list.status_code == 200
+        assert ip_list.json()["total"] == 1
+        assert client.delete("/admin/banned/ips/198.51.100.42", headers=admin_headers).status_code == 200
+
+        assert client.post(
+            "/admin/banned/users",
+            headers=admin_headers,
+            json={"username": "unit_banned_user", "reason": "unit test"},
+        ).status_code == 200
+        user_list = client.get("/admin/banned/users", headers=admin_headers)
+        assert user_list.status_code == 200
+        assert user_list.json()["total"] == 1
+        assert client.delete("/admin/banned/users/unit_banned_user", headers=admin_headers).status_code == 200
+    finally:
+        banned.set_stores(orig_ip, orig_user)

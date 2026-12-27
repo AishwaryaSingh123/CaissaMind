@@ -136,14 +136,21 @@ def get_user_games_endpoint(
 @router.get("/{game_id}", response_model=GameDetailResponse)
 def get_game_by_id_endpoint(
     game_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> Game:
     """
     TECHNICAL: Retrieves single Game database row by primary key.
-               Returns full game details including PGN for review analysis.
-    PLAIN ENGLISH: Loads full details and move notation for a game using its ID.
+               Object-level authorization: users may only access their own
+               games. Returns 403 for another user's game.
+    PLAIN ENGLISH: Loads full details and move notation for your game using its ID.
     """
     game = db.query(Game).filter(Game.id == game_id).first()
     if not game:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Game not found")
+    if game.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not authorized to view another user's game.",
+        )
     return game

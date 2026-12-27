@@ -8,7 +8,7 @@ Phase: 9 | Sprint: 9-1
 """
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from security.admin_panel.auth import require_ip_whitelist
+from security.admin_panel.auth import require_admin_auth, require_ip_whitelist
 from security.database.banned_ips import BannedIPStore
 from security.database.banned_users import BannedUserStore
 from security.anomaly.anomaly_logger import AnomalyLogger
@@ -77,7 +77,8 @@ class BanUserRequest(BaseModel):
 
 @router.get("/admin/banned/ips")
 async def list_banned_ips(
-    ip: str = Depends(require_ip_whitelist)
+    ip: str = Depends(require_ip_whitelist),
+    _auth: dict = Depends(require_admin_auth),
 ):
     """
     TECHNICAL: Returns all banned IPs from persistent store.
@@ -91,7 +92,8 @@ async def list_banned_ips(
 @router.post("/admin/banned/ips")
 async def ban_ip(
     req: BanIPRequest,
-    ip: str = Depends(require_ip_whitelist)
+    ip: str = Depends(require_ip_whitelist),
+    _auth: dict = Depends(require_admin_auth),
 ):
     """
     TECHNICAL: Adds IP to persistent ban list.
@@ -113,7 +115,8 @@ async def ban_ip(
 @router.delete("/admin/banned/ips/{ip_address}")
 async def unban_ip(
     ip_address: str,
-    ip: str = Depends(require_ip_whitelist)
+    ip: str = Depends(require_ip_whitelist),
+    _auth: dict = Depends(require_admin_auth),
 ):
     """
     TECHNICAL: Removes IP from persistent ban list.
@@ -134,7 +137,8 @@ async def unban_ip(
 
 @router.get("/admin/banned/users")
 async def list_banned_users(
-    ip: str = Depends(require_ip_whitelist)
+    ip: str = Depends(require_ip_whitelist),
+    _auth: dict = Depends(require_admin_auth),
 ):
     """
     TECHNICAL: Returns all banned users from persistent store.
@@ -148,7 +152,8 @@ async def list_banned_users(
 @router.post("/admin/banned/users")
 async def ban_user(
     req: BanUserRequest,
-    ip: str = Depends(require_ip_whitelist)
+    ip: str = Depends(require_ip_whitelist),
+    _auth: dict = Depends(require_admin_auth),
 ):
     """
     TECHNICAL: Adds user to persistent ban list.
@@ -170,7 +175,8 @@ async def ban_user(
 @router.delete("/admin/banned/users/{username}")
 async def unban_user(
     username: str,
-    ip: str = Depends(require_ip_whitelist)
+    ip: str = Depends(require_ip_whitelist),
+    _auth: dict = Depends(require_admin_auth),
 ):
     """
     TECHNICAL: Removes user from persistent ban list.
