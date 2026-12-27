@@ -7,7 +7,7 @@ using FastAPI TestClient with in-memory SQLite.
 PLAIN ENGLISH: Checks that sign-up, sign-in, profile lookup, and token refresh
 behave correctly.
 
-Phase: 3 | Sprint: 9 | Author: Cursor
+Phase: 3 | Sprint: 9 | 
 """
 
 from __future__ import annotations
