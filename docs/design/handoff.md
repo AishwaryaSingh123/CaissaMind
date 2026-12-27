@@ -1,33 +1,33 @@
 # CaissaMinds Handoff Log
 
-- **Branch:** `merge/integration` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-integration`)
-- **Commit:** `3cb5ef59530d549f6c9cff50c364dbf4a09e3814` (`Merge pull request #2 from AishwaryaSingh123/backup/current-work`)
+- **Branch:** `feat/cpp-inference` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-c`)
+- **Base:** `merge/integration` (`c8725c3`)
+- **Parallel branches:**
+  - `feat/cpp-replay-detector` (`e63c387`, pushed, CI PASS, Team 4 recheck PASS)
+  - `feat/nn-evaluator` (`4411607`, pushed, **CI PASS** run `52175722896`; 50k `depth=12` `eval_model.cmw` + `parity_1000.jsonl` ready locally in Part B `ml/data/scaled_50k_d12/`)
 - **Workspace checkout:** `remake` (`e134efa`) — left untouched with 9 untracked paths and uncommitted `master-parallel.md`
-- **Archive branch:** `origin/legacy-main` (`7894035 First commit`) — unrelated history, preserved as archive only
 
-## Done
-- Stage 0.1: Confirmed `fix/post-backup` (`d590a38`) merged into `backup/current-work` (`baab47a`) via PR #1.
-- Stage 0.2: Recorded test baseline (see below).
-- Stage 0.3: `merge/integration` exists locally and on `origin`, fast-forwarded to `origin/main` (`3cb5ef5`).
-- Stage 0.4: Confirmed `origin/main` (`3cb5ef5`) and `origin/merge/integration` (`baab47a`) are **RELATED** (identical trees; fast-forward). Old `First commit` (`7894035`) is on `origin/legacy-main`.
-- Stage 0.5 (draft, uncommitted): Added `.gitignore` exceptions for `docs/design/*.md` and `docs/tests/*.md`, drafted `docs/design/contracts.md`, and created this `docs/design/handoff.md`.
+## Done (Part C — Local Commit, Not Pushed)
+- Updated `docs/design/part-c.md` with all 4 approved revisions (strict binary `0`/`1` dense check + contract compatibility check, `b1` init for `sparse`/`avx2`, unaligned `loadu` with no 32-byte alignment claim, inference-only `cm_bench` + `-fopt-info-vec` note + 9 significant digits).
+- Implemented `native/inference/`:
+  - `CMakeLists.txt`, `include/cm_inference.hpp`, `src/cm_inference.cpp`, `src/main.cpp`, `src/bench.cpp`, `tests/test_inference.cpp`.
+- Added `tests/native/test_inference_parity.py` and `.github/workflows/ci-inference.yml`.
 
-## Test Baseline (from `d590a38`, Python 3.14.2, Windows)
-- Fresh clone (no `.env`, no `bin/stockfish.exe`, `--only-binary=:all:`):
-  - `pip install -r backend/requirements.txt -r security/admin_panel/requirements.txt -r security/complete/requirements.txt` → exit `0`
-  - `frontend`: `npm ci --no-audit --no-fund` + `npx tsc --noEmit` → exit `0` (14 packages)
-  - `pytest security/complete/tests/` → **5 passed, 0 failed**
-  - `pytest tests/` → **206 passed, 0 failed, 5 skipped** (4 Stockfish without `bin/stockfish.exe` + 1 LCZero without `lc0`)
-- Local workspace (with `bin/stockfish.exe` present):
-  - `pytest tests/` → **210 passed, 0 failed, 1 skipped** (LCZero absent)
+## Verified Local Results (WSL2 Ubuntu, Linux 6.18.33.1, GCC 15.2.0, 12th Gen Intel i7-12650H)
+- **Release build + ctest (`-DCM_OPT_INFO_VEC=ON`):** `100% tests passed` (`0.02s`, zero warnings). GCC auto-vectorized `forward_scalar` loops with **16-byte (SSE2) vectors** (`cm_inference.cpp:490,500,507`).
+- **ASan + UBSan build + ctest:** `100% tests passed` (`0.15s`, zero warnings/errors).
+- **Real 1,000-position parity (Part B 50k `depth=12` `eval_model.cmw` vs PyTorch):**
+  - `scalar`: `max_abs_diff = 3.870e-07`, `mean_abs_diff = 6.680e-08` (`pass_1e-5 = True`)
+  - `sparse`: `max_abs_diff = 3.870e-07`, `mean_abs_diff = 6.680e-08` (`pass_1e-5 = True`)
+  - `avx2`:   `max_abs_diff = 3.573e-07`, `mean_abs_diff = 6.899e-08` (`pass_1e-5 = True`)
+- **Inference-only benchmark (`cm_bench`, warm-up=1, runs=5, 1,000 positions, no JSON/spawn, identical Release flags):**
+  - `scalar` (auto-vectorized 16-B SSE2): median **`124.2695 us/pos`**, p95 `133.5574 us/pos`, checksum `74.4311004`
+  - `sparse` (starts from `b1`, contiguous `W1_T`): median **`5.5360 us/pos`**, p95 `5.6365 us/pos` (**22.4x** vs scalar), checksum `74.4311004`
+  - `avx2` (AVX2+FMA, unaligned `loadu`): median **`1.1423 us/pos`**, p95 `1.3135 us/pos` (**108.8x** vs scalar, **4.8x** vs sparse), checksum `74.4311005`
+- **ONNX Runtime benchmark:** **NOT RUN** locally (`onnx` package not installed in Windows Python 3.14.2 to export `.onnx`).
+- **Python synthetic parity + hostile CLI checks (via WSL `stdin`):** `ALL_PYTHON_PARITY_AND_CLI_CHECKS_PASSED` (sample: `{"score_norm":0.0276917554,"backend":"avx2","elapsed_us":7.094}`).
 
 ## Next
-1. Wait for user approval of `docs/design/contracts.md` and `.gitignore` diff.
-2. Commit & push `.gitignore`, `docs/design/contracts.md`, and `docs/design/handoff.md` on `merge/integration`.
-3. Create feature worktrees one at a time (saving usage): Part A (`feat/cpp-replay-detector`), then Part B (`feat/nn-evaluator`), then Part C (`feat/cpp-inference`).
-
-## Open Problems
-- Transient GitHub 502 errors occur occasionally on push/fetch (retry succeeds).
-- `master-parallel.md` is saved uncommitted in the `remake` root (`*.md` ignored).
-- No `bin/stockfish.exe` in fresh clones (expected — 100.6 MB binary excluded).
-- `origin/main` and `origin/merge/integration` both point to `3cb5ef5`.
+1. Wait for user approval to push `feat/cpp-inference` (triggers `CI C++ Inference (Part C)`).
+2. Fresh chat for **Part C Testing Team gate** (`docs/tests/part-c.md`, mutation check).
+3. Merge PRs into `merge/integration` strictly in order **A → B → C** with fresh-clone tests after each merge.

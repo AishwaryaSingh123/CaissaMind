@@ -1,0 +1,60 @@
+name: CI C++ Inference (Part C)
+
+on:
+  push:
+    branches:
+      - feat/cpp-inference
+      - merge/integration
+    paths:
+      - "native/inference/**"
+      - "tests/native/test_inference_parity.py"
+      - ".github/workflows/ci-inference.yml"
+  pull_request:
+    branches:
+      - merge/integration
+      - main
+    paths:
+      - "native/inference/**"
+      - "tests/native/test_inference_parity.py"
+      - ".github/workflows/ci-inference.yml"
+
+jobs:
+  inference-build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Python test deps
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy pytest
+
+      - name: Build and test (Release)
+        run: |
+          cmake -S native/inference -B native/inference/build -DCMAKE_BUILD_TYPE=Release -DCM_OPT_INFO_VEC=ON
+          cmake --build native/inference/build --parallel
+          ctest --test-dir native/inference/build --output-on-failure
+
+      - name: Build and test (ASan + UBSan)
+        run: |
+          cmake -S native/inference -B native/inference/build-asan -DCMAKE_BUILD_TYPE=Debug -DCM_ENABLE_SANITIZERS=ON
+          cmake --build native/inference/build-asan --parallel
+          ctest --test-dir native/inference/build-asan --output-on-failure
+
+      - name: Run Python parity and CLI tests
+        env:
+          INFERENCE_CPP_BIN: ${{ github.workspace }}/native/inference/build/cm_infer
+        run: |
+          pytest tests/native/test_inference_parity.py -v --tb=short
