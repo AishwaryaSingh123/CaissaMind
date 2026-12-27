@@ -31,7 +31,12 @@ class ReplayAttackDetector:
                    and alerts on duplicates.
     """
 
-    def __init__(self, anomaly_logger: AnomalyLogger):
+    def __init__(
+        self,
+        anomaly_logger: AnomalyLogger,
+        window_seconds: float | None = None,
+        max_hashes: int | None = None,
+    ):
         """
         TECHNICAL: Initialises hash store and logger reference.
         PLAIN ENGLISH: Sets up the replay detector.
@@ -40,6 +45,8 @@ class ReplayAttackDetector:
         self._seen: OrderedDict[str, float] = OrderedDict()
         self._log = anomaly_logger
         self._replay_count = 0
+        self._window_seconds = window_seconds
+        self._max_hashes = max_hashes
 
     def check_message(
         self,
@@ -48,27 +55,46 @@ class ReplayAttackDetector:
         connection_id: str = ""
     ) -> dict:
         """
-        TECHNICAL: Hashes message with SHA-256. Evicts expired entries.
-                   Checks hash against seen window. Fires CRITICAL alert
-                   on duplicate detection.
+        TECHNICAL: Hashes UTF-8 encoded message string with SHA-256.
         PLAIN ENGLISH: Checks if this exact message was seen recently.
                        Fires an alarm if yes.
         Returns:
             {is_replay: bool, message_hash: str}
         """
-        now = time.time()
-        msg_hash = hashlib.sha256(message.encode()).hexdigest()
+        return self.check_bytes(message.encode(), source_ip, connection_id)
+
+    def check_bytes(
+        self,
+        payload: bytes,
+        source_ip: str,
+        connection_id: str = "",
+        timestamp: float | None = None,
+    ) -> dict:
+        """
+        TECHNICAL: Hashes raw payload bytes with SHA-256 (no UTF-8 transcoding).
+                   Evicts expired entries, then enforces max_hashes FIFO cap
+                   before lookup. Does not refresh timestamp or FIFO position
+                   on replay match.
+        PLAIN ENGLISH: Checks if these exact raw bytes were seen recently.
+                       Fires an alarm if yes.
+        Returns:
+            {is_replay: bool, message_hash: str}
+        """
+        now = time.time() if timestamp is None else float(timestamp)
+        window = REPLAY_WINDOW_SECONDS if self._window_seconds is None else self._window_seconds
+        max_hashes = MAX_HASHES if self._max_hashes is None else self._max_hashes
+        msg_hash = hashlib.sha256(payload).hexdigest()
 
         # Evict expired
         expired = [
             h for h, t in self._seen.items()
-            if now - t > REPLAY_WINDOW_SECONDS
+            if now - t > window
         ]
         for h in expired:
             del self._seen[h]
 
         # Memory cap
-        while len(self._seen) >= MAX_HASHES:
+        while len(self._seen) >= max_hashes:
             self._seen.popitem(last=False)
 
         if msg_hash in self._seen:

@@ -196,13 +196,15 @@ def test_truncated_packet_record_in_pcap(tmp_path: Path) -> None:
     assert res["summary"]["packets_analyzed"] == 1
 
 
-def test_invalid_replay_engine_falls_through_to_python(tmp_path: Path, monkeypatch) -> None:
+def test_invalid_replay_engine_falls_through_to_python(tmp_path: Path, monkeypatch, caplog) -> None:
     pcap = tmp_path / "invalid_eng.pcap"
     _write_pcap(pcap, [(10.0, _make_packet(b"e4"))])
     monkeypatch.setenv("REPLAY_ENGINE", "invalid-engine")
-    res = analyze_pcap_replays(pcap, window_seconds=60.0, max_hashes=100)
+    with caplog.at_level("WARNING"):
+        res = analyze_pcap_replays(pcap, window_seconds=60.0, max_hashes=100)
     assert res["engine"] == "python"
-    assert res["fallback_used"] is False
+    assert res["fallback_used"] is True
+    assert any("invalid-engine" in rec.message for rec in caplog.records)
 
 
 def test_cpp_timeout_oserror_and_bad_json_fall_back(tmp_path: Path, monkeypatch) -> None:

@@ -3,6 +3,8 @@
 
 #include <pcap/pcap.h>
 
+#include <cerrno>
+#include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <iomanip>
@@ -21,6 +23,37 @@ void print_usage(const char* prog) {
               << " --pcap <file> [--window 60] [--max-hashes 10000] [--max-entry-bytes 4096]\n";
 }
 
+bool parse_non_negative_double(const char* raw, double& out) {
+    if (!raw || raw[0] == '\0') {
+        return false;
+    }
+    errno = 0;
+    char* end = nullptr;
+    const double value = std::strtod(raw, &end);
+    if (errno != 0 || end == raw || *end != '\0' || !std::isfinite(value) || value < 0.0) {
+        return false;
+    }
+    out = value;
+    return true;
+}
+
+bool parse_strict_size(const char* raw, std::size_t& out, bool allow_zero) {
+    if (!raw || raw[0] == '\0' || raw[0] == '-' || raw[0] == '+') {
+        return false;
+    }
+    errno = 0;
+    char* end = nullptr;
+    const unsigned long long value = std::strtoull(raw, &end, 10);
+    if (errno != 0 || end == raw || *end != '\0') {
+        return false;
+    }
+    if (!allow_zero && value == 0) {
+        return false;
+    }
+    out = static_cast<std::size_t>(value);
+    return true;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -34,11 +67,20 @@ int main(int argc, char** argv) {
         if (arg == "--pcap" && i + 1 < argc) {
             pcap_path = argv[++i];
         } else if (arg == "--window" && i + 1 < argc) {
-            window_seconds = std::strtod(argv[++i], nullptr);
+            if (!parse_non_negative_double(argv[++i], window_seconds)) {
+                std::cerr << "{\"error\":\"invalid --window value\"}\n";
+                return 2;
+            }
         } else if (arg == "--max-hashes" && i + 1 < argc) {
-            max_hashes = static_cast<std::size_t>(std::strtoull(argv[++i], nullptr, 10));
+            if (!parse_strict_size(argv[++i], max_hashes, false)) {
+                std::cerr << "{\"error\":\"invalid --max-hashes value\"}\n";
+                return 2;
+            }
         } else if (arg == "--max-entry-bytes" && i + 1 < argc) {
-            max_entry_bytes = static_cast<std::size_t>(std::strtoull(argv[++i], nullptr, 10));
+            if (!parse_strict_size(argv[++i], max_entry_bytes, true)) {
+                std::cerr << "{\"error\":\"invalid --max-entry-bytes value\"}\n";
+                return 2;
+            }
         } else {
             print_usage(argv[0]);
             return 2;

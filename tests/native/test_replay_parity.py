@@ -18,7 +18,6 @@ import shutil
 import struct
 import subprocess
 from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 
@@ -116,6 +115,9 @@ def test_python_and_cpp_replay_parity(tmp_path: Path, monkeypatch) -> None:
         # Large / oversized payload (> 4096 B)
         (300.000000, _make_eth_ipv4_tcp(big_payload)),
         (301.000000, _make_eth_ipv4_tcp(big_payload)),  # replay_digest_only -> True
+        # Non-ASCII raw bytes (must match byte-for-byte, no latin1/UTF-8 transcoding)
+        (302.000000, _make_eth_ipv4_tcp(b"\x80\xff\xfe\x00replay")),
+        (303.000000, _make_eth_ipv4_tcp(b"\x80\xff\xfe\x00replay")),
     ]
     _write_pcap(pcap_path, raw_packets)
 
@@ -136,10 +138,8 @@ def test_python_and_cpp_replay_parity(tmp_path: Path, monkeypatch) -> None:
     assert summary["packets_skipped"] == 3
     assert summary["oversized"] == 2
 
-    # Run Python ReplayAttackDetector with EXACT same pcap timestamps and max_hashes.
-    monkeypatch.setattr(rad, "REPLAY_WINDOW_SECONDS", int(window))
-    monkeypatch.setattr(rad, "MAX_HASHES", max_hashes)
-    detector = rad.ReplayAttackDetector(_DummyLogger())
+    # Run Python ReplayAttackDetector with EXACT same pcap timestamps, raw bytes, and max_hashes.
+    detector = rad.ReplayAttackDetector(_DummyLogger(), window_seconds=window, max_hashes=max_hashes)
 
     py_rows = []
     analyzed_packets = [
@@ -148,14 +148,14 @@ def test_python_and_cpp_replay_parity(tmp_path: Path, monkeypatch) -> None:
         (ts, b"B") if i == 8 else
         (ts, b"C") if i == 9 else
         (ts, b"back") if i in (11, 12) else
-        (ts, big_payload)
+        (ts, big_payload) if i in (13, 14) else
+        (ts, b"\x80\xff\xfe\x00replay")
         for i, (ts, _) in enumerate(raw_packets)
         if i not in (4, 5, 6)
     ]
     for ts, payload in analyzed_packets:
-        with patch.object(rad.time, "time", return_value=ts):
-            res = detector.check_message(payload.decode("latin1"), "192.0.2.10")
-            py_rows.append({"is_replay": res["is_replay"], "sha256": res["message_hash"]})
+        res = detector.check_bytes(payload, "192.0.2.10", timestamp=ts)
+        py_rows.append({"is_replay": res["is_replay"], "sha256": res["message_hash"]})
 
     assert len(cpp_rows) == len(py_rows)
     for i, (c, p) in enumerate(zip(cpp_rows, py_rows)):

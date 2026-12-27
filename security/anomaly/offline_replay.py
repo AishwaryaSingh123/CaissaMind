@@ -17,7 +17,6 @@ import struct
 import subprocess
 from pathlib import Path
 from typing import Any
-from unittest.mock import patch
 
 from security.anomaly import replay_attack_detector as rad
 
@@ -103,43 +102,38 @@ def _analyze_with_python(
     max_hashes: int,
 ) -> dict[str, Any]:
     packets = _iter_pcap_packets(pcap_path)
-    detector = rad.ReplayAttackDetector(_NullLogger())
+    detector = rad.ReplayAttackDetector(
+        _NullLogger(),
+        window_seconds=float(window_seconds),
+        max_hashes=int(max_hashes),
+    )
     results: list[dict[str, Any]] = []
     skipped = 0
     replays = 0
 
-    old_window = rad.REPLAY_WINDOW_SECONDS
-    old_max = rad.MAX_HASHES
-    rad.REPLAY_WINDOW_SECONDS = int(window_seconds)
-    rad.MAX_HASHES = int(max_hashes)
-    try:
-        for idx, (ts, frame) in enumerate(packets):
-            parsed = _parse_eth_ipv4_tcp(frame)
-            if parsed is None:
-                skipped += 1
-                continue
-            src_ip, dst_ip, src_port, dst_port, payload = parsed
-            with patch.object(rad.time, "time", return_value=ts):
-                res = detector.check_message(payload.decode("latin1"), src_ip)
-            if res["is_replay"]:
-                replays += 1
-            results.append(
-                {
-                    "index": idx,
-                    "ts": ts,
-                    "src_ip": src_ip,
-                    "dst_ip": dst_ip,
-                    "src_port": src_port,
-                    "dst_port": dst_port,
-                    "payload_len": len(payload),
-                    "sha256": res["message_hash"],
-                    "is_replay": bool(res["is_replay"]),
-                    "reason": "replay" if res["is_replay"] else "new",
-                }
-            )
-    finally:
-        rad.REPLAY_WINDOW_SECONDS = old_window
-        rad.MAX_HASHES = old_max
+    for idx, (ts, frame) in enumerate(packets):
+        parsed = _parse_eth_ipv4_tcp(frame)
+        if parsed is None:
+            skipped += 1
+            continue
+        src_ip, dst_ip, src_port, dst_port, payload = parsed
+        res = detector.check_bytes(payload, src_ip, timestamp=ts)
+        if res["is_replay"]:
+            replays += 1
+        results.append(
+            {
+                "index": idx,
+                "ts": ts,
+                "src_ip": src_ip,
+                "dst_ip": dst_ip,
+                "src_port": src_port,
+                "dst_port": dst_port,
+                "payload_len": len(payload),
+                "sha256": res["message_hash"],
+                "is_replay": bool(res["is_replay"]),
+                "reason": "replay" if res["is_replay"] else "new",
+            }
+        )
 
     return {
         "engine": "python",
@@ -212,6 +206,12 @@ def analyze_pcap_replays(
                 logger.warning("C++ replay engine failed (%s); falling back to Python.", exc)
         else:
             logger.warning("C++ replay binary not found at %s; falling back to Python.", binary)
+        out = _analyze_with_python(path, win, cap)
+        out["fallback_used"] = True
+        return out
+
+    if selected not in ("python", "cpp"):
+        logger.warning("Unknown REPLAY_ENGINE=%r; falling back to Python.", selected)
         out = _analyze_with_python(path, win, cap)
         out["fallback_used"] = True
         return out

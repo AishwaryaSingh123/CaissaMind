@@ -2,26 +2,30 @@
 
 - **Branch:** `feat/cpp-replay-detector` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-a`)
 - **Base:** `merge/integration` (`c8725c3`)
+- **Testing Team commit:** `9a6c0aa` (`docs/tests/part-a.md` — original FAIL verdict exposing DEFECT-1 & DEFECT-2)
 - **Workspace checkout:** `remake` (`e134efa`) — left untouched with 9 untracked paths and uncommitted `master-parallel.md`
-- **Archive branch:** `origin/legacy-main` (`7894035 First commit`) — unrelated history, preserved as archive only
 
-## Done
-- Stage 0.1–0.5 complete; `merge/integration` pushed at `c8725c3`.
-- `89cf28c`: Revised `docs/design/contracts.md` and `docs/design/part-a.md`.
-- `e256659`: Implemented `native/replay/`, `tests/native/test_replay_parity.py`, and `.github/workflows/ci-replay.yml`. Pushed to `origin/feat/cpp-replay-detector`.
-- **GitHub Actions CI (`CI Replay Detector (Part A)`) PASSED** on `e256659` (only warning: Node.js 20 deprecation notice for `actions/checkout@v4`, `actions/setup-python@v5`).
-- `1393c42`: Team 5 integration (`security/anomaly/offline_replay.py`, `tests/native/test_offline_replay_integration.py`, `.github/workflows/ci-replay.yml`). Pushed to `origin/feat/cpp-replay-detector`.
-- **Part A Testing Team (Team 4) gate completed — Verdict: FAIL.** Report at `docs/tests/part-a.md`.
-  - C++ `test_replay.cpp` (with new edge/hostile cases) passed under `g++ 15.2.0 -Wall -Wextra -Wpedantic -fsanitize=address,undefined` and CMake+libpcap build in WSL2; mutation check (`>` -> `>=`) killed as expected and restored cleanly.
-  - Found **DEFECT-1 (HIGH, gate blocker):** `offline_replay.py:123` (and `test_replay_parity.py:157`) decode raw TCP payload bytes as `latin1` before `ReplayAttackDetector.check_message()` UTF-8 encodes them, causing wrong SHA-256 and Python↔C++ mismatch on any byte `>= 0x80` (`test_raw_non_ascii_payload_sha256_matches_raw_bytes` fails).
-  - Found **DEFECT-2 (MEDIUM):** `native/replay/src/main.cpp:36-41,48` accepts `--window nan`, `--window abc`, `--max-hashes -1`, `--max-entry-bytes abc` with exit code `0`.
-  - Found **DEFECT-3..6 (LOW):** fractional `window_seconds` truncated via `int()`, invalid `REPLAY_ENGINE` silent fallthrough, little-endian-only/silent-truncation pcap reader, global mutation thread-safety.
+## Done (Defect Fixes — Local, Not Pushed)
+- **DEFECT-1 (HIGH) fixed:** Added `ReplayAttackDetector.check_bytes(payload, source_ip, connection_id, timestamp)` hashing raw bytes directly (no `latin1`/UTF-8 transcoding). `check_message()` delegates to `check_bytes()`. Updated `offline_replay.py` and `test_replay_parity.py` to use `check_bytes()` and added non-ASCII `b"\x80\xff\xfe\x00replay"` to the parity test.
+- **DEFECT-2 (MEDIUM) fixed:** Strict `endptr` / `errno` / `isfinite` / sign validation for `--window`, `--max-hashes`, and `--max-entry-bytes` in `native/replay/src/main.cpp`.
+- **DEFECT-3 (LOW) fixed:** Fractional `window_seconds` preserved via per-instance `window_seconds` on `ReplayAttackDetector`.
+- **DEFECT-4 (LOW) fixed:** Unknown `REPLAY_ENGINE` logs a warning and sets `fallback_used=True` (updated `test_invalid_replay_engine_falls_through_to_python` to assert `True` + warning).
+- **DEFECT-6 (LOW) fixed:** Removed module-global mutation of `REPLAY_WINDOW_SECONDS` / `MAX_HASHES` in `offline_replay.py`.
+
+## Verification Results
+- **WSL2 Ubuntu (`g++ 15.2.0`, `cmake 4.2.3`, `libpcap 1.10.6`, `OpenSSL 3.5.5`):**
+  - Release CMake + `ctest`: `100% tests passed, 0 tests failed out of 1` (0.01s)
+  - ASan + UBSan CMake + `ctest`: `100% tests passed, 0 tests failed out of 1` (0.07s)
+  - Invalid CLI args (`--window nan|abc|-1`, `--max-hashes -1|0`, `--max-entry-bytes abc`): all exit `2` (`CLI_CHECKS_OK`)
+  - End-to-end Python ↔ C++ parity (14 analyzed packets incl. non-ASCII raw bytes, 5000 B oversized, full table, expiry boundary, backwards timestamps): `END_TO_END_PARITY_OK packets=14 replays=5 oversized=2 skipped=3`
+- **Windows Python 3.14.2:**
+  - `pytest tests/native/test_offline_replay_integration.py tests/phase9/test_replay_attack_detector.py -v`: **`19 passed in 0.23s`**
 
 ## Next
-1. **Do NOT push or merge** until **DEFECT-1** (and ideally **DEFECT-2**) are fixed by Team 2/Team 5 and re-verified by Team 4.
-2. Confirm GitHub Actions CI status for commit `1393c42` (`gh` CLI unavailable locally).
-3. After fixes pass re-test and CI is green, merge Part A PR into `merge/integration`, then move to **Part B (`feat/nn-evaluator`)**.
+1. Wait for user approval to push `feat/cpp-replay-detector` to `origin`.
+2. Re-run Testing Team gate on the updated commit (confirm CI green + update `docs/tests/part-a.md` to PASS).
+3. Part B (`feat/nn-evaluator`) design doc `docs/design/part-b.md` awaits approval in `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-b`.
 
-## Open Problems
-- Minor CI warning: `actions/checkout@v4` and `actions/setup-python@v5` target Node.js 20 (non-blocking).
-- Performance benchmark (median of 5 runs, `perf`/`callgrind`) and optional x86 CRC32 pre-filter not yet run.
+## Open Notes
+- `DEFECT-5` (big-endian/nanosecond pcap reader & truncated record warning in `offline_replay.py`) left as documented LOW out-of-scope note.
+- Two harmless `-Wunused-variable` warnings in `test_replay.cpp` (lines 285, 324) from the tester's added assertions (in Release `-DNDEBUG` build).
