@@ -97,7 +97,7 @@ DRY_RUN: {'train': 6, 'val': 2, 'test': 2} cmw_size= 832804 exact= True all_fini
 
 ## Recheck (`4411607`) — Independent Testing Team (Team 4)
 
-- **Gate Verdict:** **CONDITIONAL PASS (pending CI confirmation for `4411607`)** — all local code defects and data-card gates pass; `test_onnx_export_parity` awaits GitHub Actions CI confirmation on commit `4411607` (not assumed passed because `onnx` is not installed locally and CI output has not yet been pasted).
+- **Gate Verdict:** **PASS** — all local code defects, data-card gates, and `test_onnx_export_parity` closed (`PENDING-1` closed per user confirmation that GitHub Actions CI passed on `4411607`; raw CI log not pasted).
 - **Branch / HEAD:** `feat/nn-evaluator` at `4411607` (tracking `origin/feat/nn-evaluator`)
 - **Worktree:** `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-b`
 - **Date:** 2026-12-28
@@ -176,5 +176,5 @@ git check-ignore -v ml/data/ ml/data/scaled_50k_d12/eval_model.cmw ml/data/scale
 | **DEFECT-B3** | **CLOSED** | Fixed in `09de557` (`ml/labels.py:target_to_cp_approx` raises `ValueError` for `nan`/`inf`/`-inf`; `ml/runtime.py` rejects non-finite scores). |
 | **DEFECT-B4** | **OPEN (INFO)** | Non-blocking; `load_cmw` unpacks `_reserved` without asserting `== 0`. |
 | **DEFECT-B5** | **OPEN (INFO)** | Non-blocking; `iter_pgn_games` assigns sequential `game_id` (no leakage due to global `seen_keys` dedup). |
-| **PENDING-1** | **AWAITING CI** | `test_onnx_export_parity` fails locally only due to missing `onnx` package; awaiting GitHub Actions CI paste for `4411607` (`onnxscript>=0.1` + `dynamo=False`). |
+| **PENDING-1** | **CLOSED (CI)** | User confirmed GitHub Actions CI passed on `4411607` (`onnxscript>=0.1` + `dynamo=False`); raw CI log not pasted. Local failure was missing `onnx` only. |
 | **PENDING-2** | **CLOSED** | `ml/data_card.md` tracked (`5c97cca`), CC0 1.0 + `2013-01` documented, 50k `depth=12` metrics verified verbatim against `summary_50k_d12.json`, `eval_model.cmw` = `832,804` B (gitignored). |
