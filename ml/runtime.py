@@ -1,0 +1,52 @@
+"""Lazy ONNX Runtime evaluator loader (no PyTorch dependency at API runtime)."""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+from typing import Any
+
+from ml.encoding import encode_position
+from ml.labels import target_to_cp_approx
+
+_cached_session: Any = None
+_cached_key: tuple[str, float] | None = None
+
+
+def _get_session(model_path: Path) -> Any:
+    global _cached_session, _cached_key
+    mtime = model_path.stat().st_mtime
+    key = (str(model_path.resolve()), mtime)
+    if _cached_session is not None and _cached_key == key:
+        return _cached_session
+    try:
+        import onnxruntime as ort
+    except ImportError as exc:
+        raise RuntimeError("onnxruntime is not installed.") from exc
+    _cached_session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    _cached_key = key
+    return _cached_session
+
+
+def evaluate_fen(fen: str, model_path: str | None = None) -> dict[str, Any]:
+    """Evaluate a FEN string using the configured ONNX model."""
+    resolved = model_path if model_path is not None else os.getenv("NN_MODEL_PATH", "")
+    if not resolved or not Path(resolved).is_file():
+        raise FileNotFoundError("NN model file is missing or NN_MODEL_PATH is not configured.")
+
+    session = _get_session(Path(resolved))
+    features = encode_position(fen).reshape(1, -1)
+    input_name = session.get_inputs()[0].name
+    outputs = session.run(None, {input_name: features})
+    score_norm = float(outputs[0][0][0])
+    import chess
+
+    board = chess.Board(fen)
+    return {
+        "fen": fen,
+        "score_norm": round(score_norm, 6),
+        "score_cp_approx": target_to_cp_approx(score_norm),
+        "side_to_move": "white" if board.turn == chess.WHITE else "black",
+        "model_version": "v1",
+        "experimental": True,
+    }
