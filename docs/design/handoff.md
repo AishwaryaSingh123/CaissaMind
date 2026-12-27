@@ -2,7 +2,7 @@
 
 - **Branch:** `feat/nn-evaluator` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-b`)
 - **Base:** `merge/integration` (`c8725c3`)
-- **Parallel branch:** `feat/cpp-replay-detector` (`a9a264c`, local defect fixes verified; awaiting user push approval)
+- **Parallel branch:** `feat/cpp-replay-detector` (`e63c387`, Team 4 recheck PASS on `a9a264c`; awaiting user push approval)
 - **Workspace checkout:** `remake` (`e134efa`) — left untouched with 9 untracked paths and uncommitted `master-parallel.md`
 
 ## Done (Part B — Local Commits, Not Pushed)
@@ -18,16 +18,16 @@
   - `ml/runtime.py`: Lazy `onnxruntime` loader (no `torch` at API runtime).
 - `backend/routers/analysis.py` (separate commit): Experimental `GET /analysis/nn?fen=...` behind `NN_EVAL_ENABLED` (`503` when off/missing, `422` invalid FEN, `120/minute` rate limit).
 
-## Local Test Output (Windows Python 3.14.2)
-- `tests/ml/test_encoding.py`: **5 passed**
-- `tests/ml/test_leakage.py`: **1 passed**
-- `tests/ml/test_model_and_export.py`: **3 passed, 1 failed** (`test_onnx_export_parity` — `onnx` package not installed locally; CI installs `requirements-ml.txt` including `onnx>=1.16`)
-- `tests/ml/test_nn_endpoint.py`: **4 passed**
-- `tests/phase3/test_auth_coverage.py`: **1 passed** (all 21 protected routes return `401`)
+## Local Test Output (Windows Python 3.14.2 — after DEFECT-B1/B2/B3 fixes)
+- `python -m pytest tests/ml/ tests/phase3/test_auth_coverage.py -v --tb=short`: **21 passed, 1 failed** (only `test_onnx_export_parity` — `onnx` package not installed locally; CI installs `requirements-ml.txt` including `onnx>=1.16`).
+- `test_nn_endpoint_returns_503_on_corrupt_onnx_file`: **PASSED** (DEFECT-B1 fixed).
+- `target_to_cp_approx(nan/inf/-inf)`: all raise `ValueError` (DEFECT-B3 fixed).
 
 ## Next
-1. **Part B Testing Team (Team 4) gate completed — Verdict: FAIL.** Report at `docs/tests/part-b.md`.
-   - **DEFECT-B1 (MEDIUM/HIGH, gate blocker):** Corrupt/unreadable `.onnx` file raises `onnxruntime.capi.onnxruntime_pybind11_state.InvalidProtobuf` (not a `RuntimeError`/`OSError`), so `GET /analysis/nn` returns HTTP `500` instead of `503` (`ml/runtime.py:26`, `backend/routers/analysis.py:634`).
-   - Added edge/hostile tests (`tests/ml/`: 19 passed, 2 failed — `test_onnx_export_parity` missing local `onnx`, `test_nn_endpoint_returns_503_on_corrupt_onnx_file` exposing DEFECT-B1); `tests/phase3/test_auth_coverage.py` passed (1/1); mutation check on `ml/encoding.py:65` killed and restored (`git diff ml/` empty); synthetic `train_and_evaluate` dry-run passed (`cmw_size=832804`, `all_finite=True`).
-2. Fix **DEFECT-B1** (wrap ORT load/inference errors in `RuntimeError` inside `ml/runtime.py`), re-run Team 4 gate, push `feat/nn-evaluator` to run `CI ML Evaluator (Part B)` (verifying `onnx` parity).
-3. Run the **2,000-position Lichess pilot** (record month + CC0 licence in `ml/data_card.md`) and report untouched test metrics honestly before Part B sign-off.
+1. **Part B DEFECT-B1, DEFECT-B2, DEFECT-B3 fixed locally** (original Team 4 report in `docs/tests/part-b.md` remains FAIL until recheck + pending items complete):
+   - **DEFECT-B1:** `ml/runtime.py` now wraps ORT session load/run failures in `RuntimeError`, resets cached session on load failure, and rejects non-finite outputs.
+   - **DEFECT-B2:** Updated misleading `sign_accuracy` comment in `ml/labels.py` to match exact `np.sign` equality.
+   - **DEFECT-B3:** `ml/labels.py:target_to_cp_approx()` now raises `ValueError` on `NaN`/`Inf`.
+   - `DEFECT-B4` (`_reserved` header field) and `DEFECT-B5` (sequential `game_id`) left unchanged (LOW/INFO).
+2. Await user approval to push `feat/nn-evaluator` (triggers `CI ML Evaluator (Part B)` for `test_onnx_export_parity`) and `feat/cpp-replay-detector` (`e63c387`).
+3. Run the **2,000-position Lichess pilot** (record month + CC0 licence in `ml/data_card.md`) and report untouched test metrics honestly before final Part B Team 4 PASS / merge.

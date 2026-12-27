@@ -41,7 +41,10 @@ def cp_to_target(cp: float) -> float:
 
 def target_to_cp_approx(y: float) -> int:
     """Approximate inverse mapping from scaled target y in (-1, 1) back to centipawns."""
-    clamped = max(-0.9999, min(0.9999, float(y)))
+    val = float(y)
+    if not math.isfinite(val):
+        raise ValueError(f"Target value must be finite, got {y!r}.")
+    clamped = max(-0.9999, min(0.9999, val))
     return int(round(TANH_SCALE * math.atanh(clamped)))
 
 
@@ -56,7 +59,7 @@ def compute_metrics(y_true: np.ndarray, y_pred: np.ndarray) -> dict[str, float]:
     mae = float(np.mean(np.abs(diff)))
     rmse = float(np.sqrt(np.mean(diff * diff)))
 
-    # Sign accuracy on non-zero targets (exact 0.0 matched by abs(pred) < 0.05 or sign equality).
+    # Exact sign equality across {-1, 0, +1}.
     sign_matches = np.sign(yp) == np.sign(yt)
     sign_accuracy = float(np.mean(sign_matches))
 

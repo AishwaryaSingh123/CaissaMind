@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import os
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,12 @@ def _get_session(model_path: Path) -> Any:
         import onnxruntime as ort
     except ImportError as exc:
         raise RuntimeError("onnxruntime is not installed.") from exc
-    _cached_session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    try:
+        _cached_session = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
+    except Exception as exc:
+        _cached_session = None
+        _cached_key = None
+        raise RuntimeError(f"Failed to load ONNX model: {exc}") from exc
     _cached_key = key
     return _cached_session
 
@@ -36,9 +42,14 @@ def evaluate_fen(fen: str, model_path: str | None = None) -> dict[str, Any]:
 
     session = _get_session(Path(resolved))
     features = encode_position(fen).reshape(1, -1)
-    input_name = session.get_inputs()[0].name
-    outputs = session.run(None, {input_name: features})
-    score_norm = float(outputs[0][0][0])
+    try:
+        input_name = session.get_inputs()[0].name
+        outputs = session.run(None, {input_name: features})
+        score_norm = float(outputs[0][0][0])
+    except Exception as exc:
+        raise RuntimeError(f"ONNX inference failed: {exc}") from exc
+    if not math.isfinite(score_norm):
+        raise RuntimeError(f"ONNX model returned non-finite score: {score_norm!r}")
     import chess
 
     board = chess.Board(fen)
