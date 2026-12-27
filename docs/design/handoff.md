@@ -7,18 +7,16 @@
 
 ## Done
 - Stage 0.1–0.5 complete; `merge/integration` pushed at `c8725c3`.
-- `89cf28c`: Revised `docs/design/contracts.md` and `docs/design/part-a.md` (removed `MAX_STORED_BYTES`, cited Python lines, required skipping IPv4 fragments, locked data structure & OpenSSL EVP SHA-256).
-- Implemented `native/replay/` (`CMakeLists.txt`, `include/*.hpp`, `src/*.cpp`, `tests/test_replay.cpp`), `tests/native/test_replay_parity.py`, and `.github/workflows/ci-replay.yml`.
-- Verified `test_replay.cpp` compiles cleanly (`-Wall -Wextra -Wpedantic`) and passes under ASan + UBSan locally in WSL2 Ubuntu (`g++ 15.2.0`, `libssl-dev 3.5.5`): `ALL test_replay checks passed.`
-
-## Not Verified Locally (Deferred to GitHub Actions CI)
-- `replay_detector` (`main.cpp` with `libpcap`) and `tests/native/test_replay_parity.py` were **not** built/run locally because `cmake` and `libpcap-dev` are not installed in WSL2 Ubuntu (user chose GitHub Actions CI instead of local root install).
-- `.github/workflows/ci-replay.yml` runs Release + ASan/UBSan `cmake`/`ctest` builds and `pytest tests/native/test_replay_parity.py` on `ubuntu-latest`.
+- `89cf28c`: Revised `docs/design/contracts.md` and `docs/design/part-a.md`.
+- `e256659`: Implemented `native/replay/`, `tests/native/test_replay_parity.py`, and `.github/workflows/ci-replay.yml`. Pushed to `origin/feat/cpp-replay-detector`.
+- **GitHub Actions CI (`CI Replay Detector (Part A)`) PASSED** on `e256659` (only warning: Node.js 20 deprecation notice for `actions/checkout@v4`, `actions/setup-python@v5`).
+- Team 5 integration added locally: `security/anomaly/offline_replay.py` (`REPLAY_ENGINE=cpp`, default `python`, automatic fallback), `tests/native/test_offline_replay_integration.py` (4/4 passed locally in 0.36s), updated `.github/workflows/ci-replay.yml`.
 
 ## Next
-1. Wait for user approval to push `feat/cpp-replay-detector` to `origin`.
-2. Confirm GitHub Actions workflow **CI Replay Detector (Part A)** passes (or fix any CI failure).
-3. Complete Part A Team 5 (`REPLAY_ENGINE=cpp` offline wrapper) after CI passes.
+1. Wait for user approval to push Team 5 commit on `feat/cpp-replay-detector` (and verify CI stays green).
+2. Open a fresh chat for the **Part A Testing Team gate** (`docs/tests/part-a.md`, edge/hostile cases, mutation check) before merging Part A PR into `merge/integration`.
+3. Then move to **Part B (`feat/nn-evaluator`)** design.
 
 ## Open Problems
-- `replay_detector` (`libpcap` link) and `test_replay_parity.py` await first GitHub Actions CI run.
+- Minor CI warning: `actions/checkout@v4` and `actions/setup-python@v5` target Node.js 20 (non-blocking).
+- Performance benchmark (median of 5 runs, `perf`/`callgrind`) and optional x86 CRC32 pre-filter not yet run.

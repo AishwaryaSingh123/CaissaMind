@@ -8,6 +8,8 @@ on:
     paths:
       - "native/replay/**"
       - "tests/native/test_replay_parity.py"
+      - "tests/native/test_offline_replay_integration.py"
+      - "security/anomaly/offline_replay.py"
       - "security/anomaly/replay_attack_detector.py"
       - ".github/workflows/ci-replay.yml"
   pull_request:
@@ -17,6 +19,8 @@ on:
     paths:
       - "native/replay/**"
       - "tests/native/test_replay_parity.py"
+      - "tests/native/test_offline_replay_integration.py"
+      - "security/anomaly/offline_replay.py"
       - "security/anomaly/replay_attack_detector.py"
       - ".github/workflows/ci-replay.yml"
 
@@ -54,9 +58,9 @@ jobs:
           cmake --build native/replay/build-asan --parallel
           ctest --test-dir native/replay/build-asan --output-on-failure
 
-      - name: Run Python vs C++ parity test
+      - name: Run Python vs C++ parity and integration tests
         env:
           REPLAY_CPP_BIN: ${{ github.workspace }}/native/replay/build/replay_detector
           PYTHONPATH: ${{ github.workspace }}
         run: |
-          pytest tests/native/test_replay_parity.py -v --tb=short
+          pytest tests/native/test_replay_parity.py tests/native/test_offline_replay_integration.py -v --tb=short
