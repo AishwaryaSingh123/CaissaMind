@@ -22,10 +22,10 @@
   - `pytest tests/native/test_offline_replay_integration.py tests/phase9/test_replay_attack_detector.py -v`: **`19 passed in 0.23s`**
 
 ## Next
-1. Wait for user approval to push `feat/cpp-replay-detector` to `origin`.
-2. Re-run Testing Team gate on the updated commit (confirm CI green + update `docs/tests/part-a.md` to PASS).
+1. **Team 4 recheck on `a9a264c`: PASS** (`docs/tests/part-a.md` updated; DEFECT-1/2/3/4/6 verified fixed).
+2. Wait for user approval to push `feat/cpp-replay-detector` (`9a6c0aa`, `a9a264c`, recheck docs commit) to `origin` and confirm GitHub Actions CI passes.
 3. Part B (`feat/nn-evaluator`) design doc `docs/design/part-b.md` awaits approval in `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-b`.
 
 ## Open Notes
-- `DEFECT-5` (big-endian/nanosecond pcap reader & truncated record warning in `offline_replay.py`) left as documented LOW out-of-scope note.
-- Two harmless `-Wunused-variable` warnings in `test_replay.cpp` (lines 285, 324) from the tester's added assertions (in Release `-DNDEBUG` build).
+- `DEFECT-5` (LOW, non-blocking): big-endian/nanosecond pcap reader & truncated record warning in `offline_replay.py`.
+- `DEFECT-8` (LOW, non-blocking): CMake `Release` defines `-DNDEBUG`, compiling `<cassert>` `assert()` checks in `test_replay.cpp` into no-ops (causing `-Wunused-variable` on `raw` / `threw`). ASan+UBSan CI job runs without `-DNDEBUG`, so all assertions execute there.
