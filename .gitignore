@@ -26,3 +26,21 @@ dist/
 build/
 *.md
 !README.md
+data/support_ticket_master.key
+
+# Local forensics, generated reports, and packet/log artifacts
+data/forensics/
+data/reports/
+.playwright-mcp/
+extracted_images/
+
+# Large binaries and scratch/report files
+bin/
+*.exe
+*.docx
+admin/_file_test.html
+
+# Status and internal tracking files (keep only README.md)
+important-requirementsdocs/
+STATUS.md
+docs/STATUS.md

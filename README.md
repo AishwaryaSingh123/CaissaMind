@@ -36,6 +36,16 @@ Unlike Chess.com or Lichess which offer standard engine analysis, or Aimchess wh
 - **Voice & Telegram Integrations:** Play via Telegram bot or voice commands (in blindfold mode).
 - **AWS Migration:** Full scale out using ECS Fargate, MSK, and RDS.
 
+### FEATURES TO BE ADDED
+- **Gemini Multi-Agent Coaching & RAG:** Wire `backend/middleware/llm_input_guard.py` and `llm_output_validator.py` into a live Gemini/Ollama coaching pipeline (currently config/types only).
+- **Blind Spot Ownership Check (IDOR Fix):** Restrict `GET /coaching/blindspots/{user_id}` to the authenticated user.
+- **Face & Eye Tracking Persistence:** Persist scores in `backend/routers/face_scores.py`, install/integrate WebGazer and MediaPipe libraries in `frontend/`, and add `stream_manager/` + `face_analysis/` modules.
+- **Admin TOTP 2FA:** Implement `pyotp`/TOTP verification for the isolated Admin Panel (currently password + IP whitelist only).
+- **Aligned Crypto & HTML Tests:** Fix the 7 failing tests (`frontend/support.html` doctype/nav/comments, Windows `psutil.net_connections()` handling in `forensics.py` and `security/admin_panel/main.py`, and outdated test payloads in `test_crypto_performance.py` and `test_crypto_tickets.py`).
+- **Communication & Bot Integrations:** Telegram bot webhook router and WebRTC voice coaching.
+- **Redis & Kafka Integration:** Wire live game state caching (Redis) and async post-game analysis queue (Kafka).
+- **Containerization, Load Testing & Cloud:** Add `docker-compose.yml`, backend/frontend Dockerfiles, `k8s/` manifests, `simulation/` load tests, and `aws/` Terraform configs.
+
 ## CHAMPION COACH SYSTEM
 
 The heart of CaissaMinds is the archetype-aware coaching system. After a brief onboarding quiz and analysis of your first 20 games, the system assigns you one of the following archetypes, matching you with a tailored AI Champion Coach whose play style matches yours:
@@ -57,14 +67,14 @@ To satisfy Information Security Learning (ISL) requirements, CaissaMinds runs a 
 - **Brute Force Attempts** by monitoring request rates on auth endpoints.
 - **Nmap-style Port Scans** through packet pattern matching.
 
-A completely isolated Admin Panel (running on a separate port) provides a live log stream, IP whitelisting, and Google Authenticator 2FA to manage security events.
+A completely isolated Admin Panel (port 9000) provides password-protected access, a live security-event log, encrypted support tickets with optional image proof, cryptographic performance reports, and offline packet simulations. Admin login uses the IP whitelist and password; TOTP 2FA is not enabled.
 
 ## TECH STACK
 
 | Category | Technology |
 |---|---|
 | **Frontend** | HTML, Tailwind CSS, TypeScript, Chessground, WebGazer.js, MediaPipe |
-| **Backend** | Python, FastAPI, pyotp, passlib |
+| **Backend** | Python, FastAPI, passlib |
 | **Chess Engines** | Stockfish, Maia, LCZero (via adapter), Syzygy |
 | **LLM/AI** | Google Gemini (Multi-Agent RAG), TensorFlow.js |
 | **Database** | PostgreSQL (with pgvector), MongoDB, Redis |
@@ -126,7 +136,7 @@ A completely isolated Admin Panel (running on a separate port) provides a live l
 
 ┌──────────────────────────────────────────────────────────────────┐
 │              ADMIN PANEL (Port 9000 — ISOLATED)                   │
-│              Separate FastAPI app with IP whitelist + 2FA         │
+│          Separate FastAPI app with IP whitelist + password        │
 └──────────────────────────────────────────────────────────────────┘
 ```
 
@@ -184,7 +194,7 @@ caissaminds/
 **What This Project Demonstrates:**
 - **Full-Stack Proficiency:** Bridging interactive TypeScript frontends with asynchronous Python microservices.
 - **AI Engineering:** Designing complex multi-agent RAG pipelines with LLMs like Google Gemini.
-- **Security First:** Implementing robust defense-in-depth with packet-level monitoring, 2FA, and isolated admin layers.
+- **Security First:** Packet-level monitoring, password-protected isolated admin access, and security-event logging.
 - **Cloud Architecture:** Scaling a containerized application via Docker, Kubernetes, and AWS Terraform.
 - **Domain Expertise:** Utilizing chess-specific libraries (Chessground, Stockfish) to solve deep, context-aware problems.
 - **Real-Time Data Handling:** Managing WebSockets, WebRTC, and dynamic stream degradation gracefully under load.
@@ -193,7 +203,7 @@ caissaminds/
 
 | ISL Topic | Implementation |
 |---|---|
-| **Access Control** | `backend/routers/auth.py` (JWT auth), `admin/auth.py` (IP Whitelist + 2FA) |
+| **Access Control** | `backend/routers/auth.py` (JWT auth), `security/admin_panel/auth.py` (IP whitelist + password-backed JWT) |
 | **Network Security** | `security/monitor.py` (PyShark listener), `security/anomaly/port_scan_detector.py` |
 | **Application Security** | `security/anomaly/brute_force_detector.py`, `security/anomaly/replay_attack_detector.py` |
 | **Data Protection** | `backend/services/auth_service.py` (bcrypt hashing, secure cookie handling) |
@@ -201,4 +211,3 @@ caissaminds/
 ## CONTRIBUTING
 
 This is an academic project. Not open for external contributions.
-
