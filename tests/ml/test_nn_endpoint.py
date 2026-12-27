@@ -54,3 +54,20 @@ def test_nn_endpoint_returns_200_with_contract_payload(monkeypatch) -> None:
         res = _client().get("/analysis/nn", params={"fen": chess.STARTING_FEN})
     assert res.status_code == 200
     assert res.json() == payload
+
+
+def test_nn_endpoint_returns_422_on_oversized_fen(monkeypatch) -> None:
+    monkeypatch.setenv("NN_EVAL_ENABLED", "true")
+    res = _client().get("/analysis/nn", params={"fen": "a" * 500})
+    assert res.status_code == 422
+
+
+def test_nn_endpoint_returns_503_on_corrupt_onnx_file(monkeypatch, tmp_path) -> None:
+    """Contract (part-b.md s1): unreadable/corrupt model must return 503, never 500."""
+    corrupt = tmp_path / "corrupt.onnx"
+    corrupt.write_bytes(b"not-a-valid-onnx-protobuf")
+    monkeypatch.setenv("NN_EVAL_ENABLED", "true")
+    monkeypatch.setenv("NN_MODEL_PATH", str(corrupt))
+    client = TestClient(create_app(), raise_server_exceptions=False)
+    res = client.get("/analysis/nn", params={"fen": chess.STARTING_FEN})
+    assert res.status_code == 503

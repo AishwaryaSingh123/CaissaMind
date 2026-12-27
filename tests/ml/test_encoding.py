@@ -75,3 +75,61 @@ def test_label_scaling_and_side_to_move_pov() -> None:
     assert math.isclose(m["mae"], (0.1 + 0.0 + 0.1) / 3.0, abs_tol=1e-5)
     assert m["sign_accuracy"] == 1.0
     assert m["spearman"] == 1.0
+
+
+def test_pinned_en_passant_not_encoded() -> None:
+    # White king on a5, Black rook on h5, Black pawn d7->d5 next to White pawn e5:
+    # horizontal pin makes e5xd6 e.p. illegal even though ep_square == d6.
+    board = chess.Board("4k3/3p4/8/K3P2r/8/8/8/8 b - - 0 1")
+    board.push_san("d5")
+    assert board.ep_square == chess.D6
+    assert not board.has_legal_en_passant()
+    vec = encode_position(board)
+    assert np.all(vec[EP_OFFSET : EP_OFFSET + 8] == 0.0)
+
+
+def test_all_castling_subsets_and_black_castling_swap() -> None:
+    for mask in range(16):
+        rights = "".join(
+            ch for bit, ch in ((1, "K"), (2, "Q"), (4, "k"), (8, "q")) if mask & bit
+        ) or "-"
+        # White to move: [own K, own Q, opp K, opp Q] = [K, Q, k, q]
+        bw = chess.Board(f"r3k2r/8/8/8/8/8/8/R3K2R w {rights} - 0 1")
+        vw = encode_position(bw)
+        assert list(vw[CASTLING_OFFSET : CASTLING_OFFSET + 4]) == [
+            float(bool(mask & 1)),
+            float(bool(mask & 2)),
+            float(bool(mask & 4)),
+            float(bool(mask & 8)),
+        ]
+        # Black to move: [own K, own Q, opp K, opp Q] = [k, q, K, Q]
+        bb = chess.Board(f"r3k2r/8/8/8/8/8/8/R3K2R b {rights} - 0 1")
+        vb = encode_position(bb)
+        assert list(vb[CASTLING_OFFSET : CASTLING_OFFSET + 4]) == [
+            float(bool(mask & 4)),
+            float(bool(mask & 8)),
+            float(bool(mask & 1)),
+            float(bool(mask & 2)),
+        ]
+
+
+def test_checkmate_stalemate_promotion_sparse_match_and_black_ep_mirror() -> None:
+    fens = [
+        "7k/6Q1/6K1/8/8/8/8/8 b - - 0 1",          # stalemate
+        "7k/6Q1/5K2/8/8/8/8/8 b - - 0 1",          # checkmate
+        "4k3/8/8/8/8/8/8/Q3K3 w - - 0 1",          # post-promotion queen
+    ]
+    for fen in fens:
+        vec = encode_position(fen)
+        sparse = encode_sparse_indices(fen)
+        rebuilt = np.zeros(INPUT_SIZE, dtype=np.float32)
+        rebuilt[sparse] = 1.0
+        assert np.array_equal(vec, rebuilt)
+        assert len(sparse) <= 37
+
+    # Black to move with legal EP capture matches mirrored White-to-move board.
+    b = chess.Board("4k3/8/8/8/3p4/8/4P3/4K3 w - - 0 1")
+    b.push_san("e4")
+    assert b.turn == chess.BLACK and b.has_legal_en_passant()
+    assert np.array_equal(encode_position(b), encode_position(b.mirror()))
+    assert encode_sparse_indices(b) == encode_sparse_indices(b.mirror())

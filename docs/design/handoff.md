@@ -26,6 +26,8 @@
 - `tests/phase3/test_auth_coverage.py`: **1 passed** (all 21 protected routes return `401`)
 
 ## Next
-1. Wait for user approval to push `feat/nn-evaluator` (runs `CI ML Evaluator (Part B)` including `onnx` export parity) and/or push `feat/cpp-replay-detector` (`a9a264c`).
-2. Run the **2,000-position Lichess pilot** (record month + CC0 licence in `ml/data_card.md`) and report untouched test metrics honestly.
-3. Fresh chat for **Part B Testing Team gate** (`docs/tests/part-b.md`).
+1. **Part B Testing Team (Team 4) gate completed — Verdict: FAIL.** Report at `docs/tests/part-b.md`.
+   - **DEFECT-B1 (MEDIUM/HIGH, gate blocker):** Corrupt/unreadable `.onnx` file raises `onnxruntime.capi.onnxruntime_pybind11_state.InvalidProtobuf` (not a `RuntimeError`/`OSError`), so `GET /analysis/nn` returns HTTP `500` instead of `503` (`ml/runtime.py:26`, `backend/routers/analysis.py:634`).
+   - Added edge/hostile tests (`tests/ml/`: 19 passed, 2 failed — `test_onnx_export_parity` missing local `onnx`, `test_nn_endpoint_returns_503_on_corrupt_onnx_file` exposing DEFECT-B1); `tests/phase3/test_auth_coverage.py` passed (1/1); mutation check on `ml/encoding.py:65` killed and restored (`git diff ml/` empty); synthetic `train_and_evaluate` dry-run passed (`cmw_size=832804`, `all_finite=True`).
+2. Fix **DEFECT-B1** (wrap ORT load/inference errors in `RuntimeError` inside `ml/runtime.py`), re-run Team 4 gate, push `feat/nn-evaluator` to run `CI ML Evaluator (Part B)` (verifying `onnx` parity).
+3. Run the **2,000-position Lichess pilot** (record month + CC0 licence in `ml/data_card.md`) and report untouched test metrics honestly before Part B sign-off.
