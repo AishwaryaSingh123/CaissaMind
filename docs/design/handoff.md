@@ -11,6 +11,5 @@
    - Inference-only `cm_bench` (i7-12650H, GCC 15.2.0 `-O3`, 5 runs): `scalar` `122.5-124.3 us` -> `sparse` `5.5-5.8 us` -> `avx2` `1.14-1.26 us`.
 
 ## Next
-1. Final fresh-clone verification on `merge/integration` (every feature off: `REPLAY_ENGINE=python`, `NN_EVAL_ENABLED=false`).
-2. Update `README.md` with Parts A, B, and C (measured results only).
-3. Write `docs/tests/final.md`, secret/large-file scan, open PR `merge/integration` -> `main` (STOP for user approval before merging to `main`).
+1. **Ready for final PR:** `merge/integration` -> `main` (STOP for user approval and merge on GitHub).
+2. After merging to `main`, optionally clone `main` once more and run the verification suite.

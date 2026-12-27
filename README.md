@@ -19,7 +19,7 @@ Features such as Gemini multi-agent RAG coaching, live MediaPipe/WebGazer tracki
 
 | Phase | What | Status |
 |---|---|---|
-| Phase 1 | HTML + Tailwind CSS (Static Frontend) | Implemented (`frontend/*.html`, `admin/*.html`; `support.html` currently fails 3 Phase 1 HTML tests) |
+| Phase 1 | HTML + Tailwind CSS (Static Frontend) | Implemented (`frontend/*.html`, `admin/*.html`, `support/*.html`) |
 | Phase 2 | TypeScript Interactive Frontend | Implemented (`npx tsc --noEmit` passes with 0 errors) |
 | Phase 3 | Core Backend (FastAPI, Auth, Games, Rooms, Puzzles, Blind Spots) | Implemented (SQLite fallback by default; MongoDB/Redis optional) |
 | Phase 4 | Chess Engine Adapters (Stockfish, Maia, LCZero, Syzygy, Opening DB, SAN Validator) | Implemented (falls back when external engines/binaries are offline) |
@@ -123,19 +123,74 @@ cd frontend; npx tsc --noEmit
 ```
 Without Stockfish installed, `tests/phase4/test_stockfish_client.py` skips 4 tests (5 total skips including LCZero when `lc0` is absent).
 
+## PERFORMANCE & ML EXTENSIONS (PARTS A, B, C)
+
+Added behind optional feature flags — the backend starts and passes tests with every flag off (`REPLAY_ENGINE=python`, `NN_EVAL_ENABLED=false`). Design docs live in `docs/design/`, test reports in `docs/tests/`, and shared contracts in `docs/design/contracts.md`.
+
+### Part A — C++17 Offline TCP Replay Detector (`native/replay/`)
+- Ethernet/IPv4/TCP offline `.pcap` analyzer (CMake, `libpcap`, OpenSSL EVP SHA-256), skipping IPv4 fragments and non-TCP/empty/malformed packets with bounds checks on every length.
+- Matches `security/anomaly/replay_attack_detector.py` (`std::list` + `std::unordered_map`, strict `>` expiry, FIFO full-table eviction before lookup, no refresh on replay match, raw-bytes SHA-256 via `check_bytes()`), adding byte-compare collision protection up to `4096` bytes per entry (`replay_digest_only` for oversized payloads).
+- Wired behind `REPLAY_ENGINE=cpp` in `security/anomaly/offline_replay.py` (default `python`, automatic fallback with warning on missing binary/error).
+- Build & test (Linux / WSL2 Ubuntu):
+  ```bash
+  cmake -S native/replay -B native/replay/build -DCMAKE_BUILD_TYPE=Release
+  cmake --build native/replay/build --parallel
+  ctest --test-dir native/replay/build --output-on-failure
+  ```
+- CI: `.github/workflows/ci-replay.yml` (Release + ASan/UBSan + Python parity & integration).
+
+### Part B — PyTorch Chess Position Evaluator (`ml/`)
+- Lichess Open Database standard rated games (`2013-01`, **CC0 1.0**, `17,761,302` B, SHA-256 `aa40b367...1635`, tracked metadata in `ml/data_card.md`; datasets & weights gitignored under `ml/data/`).
+- Side-to-move `780`-dim encoding (`768` piece-square + `4` castling + `8` legal-only en passant), mate → `±10000 cp`, clipped `[-1500, 1500]`, scaled `y = tanh(cp / 400.0) ∈ [-1, 1]`, split by game ID with cross-split canonical FEN deduplication.
+- Untouched test results (`50,000` `depth=12` positions, `8,451` unique games, `train=40,032 / val=5,027 / test=4,941`, `best_val_mse=0.173762` at epoch 6):
+
+| Model | MAE ↓ | RMSE ↓ | Sign Accuracy ↑ | Spearman ↑ |
+|---|---:|---:|---:|---:|
+| Material baseline | 0.317701 | 0.452473 | 0.518721 | 0.750072 |
+| Linear baseline | 0.354609 | 0.459113 | 0.780814 | 0.756544 |
+| **`ChessEvalMLP` (`780->256->32->1`)** | **0.294142** | **0.423748** | **0.787492** | **0.775897** |
+
+- Experimental endpoint: `GET /analysis/nn?fen=...` behind `NN_EVAL_ENABLED=true` and `NN_MODEL_PATH` (`503` when off/missing/corrupt, `422` invalid FEN, `120/min` rate limit, lazy `onnxruntime` import).
+- ML dependencies live in separate `requirements-ml.txt` (`torch`, `onnx`, `onnxscript`, `onnxruntime`, `scipy`, `scikit-learn`, `zstandard`).
+- CI: `.github/workflows/ci-ml.yml` (`21 passed` on Ubuntu Python 3.12).
+
+### Part C — C++17 MLP Inference (`native/inference/`)
+- Loads Part B's `CMW1` binary weights (`832,804` B, rejecting bad magic/version/dims/activation/size/`NaN`/`Inf`) and rejects non-binary dense inputs (`0`/`1` only, exit `2`).
+- Three backends with identical Release (`-O3`) flags (`scalar`, `sparse` initialized from `b1` over transposed `W1_T`, and runtime-dispatched `avx2`+FMA using unaligned `_mm256_loadu_ps` with fallback to `sparse`).
+- **Real 1,000-position parity** (Part B 50k `depth=12` `eval_model.cmw` vs PyTorch): max abs diff **`3.870e-07`** (`scalar`/`sparse`), **`3.573e-07`** (`avx2`).
+- **Inference-only benchmark (`cm_bench`, WSL2 Ubuntu, GCC `15.2.0`, 12th Gen Intel i7-12650H, warm-up=`1`, runs=`5`, zero JSON parsing/spawn):**
+
+| Backend | Median (µs/pos) | p95 (µs/pos) | Speedup vs `scalar` |
+|---|---:|---:|---:|
+| `scalar` *(GCC auto-vec 16-B SSE2)* | `122.5–124.3` | `123.2–133.6` | `1.0x` |
+| `sparse` *(starts from `b1`, `W1_T`)* | `5.54–5.77` | `5.64–5.90` | **`21–22x`** |
+| `avx2` *(AVX2+FMA, `loadu`)* | **`1.14–1.26`** | `1.29–1.31` | **`97–109x`** |
+
+- Build & test (Linux / WSL2 Ubuntu):
+  ```bash
+  cmake -S native/inference -B native/inference/build -DCMAKE_BUILD_TYPE=Release
+  cmake --build native/inference/build --parallel
+  ctest --test-dir native/inference/build --output-on-failure
+  ```
+- CI: `.github/workflows/ci-inference.yml`. *(Local ONNX Runtime latency benchmark was not run due to `onnx` not being installed in Windows Python 3.14.)*
+
 ## PROJECT STRUCTURE (EXISTING DIRECTORIES)
 
 ```text
 CaissaMind/
-├── admin/            # Admin Panel HTML/JS UI assets (served on port 9000)
-├── backend/          # FastAPI backend (port 8000), chess_engine adapters, models, routers, services
-├── frontend/         # HTML/Tailwind & TypeScript frontend (port 3000)
-├── security/         # Anomaly detectors, monitor, isolated admin_panel, support_panel, standalone complete/ lab, Dockerfile.security
-├── support/          # Support Portal static UI assets (served on port 9001)
-└── tests/            # Pytest suites (phase1, phase3, phase4, phase9)
+├── .github/workflows/  # CI workflows (ci-replay.yml, ci-ml.yml, ci-inference.yml)
+├── admin/              # Admin Panel HTML/JS UI assets (served on port 9000)
+├── backend/            # FastAPI backend (port 8000), chess_engine adapters, models, routers, services
+├── docs/               # Shared contracts & designs (docs/design/) and test reports (docs/tests/)
+├── frontend/           # HTML/Tailwind & TypeScript frontend (port 3000)
+├── ml/                 # PyTorch evaluator, Stockfish labelling, CMW1/ONNX export, lazy ORT runtime, data_card.md
+├── native/             # C++17 extensions: replay/ (Part A) and inference/ (Part C)
+├── security/           # Anomaly detectors, monitor, isolated admin_panel, support_panel, standalone complete/ lab
+├── support/            # Support Portal static UI assets (served on port 9001)
+└── tests/              # Pytest suites (phase1, phase3, phase4, phase9, ml, native)
 ```
 
-*(Runtime folders such as `bin/`, `data/`, `.venv/`, `frontend/node_modules/`, and `frontend/dist/` are gitignored. Planned folders `aws/`, `docs/`, `k8s/`, and `simulation/` do not exist yet.)*
+*(Runtime folders such as `bin/`, `data/`, `ml/data/`, `.venv/`, `frontend/node_modules/`, and `frontend/dist/` are gitignored. Planned folders `aws/`, `k8s/`, and `simulation/` do not exist yet.)*
 
 ## TECH STACK (IN USE)
 
