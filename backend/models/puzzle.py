@@ -51,6 +51,7 @@ class PuzzleSolveRequest(BaseModel):
     """Payload for submitting a puzzle solution move in SAN."""
 
     moveSAN: str = Field(min_length=1)
+    moveIndex: int = Field(default=0, ge=0, le=40)
 
 
 class PuzzleSolveResponse(BaseModel):
