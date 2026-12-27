@@ -46,3 +46,10 @@ STATUS.md
 docs/STATUS.md
 !docs/design/*.md
 !docs/tests/*.md
+
+# ML datasets and exported model weights (never commit)
+ml/data/
+*.cmw
+*.onnx
+*.pt
+*.zst
