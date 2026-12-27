@@ -6,12 +6,20 @@ dependencies so auth tests run without external services.
 
 PLAIN ENGLISH: Sets up a temporary test database and test server for auth checks.
 
-Phase: 3 | Sprint: 9 | Author: Cursor
+Phase: 3 | Sprint: 9 | 
 """
 
 from __future__ import annotations
 
 import os
+
+os.environ.setdefault("JWT_SECRET", "test-only-fake-jwt-secret-phase3")
+os.environ.setdefault("ADMIN_USERNAME", "test-admin")
+os.environ.setdefault("ADMIN_PASSWORD", "test-only-fake-admin-password")
+os.environ.setdefault("ADMIN_JWT_SECRET", "test-only-fake-admin-jwt-secret")
+os.environ.setdefault("PREMIUM_MODE", "false")
+os.environ.setdefault("SKIP_DB_STARTUP", "true")
+os.environ.setdefault("SKIP_MONGO_STARTUP", "true")
 
 import pytest
 from fastapi.testclient import TestClient
@@ -21,11 +29,6 @@ from sqlalchemy.pool import StaticPool
 
 from backend.database import Base, configure_sqlite_for_tests, get_db
 from backend.main import create_app
-
-os.environ.setdefault("JWT_SECRET", "test-jwt-secret-key-for-phase3")
-os.environ.setdefault("PREMIUM_MODE", "false")
-os.environ.setdefault("SKIP_DB_STARTUP", "true")
-os.environ.setdefault("SKIP_MONGO_STARTUP", "true")
 
 
 @pytest.fixture()

@@ -100,7 +100,9 @@ def test_navigation_links():
         "sparring.html",       # Sprint 3
         "room.html",           # Sprint 3
         "blindfold.html",      # Sprint 3
-        "profile.html"         # Sprint 3
+        "profile.html",        # Sprint 3
+        "puzzles.html",        # Sprint 9
+        "support.html"         # Support tickets page
     }
     
     # Test dashboard.html navigation

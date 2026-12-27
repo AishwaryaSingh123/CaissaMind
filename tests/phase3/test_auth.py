@@ -7,7 +7,7 @@ using FastAPI TestClient with in-memory SQLite.
 PLAIN ENGLISH: Checks that sign-up, sign-in, profile lookup, and token refresh
 behave correctly.
 
-Phase: 3 | Sprint: 9 | Author: Cursor
+Phase: 3 | Sprint: 9 | 
 """
 
 from __future__ import annotations
@@ -104,7 +104,8 @@ def test_me_returns_profile_with_valid_access_token(client) -> None:
 
 
 def test_me_rejects_missing_token(client) -> None:
-    """Failure case: missing Authorization header returns 401."""
+    """Failure case: missing Authorization header returns 401 even when a user exists."""
+    _register(client, email="seeded_me@example.com", username="seeded_me")
     response = client.get("/auth/me")
     assert response.status_code == 401
 

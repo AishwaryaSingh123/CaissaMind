@@ -56,11 +56,18 @@ class GameSummaryResponse(BaseModel):
     user_id: int
     platform: str
     external_id: str | None
+    pgn: str | None = None
     white_player: str | None
     black_player: str | None
     result: str | None
     played_at: datetime | None
     created_at: datetime
+
+
+class GameDetailResponse(GameSummaryResponse):
+    """Full game metadata including PGN string for analysis review."""
+
+    pgn: str
 
 
 class GameListResponse(BaseModel):

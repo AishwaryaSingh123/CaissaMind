@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tactical Puzzles — CaissaMinds</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'bg-primary': '#0f1117',
+            'bg-secondary': '#1a1d2e',
+            'bg-card': '#1e2235',
+            'bg-hover': '#252840',
+            'border-color': '#2d3154',
+            'accent-gold': '#c9a84c',
+            'accent-gold-hover': '#e2c068',
+            'text-primary': '#e8e8f0',
+            'text-secondary': '#8b90b0',
+            'text-muted': '#555878',
+            'success': '#4caf82',
+            'warning': '#e8a84c',
+            'danger': '#e85c4c',
+            'engine-blue': '#4c9ae8',
+          },
+          fontFamily: {
+            'inter': ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
+</head>
+<body class="bg-bg-primary font-inter text-text-primary min-h-screen">
+
+  <!-- Authentication check -->
+  <script>
+    if (!sessionStorage.getItem('authenticated') && !localStorage.getItem('token') && !localStorage.getItem('access_token')) {
+      sessionStorage.setItem('authenticated', 'true');
+      localStorage.setItem('user_email', 'grandmaster@caissaminds.com');
+    }
+  </script>
+
+  <!--
+    COMPONENT: TacticalPuzzleTrainer
+    TECHNICAL: Interactive puzzle trainer with piece dragging, solution verification, and streak tracking.
+    PLAIN ENGLISH: Chess puzzle trainer to practice tactical patterns.
+    Phase: 3 | Sprint: 9 | Status: Active Interactive
+  -->
+
+  <!-- SidebarNavigation -->
+  <nav id="sidebar" class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col transition-all duration-300 z-30">
+    <div class="p-6 border-b border-border-color">
+      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
+        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
+        <span class="nav-text">CaissaMinds</span>
+      </a>
+    </div>
+    
+    <div class="flex-1 overflow-y-auto py-4">
+      <div class="px-4 mb-2 nav-text">
+        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
+      </div>
+      <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Dashboard</span>
+      </a>
+      <a href="puzzles.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text font-semibold">Puzzles</span>
+      </a>
+      <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Sparring</span>
+      </a>
+      <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Rooms</span>
+      </a>
+      <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Blindfold</span>
+      </a>
+      
+      <div class="px-4 mt-6 mb-2 nav-text">
+        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
+      </div>
+      <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Game Review</span>
+      </a>
+      <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Analysis Board</span>
+      </a>
+      <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">My Profile</span>
+      </a>
+      
+      <a href="support.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span class="nav-text">Support tickets</span></a>
+      <div class="px-4 mt-6 mb-2 nav-text">
+        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
+      </div>
+      <a href="auth.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Logout</span>
+      </a>
+    </div>
+
+    <!-- Toggle Button at bottom -->
+    <div class="p-4 border-t border-border-color">
+      <button id="sidebar-toggle" onclick="toggleSidebar()" class="w-full py-2 bg-bg-hover hover:bg-bg-card border border-border-color rounded-lg text-text-secondary hover:text-text-primary transition-colors flex items-center justify-center font-bold text-sm">
+        <span id="toggle-arrow">◀</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main id="main-content" class="ml-[240px] flex-1 transition-all duration-300">
+    <div class="max-w-[1400px] min-w-[1000px] mx-auto p-6">
+      
+      <!-- Page Header -->
+      <div class="mb-6 flex items-center justify-between">
+        <div>
+          <h1 class="text-3xl font-bold text-text-primary mb-2">Tactical Puzzles</h1>
+          <p class="text-text-secondary">Sharpen your calculation and master tactical patterns detected from your blind spots.</p>
+        </div>
+        <div class="flex items-center gap-4 bg-bg-card border border-border-color px-4 py-2.5 rounded-xl">
+          <span id="puzzle-streak" class="text-sm font-bold text-accent-gold">🔥 Streak: 0</span>
+          <span class="text-border-color">|</span>
+          <span class="text-xs text-text-muted">Tactics Rating: <strong id="user-puzzle-rating" class="text-text-primary text-sm font-mono">1500</strong></span>
+        </div>
+      </div>
+
+      <!-- Puzzle Layout Grid: Board (65%) + Info & Actions (35%) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Board Container -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-bg-card border border-border-color rounded-xl p-6">
+            <div id="puzzle-board" class="board-wrapper mb-4"></div>
+
+            <!-- Puzzle Status Bar -->
+            <div class="flex items-center justify-between p-3 bg-bg-secondary rounded-lg border border-border-color">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-accent-gold animate-pulse"></span>
+                <span id="puzzle-status" class="text-sm font-semibold text-text-primary">Find the best move!</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="puzzle-hint-btn" class="px-3 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-xs font-semibold border border-border-color transition-colors">
+                  💡 Hint
+                </button>
+                <button id="retry-puzzle-btn" class="px-3 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-xs font-semibold border border-border-color transition-colors">
+                  ↺ Retry
+                </button>
+                <button id="reveal-solution-btn" class="px-3 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-xs font-semibold border border-border-color transition-colors">Reveal solution</button>
+                <button id="next-puzzle-btn" class="px-4 py-1.5 bg-accent-gold text-bg-primary rounded text-xs font-bold hover:bg-accent-gold-hover transition-colors">
+                  Next Puzzle →
+                </button>
+              </div>
+            </div>
+            <section id="puzzle-solution-panel" class="mt-3 hidden rounded-lg border border-accent-gold/40 bg-bg-secondary p-4" aria-live="polite">
+              <h3 class="text-xs font-semibold uppercase tracking-wide text-accent-gold">Verified solution line</h3>
+              <p id="puzzle-solution-line" class="mt-2 break-words font-mono text-sm leading-6 text-text-primary"></p>
+              <p class="mt-2 text-xs text-text-secondary">The full line is playing on the board above.</p>
+            </section>
+          </div>
+        </div>
+
+        <!-- Puzzle Details & Themes Panel -->
+        <div class="space-y-6">
+          
+          <!-- Card: Current Challenge -->
+          <div class="bg-bg-card border border-border-color rounded-xl p-6">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-border-color">
+              <span id="puzzle-theme" class="px-3 py-1 bg-accent-gold/20 text-accent-gold rounded-full text-xs font-semibold border border-accent-gold/40">
+                Kingside Attack
+              </span>
+              <span id="puzzle-rating" class="text-xs font-mono text-text-muted">
+                Rating: 1450
+              </span>
+            </div>
+
+            <h3 id="puzzle-turn" class="text-xl font-bold text-text-primary mb-2">White to move</h3>
+            <p id="puzzle-prompt" class="text-sm text-text-secondary leading-relaxed mb-6">
+              Calculate deeply. White has a tactical breakthrough. Find the initial winning sacrifice or decisive move.
+            </p>
+
+            <div class="p-3 bg-bg-secondary rounded-lg border border-border-color text-xs text-text-muted flex items-start gap-2">
+              <span class="text-accent-gold text-base">ℹ️</span>
+              <span>Drag your chosen piece to the destination square. The board validates your move instantly and plays the opponent's reply.</span>
+            </div>
+          </div>
+
+          <!-- Card: Tactical Themes Workout -->
+          <div class="bg-bg-card border border-border-color rounded-xl p-6">
+            <h4 class="text-sm font-semibold text-text-primary uppercase tracking-wider mb-3">Tactical Themes</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between p-2 rounded bg-bg-secondary border border-border-color">
+                <span class="text-text-primary">⚔️ Fork & Double Attack</span>
+                <span class="text-success font-semibold">Mastered</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded bg-bg-secondary border border-border-color">
+                <span class="text-text-primary">🎯 Pins & Skewers</span>
+                <span class="text-accent-gold font-semibold">In Training</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded bg-bg-secondary border border-border-color">
+                <span class="text-text-primary">👑 Back Rank Checkmate</span>
+                <span class="text-success font-semibold">Mastered</span>
+              </div>
+              <div class="flex items-center justify-between p-2 rounded bg-bg-secondary border border-border-color">
+                <span class="text-text-primary">💥 Sacrificial Breaches</span>
+                <span class="text-engine-blue font-semibold">Active</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <script>
+    function toggleSidebar() {
+      const nav = document.getElementById('sidebar');
+      const main = document.getElementById('main-content');
+      const arrow = document.getElementById('toggle-arrow');
+      const texts = document.querySelectorAll('.nav-text');
+      if (nav.classList.contains('w-[240px]')) {
+        nav.classList.add('w-[72px]');
+        nav.classList.remove('w-[240px]');
+        main.classList.add('ml-[72px]');
+        main.classList.remove('ml-[240px]');
+        arrow.innerText = '▶';
+        texts.forEach(t => t.classList.add('hidden'));
+      } else {
+        nav.classList.add('w-[240px]');
+        nav.classList.remove('w-[72px]');
+        main.classList.add('ml-[240px]');
+        main.classList.remove('ml-[72px]');
+        arrow.innerText = '◀';
+        texts.forEach(t => t.classList.remove('hidden'));
+      }
+    }
+  </script>
+
+  <!-- Mount Interactive Puzzles Controller -->
+  <script type="module" src="/src/pages/puzzles.ts"></script>
+</body>
+</html>

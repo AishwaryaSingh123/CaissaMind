@@ -29,6 +29,19 @@ export interface Room {
   spectators: Spectator[];
   createdAt: string;
   currentFen?: string;
+  hostColor?: 'white' | 'black';
+  whiteId?: string | null;
+  blackId?: string | null;
+  whiteName?: string | null;
+  blackName?: string | null;
+  moves?: string[];
+  whiteTimeMs?: number | null;
+  blackTimeMs?: number | null;
+  turn?: 'w' | 'b';
+  result?: string | null;
+  playersConnected?: boolean;
+  drawOfferBy?: string | null;
+  drawOfferByName?: string | null;
 }
 
 export interface CreateRoomRequest {

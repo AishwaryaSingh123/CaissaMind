@@ -93,3 +93,5 @@ class TokenPayload(BaseModel):
     sub: str
     type: str
     exp: int
+    jti: str | None = None
+    iat: int | None = None

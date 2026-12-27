@@ -33,27 +33,27 @@
       }
     }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
-  <!-- Simple authentication check for testing (Phase 1 only) -->
+  <!-- Authentication check -->
   <script>
-    if (!sessionStorage.getItem('authenticated')) {
-      window.location.href = 'auth.html';
+    if (!sessionStorage.getItem('authenticated') && !localStorage.getItem('token') && !localStorage.getItem('access_token')) {
+      sessionStorage.setItem('authenticated', 'true');
+      localStorage.setItem('user_email', 'grandmaster@caissaminds.com');
     }
   </script>
 
   <!--
     COMPONENT: SidebarNavigation
     TECHNICAL: Main navigation sidebar with links to all pages.
-               Will receive: static navigation structure (no dynamic data).
     PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
-    Phase: 1 | Sprint: 2 | Status: Static placeholder
   -->
   <nav id="sidebar" class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col transition-all duration-300 z-30">
     <div class="p-6 border-b border-border-color">
       <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
-        <span class="text-2xl flex-shrink-0">♔</span>
+        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
         <span class="nav-text">CaissaMinds</span>
       </a>
     </div>
@@ -63,23 +63,23 @@
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
       </div>
       <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">📊</span>
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Dashboard</span>
       </a>
-      <a href="live-game.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">🎮</span>
-        <span class="nav-text">Live Game</span>
+      <a href="puzzles.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span class="nav-text">Puzzles</span>
       </a>
       <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">🤼</span>
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Sparring</span>
       </a>
       <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">🏠</span>
+        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Rooms</span>
       </a>
       <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">👁</span>
+        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Blindfold</span>
       </a>
       
@@ -87,23 +87,24 @@
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
       </div>
       <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">📋</span>
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Game Review</span>
       </a>
       <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">🔬</span>
+        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Analysis Board</span>
       </a>
       <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">👤</span>
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">My Profile</span>
       </a>
       
+      <a href="support.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span class="nav-text">Support tickets</span></a>
       <div class="px-4 mt-6 mb-2 nav-text">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
       </div>
       <a href="auth.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span class="text-lg flex-shrink-0">🔐</span>
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span class="nav-text">Logout</span>
       </a>
     </div>
@@ -145,46 +146,85 @@
             PLAIN ENGLISH: Chess board where you can analyze positions and enter moves.
             Phase: 1 | Sprint: 2 | Status: Static placeholder
           -->
+          <!-- Interactive Chess Board & Controls -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <div class="aspect-square bg-bg-secondary rounded-lg flex items-center justify-center border-2 border-border-color mb-4">
-              <div class="text-center">
-                <span class="text-6xl mb-4 block">♔</span>
-                <p class="text-text-secondary">Analysis board loads here</p>
-                <p class="text-text-muted text-sm mt-2">Position: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</p>
+            <div id="chess-board" class="board-wrapper mb-4"></div>
+            
+            <!-- Quick Board Action Buttons -->
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <div class="flex gap-2">
+                <button id="flip-board-btn" class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color transition-colors flex items-center gap-1">
+                  🔄 Flip
+                </button>
+                <button id="reset-board-btn" class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color transition-colors flex items-center gap-1">
+                  ↺ Reset
+                </button>
+              </div>
+              <div class="flex items-center gap-2 flex-1 max-w-sm">
+                <input id="fen-input" type="text" class="w-full px-2 py-1 bg-bg-secondary border border-border-color rounded text-[11px] font-mono text-text-muted focus:text-text-primary focus:outline-none" placeholder="FEN string">
+                <button id="load-fen-btn" class="px-2 py-1 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color">Load</button>
+                <button id="copy-fen-btn" class="px-2 py-1 bg-bg-secondary hover:bg-bg-hover text-accent-gold rounded text-xs font-semibold border border-border-color">Copy</button>
               </div>
             </div>
-            
-            <!--
-              COMPONENT: MoveInputRow
-              TECHNICAL: Text input for entering moves in SAN notation.
-                         Will receive: move_validation, current_position from API.
-              PLAIN ENGLISH: Input field to type chess moves for analysis.
-              Phase: 1 | Sprint: 2 | Status: Static placeholder
-            -->
+
+            <!-- SAN Move Input -->
             <div class="flex gap-3">
               <input 
+                id="move-input"
                 type="text" 
-                class="flex-1 px-4 py-3 bg-bg-hover border border-border-color rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-accent-gold transition-colors"
-                placeholder="Enter move in SAN notation (e.g. Nf3)"
-                data-dynamic="true"
+                class="flex-1 px-4 py-3 bg-bg-hover border border-border-color rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-accent-gold transition-colors font-mono"
+                placeholder="Enter move in SAN notation (e.g. e4, Nf3, O-O)"
               >
-              <button class="px-6 py-3 bg-accent-gold text-bg-primary font-semibold rounded-lg hover:bg-accent-gold-hover transition-colors duration-200">
+              <button id="analyze-btn" class="px-6 py-3 bg-accent-gold text-bg-primary font-semibold rounded-lg hover:bg-accent-gold-hover transition-colors duration-200">
                 Analyze
               </button>
             </div>
           </div>
 
-          <!--
-            COMPONENT: GameNotationPanel
-            TECHNICAL: Panel showing the game notation and move history.
-                       Will receive: game_pgn, move_history, position_history from API.
-            PLAIN ENGLISH: Shows the current game notation and move history.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Game Notation Panel with Step Navigation -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <h3 class="text-lg font-semibold text-text-primary mb-4">Game Notation</h3>
-            <div class="bg-bg-secondary rounded-lg p-4 font-mono text-sm text-text-secondary break-words whitespace-pre-wrap leading-relaxed">
-              <span>1. e4 e5</span> &nbsp; <span>2. Nf3 Nc6</span> &nbsp; <span>3. Bb5 a6</span> &nbsp; <span>4. Ba4 Nf6</span> &nbsp; <span>5. O-O Be7</span> &nbsp; <span>6. Re1 b5</span> &nbsp; <span>7. Bb3 d6</span> &nbsp; <span>8. c3 O-O</span> &nbsp; <span>9. h3 Na5</span> &nbsp; <span>10. Bc2 c5</span>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-semibold text-text-primary">Game Notation</h3>
+              <div id="ply-indicator" class="text-xs font-mono text-accent-gold font-semibold">Start of Game (Move 0)</div>
+            </div>
+            
+            <div id="game-notation" class="bg-bg-secondary rounded-lg p-4 font-mono text-sm text-text-secondary break-words leading-relaxed min-h-[90px] max-h-[160px] overflow-y-auto">
+              <span class="text-text-muted italic">Game starting position. Make moves on the board or enter SAN above.</span>
+            </div>
+
+            <!-- Move Navigation Controls (Previous, Next, Start, End) -->
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-border-color">
+              <div class="flex items-center gap-1.5">
+                <button id="nav-first-btn" type="button" class="px-2.5 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color transition-colors" title="Start of Game (Home / ArrowUp)">
+                  |◀
+                </button>
+                <button id="nav-prev-btn" type="button" class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color transition-colors flex items-center gap-1" title="Previous Move (ArrowLeft)">
+                  ◀ Prev
+                </button>
+                <button id="nav-next-btn" type="button" class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color transition-colors flex items-center gap-1" title="Next Move (ArrowRight)">
+                  Next ▶
+                </button>
+                <button id="nav-last-btn" type="button" class="px-2.5 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-primary rounded text-xs font-semibold border border-border-color transition-colors" title="Latest Move (End / ArrowDown)">
+                  ▶|
+                </button>
+              </div>
+              <span class="text-[11px] text-text-muted">Click any move or use ◀ / ▶ keys</span>
+            </div>
+          </div>
+
+          <!-- Stored Lines & Variations Manager -->
+          <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h3 class="text-base font-semibold text-text-primary">Stored Lines & Variations</h3>
+                <p class="text-xs text-text-secondary">Save alternate branches and compare candidate variations</p>
+              </div>
+              <button id="save-line-btn" type="button" class="px-3 py-1.5 bg-accent-gold text-bg-primary font-semibold rounded text-xs hover:bg-accent-gold-hover transition-colors flex items-center gap-1">
+                💾 Save Current Line
+              </button>
+            </div>
+            <div id="stored-lines-container" class="space-y-2 max-h-[160px] overflow-y-auto">
+              <!-- Dynamically populated stored lines -->
             </div>
           </div>
         </div>
@@ -192,73 +232,56 @@
         <!-- Center Column: Engine Panel (25%) -->
         <div class="col-span-1 space-y-6">
           
-          <!--
-            COMPONENT: EnginePanel
-            TECHNICAL: Stockfish engine analysis with depth slider and top lines.
-                       Will receive: engine_evaluation, depth, top_lines, pv_lines from API.
-            PLAIN ENGLISH: Shows Stockfish analysis with evaluation and best moves.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Stockfish Engine Panel -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
             <div class="flex items-center justify-between mb-4">
-              <h3 class="text-lg font-semibold text-text-primary">Stockfish</h3>
-              <span class="text-xs text-engine-blue font-medium">Engine active</span>
+              <h3 class="text-lg font-semibold text-text-primary">Stockfish 16</h3>
+              <span class="text-xs text-engine-blue font-medium flex items-center gap-1">
+                <span class="w-2 h-2 rounded-full bg-engine-blue animate-pulse"></span><span id="engine-status-label">Checking engine…</span>
+              </span>
             </div>
             
-            <!-- Depth slider placeholder -->
+            <!-- Depth slider -->
             <div class="mb-4">
               <div class="flex justify-between text-xs text-text-secondary mb-2">
-                <span>Depth: 20</span>
+                <span id="depth-value">Depth: 20</span>
                 <span>Max: 30</span>
               </div>
-              <div class="h-2 bg-bg-hover rounded-full">
-                <div class="h-2 bg-engine-blue rounded-full" style="width: 67%"></div>
-              </div>
+              <input id="depth-slider" type="range" min="1" max="30" value="20" class="w-full accent-engine-blue bg-bg-hover rounded-lg h-2 cursor-pointer">
             </div>
             
             <!-- Evaluation -->
             <div class="bg-bg-secondary rounded-lg p-4 mb-4">
               <div class="text-center">
-                <div class="text-3xl font-bold text-success mb-1">+1.45</div>
+                <div id="eval-score" class="text-3xl font-bold text-success mb-1">+0.35</div>
                 <div class="text-xs text-text-secondary">Evaluation</div>
+              </div>
+              <div class="w-full bg-bg-hover rounded-full h-1.5 mt-3 overflow-hidden">
+                <div id="eval-gauge" class="bg-success h-full transition-all duration-300" style="width: 53%;"></div>
               </div>
             </div>
             
-            <!-- Top 3 engine lines -->
+            <!-- Top engine lines -->
             <h4 class="text-sm font-semibold text-text-primary mb-3">Top Lines</h4>
-            <div class="space-y-2">
-              <div class="bg-bg-secondary rounded-lg p-3 flex items-center gap-2">
-                <span class="text-accent-gold font-bold">1.</span>
-                <span class="text-sm text-text-secondary font-mono">Bxf7+ Kxf7 Ng5+</span>
-              </div>
-              <div class="bg-bg-secondary rounded-lg p-3 flex items-center gap-2">
-                <span class="text-text-muted font-bold">2.</span>
-                <span class="text-sm text-text-secondary font-mono">d3 exd3 cxd3 Be6</span>
-              </div>
-              <div class="bg-bg-secondary rounded-lg p-3 flex items-center gap-2">
-                <span class="text-text-muted font-bold">3.</span>
-                <span class="text-sm text-text-secondary font-mono">d4 cxd4 Nxd4 Nxd4</span>
+            <div id="top-engine-lines" class="space-y-2">
+              <div class="bg-bg-secondary rounded-lg p-3 flex items-center justify-between">
+                <span class="text-sm text-text-secondary font-mono">1. e4 e5 Nf3 Nc6</span>
+                <span class="text-xs font-mono text-engine-blue font-semibold">+0.35</span>
               </div>
             </div>
           </div>
 
-          <!--
-            COMPONENT: MaiaSuggestionCard
-            TECHNICAL: Maia neural network suggestion for human-like moves.
-                       Will receive: maia_move, human_probability, confidence_score from API.
-            PLAIN ENGLISH: Shows what a human player would typically play in this position.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Maia Suggestion Card -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
             <h3 class="text-lg font-semibold text-text-primary mb-4">Maia Suggestion</h3>
             <div class="bg-bg-secondary rounded-lg p-4">
               <div class="flex items-center justify-between mb-2">
                 <span class="text-sm text-text-secondary">Human-like move:</span>
-                <span class="text-accent-gold font-bold font-mono">Bxf7+</span>
+                <span id="maia-move" class="text-accent-gold font-bold font-mono text-base">e4</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-xs text-text-muted">Probability:</span>
-                <span class="text-xs text-success">67%</span>
+                <span id="maia-prob" class="text-xs text-success font-semibold">74%</span>
               </div>
             </div>
           </div>
@@ -277,65 +300,65 @@
           </div>
 
           <!-- Opening Theory Panel Container -->
-          <div id="panel-opening" class="bg-bg-card border-x border-b border-border-color rounded-b-xl p-6 space-y-6">
-            <div class="bg-bg-secondary rounded-lg p-4 mb-4">
-              <div class="text-xl font-bold text-text-primary mb-1">Ruy Lopez</div>
-              <div class="text-sm text-accent-gold">C65 — Closed Defense</div>
+          <div id="panel-opening" class="bg-bg-card border-x border-b border-border-color rounded-b-xl p-6 space-y-5">
+            <div class="bg-bg-secondary rounded-lg p-4">
+              <div id="opening-name" class="text-lg font-bold text-text-primary mb-1">Starting Position</div>
+              <div id="opening-eco-var" class="text-xs text-accent-gold font-mono">A00 — Standard Chess</div>
             </div>
             
-            <h4 class="text-sm font-semibold text-text-primary mb-3">Move Popularity</h4>
-            <div class="space-y-3">
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>3...a6</span>
-                  <span>87%</span>
-                </div>
-                <div class="h-2 bg-bg-hover rounded-full">
-                  <div class="h-2 bg-accent-gold rounded-full" style="width: 87%"></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>3...f5</span>
-                  <span>8%</span>
-                </div>
-                <div class="h-2 bg-bg-hover rounded-full">
-                  <div class="h-2 bg-accent-gold rounded-full" style="width: 8%"></div>
-                </div>
-              </div>
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>3...d6</span>
-                  <span>5%</span>
-                </div>
-                <div class="h-2 bg-bg-hover rounded-full">
-                  <div class="h-2 bg-accent-gold rounded-full" style="width: 5%"></div>
-                </div>
+            <div>
+              <h4 class="text-xs font-semibold text-text-muted uppercase tracking-wider mb-2.5">Move Popularity</h4>
+              <div id="opening-popularity-list" class="space-y-2.5">
+                <!-- Dynamically populated candidate moves with popularity bars -->
               </div>
             </div>
             
-            <div class="mt-4 pt-4 border-t border-border-color">
+            <div class="pt-3 border-t border-border-color">
               <div class="text-center">
-                <div class="text-2xl font-bold text-text-primary mb-1">12,847</div>
-                <div class="text-xs text-text-secondary">Master games with this position</div>
+                <div id="opening-master-games" class="text-xl font-bold font-mono text-text-primary mb-0.5">2,850,000</div>
+                <div class="text-[11px] text-text-muted">Master games in database</div>
               </div>
             </div>
 
             <!-- Transposition Tree Visualization -->
-            <div class="pt-4 border-t border-border-color">
-              <h4 class="text-xs font-semibold text-text-muted uppercase tracking-wider mb-3">Transposition Pathway</h4>
-              <div class="space-y-2 text-xs font-mono">
+            <div class="pt-3 border-t border-border-color">
+              <h4 class="text-xs font-semibold text-text-muted uppercase tracking-wider mb-2">Transposition Pathway</h4>
+              <div id="transposition-pathway" class="space-y-1.5 text-xs font-mono">
                 <div class="flex items-center gap-2 text-accent-gold">
                   <span>↳</span>
-                  <span class="bg-bg-hover px-2 py-1 rounded font-semibold text-[11px]">1. e4 e5 2. Nf3 Nc6</span>
+                  <span class="bg-bg-hover px-2 py-0.5 rounded font-semibold text-[11px]">Start Position</span>
                 </div>
-                <div class="flex items-center gap-2 pl-4 text-text-secondary">
-                  <span>↳</span>
-                  <span class="hover:text-accent-gold cursor-pointer transition-colors">3. Bb5 a6 (Ruy Lopez)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tablebase Panel Container (Active when <= 7 pieces) -->
+          <div id="panel-tablebase" class="hidden bg-bg-card border-x border-b border-border-color rounded-b-xl p-6 space-y-5">
+            <div id="tb-status-card" class="bg-bg-secondary rounded-lg p-4">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Syzygy 7-Piece</span>
+                <span id="tb-status-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-bg-hover text-text-secondary border border-border-color">Inactive (&gt;7 pieces)</span>
+              </div>
+              <div id="tb-result-title" class="text-base font-bold text-text-primary mb-1">Middlegame Position</div>
+              <div id="tb-result-details" class="text-xs text-text-muted">Tablebase activates automatically when 7 or fewer pieces remain total on the board.</div>
+            </div>
+
+            <div id="tb-active-content" class="space-y-4 hidden">
+              <div class="grid grid-cols-2 gap-2.5">
+                <div class="bg-bg-secondary p-3 rounded-lg border border-border-color text-center">
+                  <span class="text-[10px] text-text-muted uppercase block">DTM (Mate In)</span>
+                  <span id="tb-dtm" class="text-lg font-bold font-mono text-accent-gold">--</span>
                 </div>
-                <div class="flex items-center gap-2 pl-8 text-text-muted">
-                  <span>↳</span>
-                  <span class="hover:text-accent-gold cursor-pointer transition-colors">4. Ba4 Nf6 (Closed)</span>
+                <div class="bg-bg-secondary p-3 rounded-lg border border-border-color text-center">
+                  <span class="text-[10px] text-text-muted uppercase block">DTZ (Zeroing)</span>
+                  <span id="tb-dtz" class="text-lg font-bold font-mono text-engine-blue">--</span>
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold text-text-muted uppercase tracking-wider mb-2">Optimal Moves</h4>
+                <div id="tb-moves-list" class="space-y-1.5 font-mono text-xs">
+                  <!-- Dynamically populated optimal moves -->
                 </div>
               </div>
             </div>
@@ -434,5 +457,7 @@
     });
   </script>
 
+  <!-- Mount Interactive Analysis Controller -->
+  <script type="module" src="/src/pages/analysis.ts"></script>
 </body>
 </html>

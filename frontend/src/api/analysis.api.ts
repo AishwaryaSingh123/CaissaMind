@@ -12,17 +12,44 @@ export interface EngineLine {
   cp: number;
   mate: number | null;
   pv: string[];
+  engine?: string;
+}
+
+export interface TablebaseMove {
+  san: string;
+  result?: string;
+  dtm?: number | null;
+  dtz?: number | null;
+  is_best?: boolean;
 }
 
 export interface TablebaseResult {
+  active?: boolean;
+  piece_count?: number;
   category: string;
-  moves: Array<{ san: string; dtz: number; wdl: number }>;
+  result?: string;
+  message?: string;
+  dtm?: number | null;
+  dtz?: number | null;
+  best_move?: string | null;
+  moves: TablebaseMove[];
+}
+
+export interface OpeningMove {
+  move: string;
+  popularity: number;
+  white_wins?: number;
+  draws?: number;
+  black_wins?: number;
 }
 
 export interface OpeningInfo {
   eco: string;
   name: string;
+  variation?: string;
   numGames: number;
+  popularity?: OpeningMove[];
+  pathway?: string[];
 }
 
 /**
@@ -42,8 +69,8 @@ export async function getEngineAnalysis(fen: string, depth: number): Promise<Eng
  * TECHNICAL: Queries Maia neural network endpoint for human-like move selection for a given FEN.
  * PLAIN ENGLISH: Asks the Maia AI which move a human player would most likely choose.
  */
-export async function getMaiaMove(fen: string): Promise<string> {
-  const result = await safeFetch<{ move: string }>(`/api/analysis/maia?fen=${encodeURIComponent(fen)}`);
+export async function getMaiaMove(fen: string, elo: number = 2400): Promise<string> {
+  const result = await safeFetch<{ move: string }>(`/api/analysis/maia?fen=${encodeURIComponent(fen)}&elo=${elo}`);
 
   if ('error' in result && result.error) {
     return '';

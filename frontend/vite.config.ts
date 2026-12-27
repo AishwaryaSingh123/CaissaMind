@@ -21,6 +21,8 @@ export default defineConfig({
         room: resolve(__dirname, 'room.html'),
         profile: resolve(__dirname, 'profile.html'),
         blindfold: resolve(__dirname, 'blindfold.html'),
+        puzzles: resolve(__dirname, 'puzzles.html'),
+        support: resolve(__dirname, 'support.html'),
       },
     },
   },

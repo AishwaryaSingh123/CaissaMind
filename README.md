@@ -1,204 +1,161 @@
-# ♟️ CaissaMinds
+# CaissaMinds
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-*Your personal, AI-powered chess coach that understands how your mind works.*
+
+*Your personal, AI-powered chess coaching application — currently a local full-stack chess, engine-adapter, and security-monitoring build.*
 
 ## WHAT IS CAISSAMINDS
 
-CaissaMinds is a personal chess coaching application designed to democratize elite chess training. It doesn't just evaluate moves as "good" or "bad"—it analyses your play style to figure out *why* your brain made them. By identifying your unique cognitive blind spots and assigning you a player archetype, it crafts a personalized training plan previously only accessible to those paying for expensive human coaches.
+CaissaMinds is an academic chess coaching and security-learning application combining:
+- An HTML/Tailwind/TypeScript frontend using `chess.js` and `chessground`.
+- A FastAPI backend supporting authentication, Chess.com/Lichess/PGN game imports, live rooms (REST + WebSocket), puzzles, blind-spot storage, and multi-engine adapters.
+- An isolated security monitoring suite (anomaly detectors, PCAP/XML/SQLite export, Admin Panel on port `9000`, Support Portal on port `9001`, and a detached Crypto Lab on port `8765`).
 
-Unlike Chess.com or Lichess which offer standard engine analysis, or Aimchess which offers basic statistics, CaissaMinds integrates cutting-edge features like eye tracking to see where your focus wanders under time pressure, and MediaPipe-based face analysis to measure stress levels. It even provides an AI sparring bot tailored to your playstyle, along with an integrated network security monitoring module to ensure safe play.
+Features such as Gemini multi-agent RAG coaching, live MediaPipe/WebGazer tracking, Telegram bot integration, WebRTC voice, Docker Compose, Kubernetes, and AWS deployment are **not yet implemented**.
 
 ## CURRENT BUILD STATUS
 
 | Phase | What | Status |
 |---|---|---|
-| Phase 1 | HTML + Tailwind CSS (Static Frontend) | ✅ Complete |
-| Phase 2 | TypeScript (Interactive Frontend) | ✅ Complete |
-| Phase 3 | Core Backend (FastAPI, DB Models, Auth) | 🔄 In Progress |
-| Phase 4–12 | Security, Cloud, Voice, Advanced AI | 🔒 Planned |
+| Phase 1 | HTML + Tailwind CSS (Static Frontend) | Implemented (`frontend/*.html`, `admin/*.html`; `support.html` currently fails 3 Phase 1 HTML tests) |
+| Phase 2 | TypeScript Interactive Frontend | Implemented (`npx tsc --noEmit` passes with 0 errors) |
+| Phase 3 | Core Backend (FastAPI, Auth, Games, Rooms, Puzzles, Blind Spots) | Implemented (SQLite fallback by default; MongoDB/Redis optional) |
+| Phase 4 | Chess Engine Adapters (Stockfish, Maia, LCZero, Syzygy, Opening DB, SAN Validator) | Implemented (falls back when external engines/binaries are offline) |
+| Phase 5–8 | Gemini AI Agents, RAG, Telegram/Voice, Live Eye & Face Tracking | Planned / stubs only |
+| Phase 9 | Security Module (Anomaly Detectors, PCAP Export, Admin Panel, Support Portal, Crypto Lab) | Implemented (PyShark falls back to simulation without `tshark`; TOTP 2FA not enabled) |
+| Phase 10–12 | Docker Compose, Kubernetes, Load Simulation, AWS Terraform | Planned (only `security/Dockerfile.security` exists) |
 
 ## FEATURES
 
-### LIVE
-- **Static & Interactive UI:** Fully styled responsive frontend with Tailwind CSS and interactive Chessground boards.
-- **WebSocket & Stream Management:** Real-time game WebSocket client and adaptive stream manager for seamless connection.
-- **Face & Eye Tracking Setup:** WebGazer integration for eye tracking and MediaPipe for stress/focus analysis.
-- **Core Backend Architecture:** FastAPI setup, PostgreSQL/MongoDB schemas, and authentication models.
+### WORKING
+- **Frontend UI & Chessboard:** Multi-page HTML + Tailwind CSS + TypeScript frontend (`frontend/`) with `chessground` board rendering and `chess.js` move validation (`npx tsc --noEmit` clean).
+- **Game Detail Auth (`GET /games/{game_id}`):** Protected by `get_current_user` (strict Bearer JWT; no dev-user fallback) and ownership check (`403` for another user's game).
+- **Admin Panel Ban Routes:** All 6 `/admin/banned/*` endpoints enforce both `require_ip_whitelist` and `require_admin_auth`.
+- **Auth & Access Control:** `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, and `POST /auth/refresh` in `backend/routers/auth.py` and `backend/services/auth_service.py`. Passwords are hashed with **`pbkdf2_sha256`** via `passlib` (not `bcrypt`). Sessions use **Bearer JWT tokens returned in JSON** (no cookies are set) with in-memory JTI revocation on logout. Missing or invalid tokens always return `401` regardless of `APP_ENV`.
+- **Games, Rooms & Puzzles:** Chess.com/Lichess import, PGN upload, room create/join/leave/settings + WebSocket (`/rooms/ws/{room_id}`), targeted and daily official puzzles (`backend/routers/games.py`, `rooms.py`, `puzzles.py`).
+- **Blind Spot Lookup (Per-User):** `GET /coaching/blindspots/{user_id}` enforces Bearer authentication and returns `403` when requesting another user's ID (`backend/routers/coaching.py`).
+- **Chess Engine Layer:** Multi-engine router, Stockfish UCI client, Maia/LCZero adapters, Syzygy tablebase client, opening explorer client, PGN parser, SAN validator, and consensus helper (`backend/chess_engine/`).
+- **Security Monitoring & Crypto Lab:** Brute-force, replay-attack, and port-scan detectors, IP fingerprinting, packet simulator, PCAP/XML/SQLite exporter (`security/anomaly/`), isolated monitor (`security/monitor.py`, simulation fallback if `tshark` is unavailable), and detached Crypto Lab on port `8765` (`security/complete/`, 5/5 tests pass).
 
-### IN DEVELOPMENT / PLANNED
-- **Gemini AI Coaching Pipeline:** Multi-agent RAG for post-game reviews and archetype coaching.
-- **Cognitive Blind Spot Profiling:** Generating targeted puzzles from personal weaknesses.
-- **PyShark Security Module:** Real-time Docker network traffic monitoring against brute force and replay attacks.
-- **Voice & Telegram Integrations:** Play via Telegram bot or voice commands (in blindfold mode).
-- **AWS Migration:** Full scale out using ECS Fargate, MSK, and RDS.
+### PARTLY WORKING / STUBS
+- **Face & Eye Tracking:** `frontend/src/eye_tracking/EyeTrackingController.ts` checks for global `window.TobiiSDK` / `window.webgazer` hooks without WebGazer or MediaPipe npm dependencies in `frontend/package.json`. `backend/routers/face_scores.py` accepts `POST /face-scores` with auth and rate limiting, but **does not persist scores** to a database.
+- **LLM Guard Middleware:** `backend/middleware/llm_input_guard.py` and `llm_output_validator.py` exist, but no Gemini or Ollama coaching agent pipeline is wired to them.
+- **Admin Panel (Port `9000`) & Support Portal (Port `9001`):** Password + IP-whitelist + JWT authentication (`security/admin_panel/auth.py`), live logs, bans, forensics capture, traffic metrics, server-managed-key encrypted support tickets (**not** end-to-end encrypted; protected by `SUPPORT_TICKET_MASTER_KEY` or local `./data/support_ticket_master.key`), and crypto performance reports. On hosts where `psutil.net_connections()` raises `RuntimeError`, `/admin/forensics/capture` reports `network_connections_status: "unavailable"` (`null`) and `/admin/traffic` returns HTTP `503`. TOTP 2FA is **not** enabled. The detached Crypto Lab (`security/complete/`, port `8765`) remains a separate passphrase-based browser demo.
+- **Databases:** PostgreSQL URL (`POSTGRES_URL` / `DATABASE_URL`) falls back to local SQLite (`./data/caissaminds.db`) when unset (`backend/database/postgres.py`). MongoDB (`MONGODB_URL`) is optional at startup (`SKIP_MONGO_STARTUP=true`). Redis (`backend/database/redis_client.py`) is not wired into live caching.
 
-## CHAMPION COACH SYSTEM
+### FEATURES TO BE ADDED
+- **Gemini Multi-Agent Coaching & RAG:** Wire `backend/middleware/llm_input_guard.py` and `llm_output_validator.py` into a live Gemini/Ollama coaching pipeline (currently config/types only).
+- **Face & Eye Tracking Persistence:** Persist scores in `backend/routers/face_scores.py`, install/integrate WebGazer and MediaPipe libraries in `frontend/`, and add `stream_manager/` + `face_analysis/` modules.
+- **Admin TOTP 2FA:** Implement `pyotp`/TOTP verification for the isolated Admin Panel (currently password + IP whitelist only).
+- **Communication & Bot Integrations:** Telegram bot webhook router and WebRTC voice coaching.
+- **Redis & Kafka Integration:** Wire live game state caching (Redis) and async post-game analysis queue (Kafka).
+- **Containerization, Load Testing & Cloud:** Add `docker-compose.yml`, backend/frontend Dockerfiles, `k8s/` manifests, `simulation/` load tests, and `aws/` Terraform configs.
 
-The heart of CaissaMinds is the archetype-aware coaching system. After a brief onboarding quiz and analysis of your first 20 games, the system assigns you one of the following archetypes, matching you with a tailored AI Champion Coach whose play style matches yours:
+## LOCAL SETUP (TESTED ON WINDOWS / PYTHON 3.14)
 
-| Archetype | Description |
-|-----------|-------------|
-| 🗡️ **Attacker** | Creates imbalances, sacrifices for initiative, prefers sharp positions |
-| 🏰 **Positional** | Accumulates small advantages, avoids unnecessary complications |
-| ⚡ **Tactical** | Pattern recognition specialist, seeks combinational opportunities |
-| 🎯 **Universal** | Adapts to position demands, no strong bias |
-| 🏁 **Endgame Specialist** | Converts small edges, exceptional technique |
+`docker-compose.yml` does **not** exist yet. Use a local Python virtual environment and Node.js.
 
-Each coach provides feedback in their distinct persona—an Attacker coach will recommend active piece play, while a Positional coach will focus on consolidating advantages.
+### 1. Python environment & dependencies
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt -r security\admin_panel\requirements.txt -r security\complete\requirements.txt
+```
+`backend/requirements.txt` pins prebuilt Windows wheels compatible with Python 3.14 (`pydantic[email]==2.12.5`, `pydantic-settings==2.14.1`, `pymongo==4.17.0`, `motor==3.7.1`) and includes `python-chess`, `cryptography`, `psutil`, and test tools (`pytest`, `pytest-asyncio`, `httpx`).
 
-## SECURITY MODULE
+### 2. Frontend dependencies & typecheck
+```powershell
+cd frontend
+npm ci
+npx tsc --noEmit
+cd ..
+```
 
-To satisfy Information Security Learning (ISL) requirements, CaissaMinds runs a dedicated background PyShark listener on the Docker network interface. This module detects:
-- **WebSocket Replay Attacks** via packet timing analysis.
-- **Brute Force Attempts** by monitoring request rates on auth endpoints.
-- **Nmap-style Port Scans** through packet pattern matching.
+### 3. Environment variables
+Copy `.env.example` to `.env` (never commit `.env`) and fill in at least the **required** variables:
 
-A completely isolated Admin Panel (running on a separate port) provides a live log stream, IP whitelisting, and Google Authenticator 2FA to manage security events.
+| Variable | Required By | Purpose |
+|---|---|---|
+| `JWT_SECRET` (or `SECRET_KEY`) | `backend/services/auth_service.py` | Signs/verifies backend JWT access & refresh tokens (startup raises `RuntimeError` if missing). |
+| `ADMIN_PASSWORD` | `security/admin_panel/auth.py` (and transitively `backend/main.py` via `support_tickets.py`) | Admin panel login password (startup raises `RuntimeError` if missing). |
+| `ADMIN_JWT_SECRET` | `security/admin_panel/auth.py` (and transitively `backend/main.py`) | Signs/verifies admin panel JWTs (startup raises `RuntimeError` if missing). |
 
-## TECH STACK
+Both `backend/` and `security/admin_panel/auth.py` load `.env` via `python-dotenv`.
+
+Common optional variables (see `.env.example` for the full list):
+- `ADMIN_USERNAME` (default: `admin`), `ADMIN_IP_WHITELIST` (default: `127.0.0.1,::1,localhost`), `ADMIN_PORT` (default: `9000`)
+- `POSTGRES_URL` / `DATABASE_URL` (defaults to `sqlite:///./data/caissaminds.db`)
+- `MONGODB_URL`, `SKIP_MONGO_STARTUP=true`
+- `CORS_ORIGINS`, `STOCKFISH_PATH`, `LC0_PATH`, `LC0_WEIGHTS_PATH`
+- `SUPPORT_TICKET_MASTER_KEY`, `SUPPORT_TICKET_KEY_PATH`, `SECURITY_DB_PATH`, `FORENSICS_DIR`
+
+### 4. Stockfish binary (optional)
+`bin/stockfish.exe` (~100 MB) is excluded from git to stay below GitHub's 100 MB file limit.
+- Without the Stockfish binary, the backend falls back gracefully, and **4 Stockfish tests in `tests/phase4/test_stockfish_client.py` are skipped**.
+- To enable full local Stockfish analysis and those 4 tests:
+  1. Download Stockfish for Windows from https://stockfishchess.org/download/ and extract the executable.
+  2. Either place it at `bin/stockfish.exe` **or** set `STOCKFISH_PATH` in `.env` to the executable's path.
+
+### 5. Running the services locally
+```powershell
+# Main backend (port 8000)
+.\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000
+
+# Isolated Admin Panel (port 9000)
+.\.venv\Scripts\python.exe -m uvicorn security.admin_panel.main:app --host 127.0.0.1 --port 9000
+
+# Support Portal (port 9001)
+.\.venv\Scripts\python.exe -m uvicorn security.support_panel.main:app --host 127.0.0.1 --port 9001
+
+# Detached Crypto Lab (port 8765)
+.\.venv\Scripts\python.exe -m security.complete.app
+
+# Frontend dev server (port 3000)
+cd frontend; npm run dev
+```
+
+### 6. Running tests
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests/
+.\.venv\Scripts\python.exe -m pytest security/complete/tests/
+cd frontend; npx tsc --noEmit
+```
+Without Stockfish installed, `tests/phase4/test_stockfish_client.py` skips 4 tests (5 total skips including LCZero when `lc0` is absent).
+
+## PROJECT STRUCTURE (EXISTING DIRECTORIES)
+
+```text
+CaissaMind/
+├── admin/            # Admin Panel HTML/JS UI assets (served on port 9000)
+├── backend/          # FastAPI backend (port 8000), chess_engine adapters, models, routers, services
+├── frontend/         # HTML/Tailwind & TypeScript frontend (port 3000)
+├── security/         # Anomaly detectors, monitor, isolated admin_panel, support_panel, standalone complete/ lab, Dockerfile.security
+├── support/          # Support Portal static UI assets (served on port 9001)
+└── tests/            # Pytest suites (phase1, phase3, phase4, phase9)
+```
+
+*(Runtime folders such as `bin/`, `data/`, `.venv/`, `frontend/node_modules/`, and `frontend/dist/` are gitignored. Planned folders `aws/`, `docs/`, `k8s/`, and `simulation/` do not exist yet.)*
+
+## TECH STACK (IN USE)
 
 | Category | Technology |
 |---|---|
-| **Frontend** | HTML, Tailwind CSS, TypeScript, Chessground, WebGazer.js, MediaPipe |
-| **Backend** | Python, FastAPI, pyotp, passlib |
-| **Chess Engines** | Stockfish, Maia, LCZero (via adapter), Syzygy |
-| **LLM/AI** | Google Gemini (Multi-Agent RAG), TensorFlow.js |
-| **Database** | PostgreSQL (with pgvector), MongoDB, Redis |
-| **Security** | PyShark, Scapy, PyJWT |
-| **Infrastructure** | Docker, Kafka, AWS (S3, ECS Fargate, RDS, MSK) |
-
-## ARCHITECTURE DIAGRAM
-
-```text
-┌──────────────────────────────────────────────────────────────────┐
-│                      FRONTEND (Port 3000)                         │
-│              HTML + Tailwind CSS + TypeScript                     │
-│                                                                   │
-│  ┌─────────────┐  ┌──────────────┐  ┌────────────────────────┐  │
-│  │ Chessground │  │ WebGazer /   │  │  MediaPipe Face Mesh   │  │
-│  │ board lib   │  │ Tobii SDK    │  │  + TensorFlow.js       │  │
-│  └─────────────┘  └──────────────┘  │  (runs 100% locally)   │  │
-│                                      └────────────────────────┘  │
-│  ┌───────────────────────────────────────────────────────────┐   │
-│  │            ADAPTIVE STREAM MANAGER (TypeScript)            │   │
-│  │  Priority 1: Chess WebSocket (never dropped)               │   │
-│  │  Priority 2: Face analysis frames (degrades 30→5fps→off)  │   │
-│  │  Priority 3: WebRTC voice (degrades bitrate → mute+notify)│   │
-│  └───────────────────────────────────────────────────────────┘   │
-└─────────────────────────┬────────────────────────────────────────┘
-                          │ HTTP / WebSocket / WebRTC signalling
-┌─────────────────────────▼────────────────────────────────────────┐
-│                   MAIN BACKEND (Port 8000)                        │
-│                       FastAPI (Python)                            │
-│                                                                   │
-│  ┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────────────┐   │
-│  │  Chess   │ │  Auth    │ │  Room    │ │  Telegram Bot    │   │
-│  │  Router  │ │  Router  │ │  Router  │ │  Webhook Router  │   │
-│  └──────────┘ └──────────┘ └──────────┘ └──────────────────┘   │
-│                                                                   │
-│  ┌──────────────────────────────────────────────────────────┐    │
-│  │              Gemini Multi-Agent Layer                     │    │
-│  │   Agent 1: Game Parser                                    │    │
-│  │   Agent 2: Cognitive Analyser (+ face score integration)  │    │
-│  │   Agent 3: Archetype Coach                                │    │
-│  │   Agent 4: Face + Gaze Insight Synthesiser                │    │
-│  └──────────────────────────────────────────────────────────┘    │
-└──────┬──────────────┬──────────────────┬─────────────────────────┘
-       │              │                  │
-┌──────▼──┐    ┌──────▼──┐    ┌─────────▼──┐    ┌───────────────┐
-│  Redis  │    │  Kafka  │    │  Stockfish  │    │ Telegram API  │
-│ (cache) │    │(async Q)│    │  (engine)   │    │ (external)    │
-└─────────┘    └─────┬───┘    └────────────┘    └───────────────┘
-                     │
-┌────────────────────▼────────────────────────────────────────────┐
-│                      DATABASE LAYER                              │
-│   PostgreSQL + pgvector       │   MongoDB                        │
-└──────────────────────────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────────────────────────┐
-│                  SECURITY MODULE (Background)                     │
-│            PyShark listener on Docker network                     │
-└──────────────────────────────────────────────────────────────────┘
-
-┌──────────────────────────────────────────────────────────────────┐
-│              ADMIN PANEL (Port 9000 — ISOLATED)                   │
-│              Separate FastAPI app with IP whitelist + 2FA         │
-└──────────────────────────────────────────────────────────────────┘
-```
-
-## GETTING STARTED
-
-**Prerequisites:**
-- Docker & Docker Compose
-- Git
-- API Keys (Gemini, Lichess, Telegram — see `.env.example`)
-
-**Installation:**
-```bash
-git clone https://github.com/yourusername/caissaminds.git
-cd caissaminds
-cp .env.example .env
-# Fill in your .env values
-docker compose up --build
-```
-That's it — one command to start the entire stack.
-
-## PROJECT STRUCTURE
-
-```text
-caissaminds/
-├── admin/            # Isolated Admin Panel (Port 9000)
-├── aws/              # Terraform configurations
-├── backend/          # FastAPI Python backend (Port 8000)
-├── data/             # PGN seeds and RAG knowledge base
-├── docs/             # Architecture Decision Records (ADRs)
-├── frontend/         # HTML/Tailwind & TypeScript frontend (Port 3000)
-├── k8s/              # Kubernetes deployment manifests
-├── security/         # PyShark monitoring module
-├── simulation/       # Load testing and bot simulations
-└── tests/            # Pytest and component test suites
-```
-
-## DEVELOPMENT PHASES
-
-| Phase | Description |
-|---|---|
-| Phase 1 | HTML + Tailwind CSS (Static Frontend) |
-| Phase 2 | TypeScript (Interactive Frontend) |
-| Phase 3 | Python Backend (FastAPI, DB schemas) |
-| Phase 4 | Chess Engine Integrations (Stockfish, Maia, LCZero) |
-| Phase 5 | Gemini AI Coaching Agents & Archetype System |
-| Phase 6 | Multimodal RAG & Champion Persona Engine |
-| Phase 7 | Communication (WebRTC, Telegram Bot, Voice) |
-| Phase 8 | Face & Eye Tracking + Adaptive Stream Manager |
-| Phase 9 | Security Module (PyShark, Auth Monitoring, Admin Panel) |
-| Phase 10 | Dockerization & Local Orchestration |
-| Phase 11 | Kubernetes Migration & Load Testing Simulation |
-| Phase 12 | AWS Deployment & Terraform Automation |
-
-## FOR EVALUATORS / HR
-**What This Project Demonstrates:**
-- **Full-Stack Proficiency:** Bridging interactive TypeScript frontends with asynchronous Python microservices.
-- **AI Engineering:** Designing complex multi-agent RAG pipelines with LLMs like Google Gemini.
-- **Security First:** Implementing robust defense-in-depth with packet-level monitoring, 2FA, and isolated admin layers.
-- **Cloud Architecture:** Scaling a containerized application via Docker, Kubernetes, and AWS Terraform.
-- **Domain Expertise:** Utilizing chess-specific libraries (Chessground, Stockfish) to solve deep, context-aware problems.
-- **Real-Time Data Handling:** Managing WebSockets, WebRTC, and dynamic stream degradation gracefully under load.
+| **Frontend** | HTML, Tailwind CSS (CDN), TypeScript, Vite, `chessground`, `chess.js` |
+| **Backend** | Python 3.14, FastAPI, SQLAlchemy, SlowAPI, `passlib` (`pbkdf2_sha256`), `python-jose` (Bearer JWT) |
+| **Chess** | `python-chess`, Stockfish (external binary), Maia/LCZero/Syzygy/Opening DB HTTP & UCI adapters |
+| **Databases** | SQLite fallback by default; PostgreSQL (`psycopg2-binary`) & MongoDB (`motor`/`pymongo`) optional |
+| **Security** | `cryptography` (AES-256-GCM, ECDSA P-256, SHA-256), `psutil`, packet simulator & PCAP/XML/SQLite exporter; optional `tshark`/PyShark |
 
 ## ISL SECURITY COMPLIANCE
 
 | ISL Topic | Implementation |
 |---|---|
-| **Access Control** | `backend/routers/auth.py` (JWT auth), `admin/auth.py` (IP Whitelist + 2FA) |
-| **Network Security** | `security/monitor.py` (PyShark listener), `security/anomaly/port_scan_detector.py` |
-| **Application Security** | `security/anomaly/brute_force_detector.py`, `security/anomaly/replay_attack_detector.py` |
-| **Data Protection** | `backend/services/auth_service.py` (bcrypt hashing, secure cookie handling) |
+| **Access Control** | `backend/routers/auth.py` (Bearer JWT auth + JTI revocation), `backend/routers/coaching.py` / `games.py` (`/user/{user_id}`) / `puzzles.py` (`/targeted`) ownership checks, `security/admin_panel/auth.py` (IP whitelist + required env password + JWT) |
+| **Network Security** | `security/monitor.py` (simulation fallback when `tshark` is absent), `security/anomaly/port_scan_detector.py`, `security/anomaly/pcap_exporter.py` |
+| **Application Security** | `security/anomaly/brute_force_detector.py`, `security/anomaly/replay_attack_detector.py`, `backend/limiter.py` (SlowAPI), HTTP security headers middleware in `backend/main.py` and `security/admin_panel/main.py` |
+| **Data Protection** | `backend/services/auth_service.py` (`pbkdf2_sha256` password hashing, Bearer JWT tokens), `security/complete/crypto_core.py` (AES-256-GCM, ECDSA P-256, SHA-256) |
 
 ## CONTRIBUTING
 
 This is an academic project. Not open for external contributions.
-

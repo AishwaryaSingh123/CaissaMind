@@ -57,7 +57,7 @@
         <span>📋</span>
         <span class="text-sm font-semibold">Live Logs</span>
       </a>
-      <a href="index.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+      <a href="index.html" onclick="localStorage.removeItem('admin_token'); sessionStorage.removeItem('admin_token');" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
         <span>🔐</span>
         <span class="text-sm font-semibold">Logout</span>
       </a>
@@ -71,26 +71,26 @@
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
         <div>
           <h1 class="text-2xl font-bold text-text-primary uppercase tracking-wider">Live Log Stream</h1>
-          <p class="text-xs text-text-secondary mt-1">Real-time output stream from Docker container daemons and network security monitors.</p>
+          <p class="text-xs text-text-secondary mt-1">Real-time output stream network security monitors.</p>
         </div>
 
         <!-- Filters & Toggles -->
-        <div class="flex flex-wrap items-center gap-3">
+        <!-- <div class="flex flex-wrap items-center gap-3"> -->
           <!-- Log level filter -->
-          <div class="flex rounded-lg border border-border-color overflow-hidden text-xs">
+          <!-- <div class="flex rounded-lg border border-border-color overflow-hidden text-xs">
             <button class="px-3 py-1.5 bg-accent-red text-text-primary font-semibold">ALL</button>
             <button class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-secondary border-l border-border-color">INFO</button>
             <button class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-secondary border-l border-border-color">WARN</button>
             <button class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-secondary border-l border-border-color">CRIT</button>
-          </div>
+          </div> -->
 
           <!-- Auto-scroll toggle -->
-          <button class="px-4 py-1.5 bg-bg-secondary hover:bg-bg-hover border border-border-color rounded-lg text-xs text-text-primary flex items-center gap-2">
+          <!-- <button class="px-4 py-1.5 bg-bg-secondary hover:bg-bg-hover border border-border-color rounded-lg text-xs text-text-primary flex items-center gap-2">
             <span class="inline-block w-2 h-2 rounded-full bg-success"></span>
             <span>Auto-Scroll: ON</span>
           </button>
         </div>
-      </div>
+      </div> -->
 
       <!--
         COMPONENT: TerminalLogViewer
@@ -99,18 +99,88 @@
         PLAIN ENGLISH: Dark log viewer displaying real-time server messages.
         Phase: 1 | Sprint: 4 | Status: Static placeholder
       -->
-      <div class="bg-black border border-border-color rounded-xl p-6 font-mono text-xs text-green-400 h-[600px] overflow-y-auto leading-relaxed" data-dynamic="true">
-        <div>[2026-08-27 10:23:41] INFO PyShark monitor started on docker0</div>
-        <div>[2026-08-27 10:23:42] INFO Watching interfaces: docker0, eth0</div>
-        <div>[2026-08-27 10:23:45] INFO No threats detected</div>
-        <div>[2026-08-27 10:24:00] INFO PyShark monitor heart beat normal</div>
-        <div class="text-yellow-400">[2026-08-27 10:24:12] WARNING API request threshold approached for IP 192.0.2.77 (850 reqs/5min)</div>
-        <div>[2026-08-27 10:24:32] INFO Cleaned expired cache keys from Redis (14 entries)</div>
-        <div class="text-red-500">[2026-08-27 10:25:01] CRITICAL WebSocket handshake validation failed from IP 198.51.100.42 (IP Banned)</div>
-        <div class="text-green-300 font-bold animate-pulse">&gt;_ Waiting for new logs...</div>
+      <div id="terminalLogs" class="bg-black border border-border-color rounded-xl p-6 font-mono text-xs text-green-400 h-[600px] overflow-y-auto leading-relaxed" data-dynamic="true">
+        <div>[SYSTEM] Initializing live security audit feed...</div>
+        <div class="text-green-300 font-bold animate-pulse">&gt;_ Listening for security events...</div>
       </div>
 
     </div>
   </main>
+
+  <script>
+    async function ensureAdminToken() {
+      const token = localStorage.getItem('admin_token') || sessionStorage.getItem('admin_token');
+      if (!token) {
+        window.location.href = 'index.html';
+        return null;
+      }
+      return token;
+    }
+
+    async function refreshLogs() {
+      try {
+        const token = await ensureAdminToken();
+        if (!token) return;
+        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const res = await fetch('/admin/logs/recent?limit=50', { headers });
+        if (res.status === 401) {
+          localStorage.removeItem('admin_token');
+          sessionStorage.removeItem('admin_token');
+          window.location.href = 'index.html';
+          return;
+        }
+        if (!res.ok) throw new Error(`Log request failed (${res.status}).`);
+        const data = await res.json();
+        const container = document.getElementById('terminalLogs');
+        if (!container) return;
+        container.replaceChildren();
+        if (data.events && data.events.length > 0) {
+          data.events.forEach(e => {
+            const severity = String(e.severity || 'INFO').toUpperCase();
+            const color = severity === 'CRITICAL'
+              ? 'text-red-500 font-bold'
+              : severity === 'HIGH'
+                ? 'text-red-400'
+                : severity === 'MEDIUM'
+                  ? 'text-yellow-400'
+                  : 'text-green-400';
+            const details = typeof e.details === 'string'
+              ? (() => { try { return JSON.parse(e.details); } catch { return e.details; } })()
+              : (e.details || {});
+            const timeDifference = details && details.time_difference ? ` [Δt: ${details.time_difference}]` : '';
+            const formatUtc = value => value ? new Date(value).toISOString().replace('T', ' ').replace('Z', ' UTC') : null;
+            const timing = [
+              details.attack_time ? `attack_at=${formatUtc(details.attack_time)}` : null,
+              details.defense_time ? `defense_at=${formatUtc(details.defense_time)}` : null,
+              details.action || details.defense_action ? `action=${details.action || details.defense_action}` : null,
+            ].filter(Boolean).join(' ');
+            const otherDetails = typeof details === 'object'
+              ? Object.fromEntries(Object.entries(details).filter(([key]) => !['attack_time', 'defense_time', 'time_difference', 'action', 'defense_action'].includes(key)))
+              : details;
+            const row = document.createElement('div');
+            row.className = color;
+            row.textContent = `[${(e.timestamp || '').replace('T', ' ').slice(0, 19)} UTC] ${severity} [${e.event_type || 'SECURITY_EVENT'}] ip=${e.source_ip || 'Internal'} ${timing}${timeDifference} ${typeof otherDetails === 'object' ? JSON.stringify(otherDetails) : String(otherDetails)}`;
+            container.appendChild(row);
+          });
+        } else {
+          const empty = document.createElement('div');
+          empty.textContent = '[SYSTEM] No recorded security events yet.';
+          container.appendChild(empty);
+        }
+        const watching = document.createElement('div');
+        watching.className = 'text-green-300 font-bold animate-pulse mt-2';
+        watching.textContent = '>_ Watching recorded events...';
+        container.appendChild(watching);
+      } catch (err) {
+        const container = document.getElementById('terminalLogs');
+        if (container) container.textContent = `Unable to load recorded security events: ${err.message}`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      refreshLogs();
+      setInterval(refreshLogs, 2000);
+    });
+  </script>
 </body>
 </html>

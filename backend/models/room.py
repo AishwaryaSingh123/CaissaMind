@@ -46,6 +46,19 @@ class RoomResponse(BaseModel):
     spectators: list[SpectatorSchema] = Field(default_factory=list)
     createdAt: datetime | str
     currentFen: str | None = None
+    hostColor: str = "white"
+    whiteId: str | None = None
+    blackId: str | None = None
+    whiteName: str | None = None
+    blackName: str | None = None
+    moves: list[str] = Field(default_factory=list)
+    whiteTimeMs: int | None = None
+    blackTimeMs: int | None = None
+    turn: str = "w"
+    result: str | None = None
+    playersConnected: bool | None = None
+    drawOfferBy: str | None = None
+    drawOfferByName: str | None = None
 
 
 class CreateRoomRequest(BaseModel):
@@ -53,7 +66,7 @@ class CreateRoomRequest(BaseModel):
 
     timeControl: str = "10+0"
     variant: str = "standard"
-    colorPreference: str = "random"
+    colorPreference: str = "white"
     isPrivate: bool = False
 
 
