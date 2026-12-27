@@ -1,31 +1,24 @@
 # CaissaMinds Handoff Log
 
 - **Branch:** `feat/cpp-replay-detector` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-a`)
-- **Base commit:** `c8725c3eb736b65bfb74c10b2010c7a5373036bc` (`docs(stage0): add shared contracts, handoff log, and .gitignore docs exceptions`)
+- **Base:** `merge/integration` (`c8725c3`)
 - **Workspace checkout:** `remake` (`e134efa`) — left untouched with 9 untracked paths and uncommitted `master-parallel.md`
 - **Archive branch:** `origin/legacy-main` (`7894035 First commit`) — unrelated history, preserved as archive only
 
 ## Done
-- Stage 0.1–0.4: Verified `fix/post-backup` merged, baseline recorded, `merge/integration` fast-forwarded to `origin/main` (`3cb5ef5`) and pushed.
-- Stage 0.5: Amended `contracts.md` with all 6 requested clarifications, committed and pushed `.gitignore`, `docs/design/contracts.md`, and `docs/design/handoff.md` (`c8725c3`) to `merge/integration`.
-- Part A Team 1 (Planning & Design): Created worktree `feat/cpp-replay-detector` and drafted `docs/design/part-a.md` (uncommitted, awaiting user approval; no code written yet).
+- Stage 0.1–0.5 complete; `merge/integration` pushed at `c8725c3`.
+- `89cf28c`: Revised `docs/design/contracts.md` and `docs/design/part-a.md` (removed `MAX_STORED_BYTES`, cited Python lines, required skipping IPv4 fragments, locked data structure & OpenSSL EVP SHA-256).
+- Implemented `native/replay/` (`CMakeLists.txt`, `include/*.hpp`, `src/*.cpp`, `tests/test_replay.cpp`), `tests/native/test_replay_parity.py`, and `.github/workflows/ci-replay.yml`.
+- Verified `test_replay.cpp` compiles cleanly (`-Wall -Wextra -Wpedantic`) and passes under ASan + UBSan locally in WSL2 Ubuntu (`g++ 15.2.0`, `libssl-dev 3.5.5`): `ALL test_replay checks passed.`
 
-## Test Baseline (from `d590a38`, Python 3.14.2, Windows)
-- Fresh clone (no `.env`, no `bin/stockfish.exe`, `--only-binary=:all:`):
-  - `pip install -r backend/requirements.txt -r security/admin_panel/requirements.txt -r security/complete/requirements.txt` → exit `0`
-  - `frontend`: `npm ci --no-audit --no-fund` + `npx tsc --noEmit` → exit `0` (14 packages)
-  - `pytest security/complete/tests/` → **5 passed, 0 failed**
-  - `pytest tests/` → **206 passed, 0 failed, 5 skipped** (4 Stockfish without `bin/stockfish.exe` + 1 LCZero without `lc0`)
-- Local workspace (with `bin/stockfish.exe` present):
-  - `pytest tests/` → **210 passed, 0 failed, 1 skipped** (LCZero absent)
+## Not Verified Locally (Deferred to GitHub Actions CI)
+- `replay_detector` (`main.cpp` with `libpcap`) and `tests/native/test_replay_parity.py` were **not** built/run locally because `cmake` and `libpcap-dev` are not installed in WSL2 Ubuntu (user chose GitHub Actions CI instead of local root install).
+- `.github/workflows/ci-replay.yml` runs Release + ASan/UBSan `cmake`/`ctest` builds and `pytest tests/native/test_replay_parity.py` on `ubuntu-latest`.
 
 ## Next
-1. Wait for user approval of `docs/design/contracts.md` and `.gitignore` diff.
-2. Commit & push `.gitignore`, `docs/design/contracts.md`, and `docs/design/handoff.md` on `merge/integration`.
-3. Create feature worktrees one at a time (saving usage): Part A (`feat/cpp-replay-detector`), then Part B (`feat/nn-evaluator`), then Part C (`feat/cpp-inference`).
+1. Wait for user approval to push `feat/cpp-replay-detector` to `origin`.
+2. Confirm GitHub Actions workflow **CI Replay Detector (Part A)** passes (or fix any CI failure).
+3. Complete Part A Team 5 (`REPLAY_ENGINE=cpp` offline wrapper) after CI passes.
 
 ## Open Problems
-- Transient GitHub 502 errors occur occasionally on push/fetch (retry succeeds).
-- `master-parallel.md` is saved uncommitted in the `remake` root (`*.md` ignored).
-- No `bin/stockfish.exe` in fresh clones (expected — 100.6 MB binary excluded).
-- `origin/main` and `origin/merge/integration` both point to `3cb5ef5`.
+- `replay_detector` (`libpcap` link) and `test_replay_parity.py` await first GitHub Actions CI run.

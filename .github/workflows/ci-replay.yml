@@ -1,0 +1,62 @@
+name: CI Replay Detector (Part A)
+
+on:
+  push:
+    branches:
+      - feat/cpp-replay-detector
+      - merge/integration
+    paths:
+      - "native/replay/**"
+      - "tests/native/test_replay_parity.py"
+      - "security/anomaly/replay_attack_detector.py"
+      - ".github/workflows/ci-replay.yml"
+  pull_request:
+    branches:
+      - merge/integration
+      - main
+    paths:
+      - "native/replay/**"
+      - "tests/native/test_replay_parity.py"
+      - "security/anomaly/replay_attack_detector.py"
+      - ".github/workflows/ci-replay.yml"
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install C++ build and packet capture dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            cmake g++ pkg-config libpcap-dev libssl-dev
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install pytest
+        run: python -m pip install --upgrade pip pytest
+
+      - name: Build and test (normal)
+        run: |
+          cmake -S native/replay -B native/replay/build -DCMAKE_BUILD_TYPE=Release
+          cmake --build native/replay/build --parallel
+          ctest --test-dir native/replay/build --output-on-failure
+
+      - name: Build and test (ASan + UBSan)
+        run: |
+          cmake -S native/replay -B native/replay/build-asan -DENABLE_SANITIZERS=ON
+          cmake --build native/replay/build-asan --parallel
+          ctest --test-dir native/replay/build-asan --output-on-failure
+
+      - name: Run Python vs C++ parity test
+        env:
+          REPLAY_CPP_BIN: ${{ github.workspace }}/native/replay/build/replay_detector
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          pytest tests/native/test_replay_parity.py -v --tb=short
