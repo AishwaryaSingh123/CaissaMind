@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,10 +9,12 @@
   <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
 </head>
 <body class="min-h-screen bg-bg-primary font-inter text-text-primary">
+  <!-- COMPONENT: Support Navigation Sidebar -->
   <nav class="fixed inset-x-0 top-0 z-20 flex min-h-14 items-center justify-between border-b border-border-color bg-bg-secondary px-3 md:inset-y-0 md:right-auto md:w-60 md:flex-col md:items-stretch md:justify-start md:border-b-0 md:border-r md:px-0">
     <div class="py-2 md:border-b md:border-border-color md:p-6"><a href="dashboard.html" class="flex items-center gap-2 text-lg font-bold md:text-xl"><img src="/assets/caissaminds-mark.svg" alt="" class="h-8 w-8 shrink-0" width="32" height="32" loading="eager">CaissaMinds</a></div>
     <div class="flex items-center gap-1 overflow-x-auto py-2 md:w-full md:flex-1 md:flex-col md:items-stretch md:gap-0 md:py-4"><a href="dashboard.html" class="whitespace-nowrap rounded px-3 py-2 text-xs text-text-secondary hover:bg-bg-hover md:px-6 md:py-3 md:text-sm"><img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">Dashboard</a><a href="support.html" aria-current="page" class="whitespace-nowrap rounded bg-bg-hover px-3 py-2 text-xs text-accent-gold md:px-6 md:py-3 md:text-sm"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">Support tickets</a><a href="puzzles.html" class="whitespace-nowrap rounded px-3 py-2 text-xs text-text-secondary hover:bg-bg-hover md:px-6 md:py-3 md:text-sm"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">Puzzles</a><a href="auth.html" onclick="logout()" class="whitespace-nowrap rounded px-3 py-2 text-xs text-text-secondary hover:bg-bg-hover md:px-6 md:py-3 md:text-sm"><img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">Logout</a></div>
   </nav>
+  <!-- COMPONENT: Support Ticket Workspace -->
   <main class="mx-auto max-w-6xl px-4 pb-6 pt-24 sm:px-5 md:ml-60 md:p-10">
     <header class="mb-8"><p class="text-sm uppercase tracking-widest text-accent-gold">CaissaMinds support</p><h1 class="mt-2 text-3xl font-bold">Your tickets</h1><p class="mt-2 text-sm text-text-secondary">View your support conversations, reply to the team, and follow each ticket’s status.</p></header>
     <div class="grid gap-6 lg:grid-cols-[0.8fr_1.2fr]">

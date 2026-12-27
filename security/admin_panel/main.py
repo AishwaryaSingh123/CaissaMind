@@ -191,7 +191,7 @@ async def get_traffic_telemetry(
 
     try:
         connections = psutil.Process().net_connections(kind="inet")
-    except (psutil.AccessDenied, psutil.NoSuchProcess) as exc:
+    except (psutil.AccessDenied, psutil.NoSuchProcess, RuntimeError, OSError) as exc:
         raise HTTPException(status_code=503, detail="Live socket metrics are unavailable.") from exc
 
     established = sum(connection.status == psutil.CONN_ESTABLISHED for connection in connections)
