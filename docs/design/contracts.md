@@ -70,12 +70,15 @@ Matches [replay_attack_detector.py](../../security/anomaly/replay_attack_detecto
 - **What Python really stores & compares:** Lines `40`, `60`, `74`, `111` store **only the lowercase hex SHA-256 digest** and timestamp in `OrderedDict[str, float]` (`self._seen[msg_hash] = now`). Python does **not** store or compare raw payload bytes.
 - **Hash algorithm:** SHA-256 (lowercase hex, 64 chars) over raw TCP payload bytes.
 - **C++ collision guard & memory cap:** After a SHA-256 match, C++ compares stored raw bytes byte-for-byte before declaring a replay, bounded by:
-  - `MAX_HASHES = 10000` entries
-  - `MAX_PAYLOAD_BYTES_PER_ENTRY = 4096` bytes (4 KiB)
-  - `MAX_STORED_BYTES = 16 * 1024 * 1024` bytes (16 MiB total stored payload bytes)
-  - **Oversized payloads (`payload_len > MAX_PAYLOAD_BYTES_PER_ENTRY`):** Hash the full payload with SHA-256 for digest lookup, store **no** raw bytes (`bytes_stored = false`, `oversized_payload = true`), and on a digest match emit `reason: "replay_digest_only"` (cannot byte-compare). Before inserting a normal entry, evict oldest entries (FIFO) while `size >= MAX_HASHES` **or** `stored_bytes + payload_len > MAX_STORED_BYTES`.
+  - `MAX_HASHES = 10000` entries (exact match to Python)
+  - `MAX_PAYLOAD_BYTES_PER_ENTRY = 4096` bytes (4 KiB; `10000 × 4096 = 40,960,000` bytes ≈ 39.06 MiB max payload storage — **no** separate `MAX_STORED_BYTES` cap, so C++ never evicts an entry Python would keep)
+  - **Oversized payloads (`payload_len > MAX_PAYLOAD_BYTES_PER_ENTRY`):** Hash the full payload with SHA-256 for digest lookup, store **no** raw bytes (`bytes_stored = false`, `oversized_payload = true`), and on a digest match emit `reason: "replay_digest_only"` (cannot byte-compare). Before lookup/insertion, evict expired entries (`packet_ts - first_seen_ts > REPLAY_WINDOW_SECONDS`), then evict oldest entries (FIFO) while `size >= MAX_HASHES`.
+- **Replay match & out-of-order timestamps (verified in `replay_attack_detector.py:62-112`):**
+  - Full-table eviction runs **before** lookup (lines `71–72` before `74`), so replaying the oldest entry when the table is full evicts it first and reports `is_replay = false`.
+  - A replay match does **not** refresh the entry's timestamp or FIFO position (lines `74–109` return without calling `move_to_end`).
+  - When timestamps go backwards (`packet_ts < first_seen_ts`), `packet_ts - first_seen_ts` is negative (not `> REPLAY_WINDOW_SECONDS`), so existing entries are kept untouched; expiry checks must handle non-monotonic timestamps safely (scan all entries, not early-stop at front).
 - **Window expiry:** Entry is expired when `packet_ts - first_seen_ts > REPLAY_WINDOW_SECONDS` (default `60`). Strictly greater (`>`) — exact boundary (`==`) is **still active** (replay).
-- **Bounded table eviction order:** Before lookup/insertion, evict expired entries; then enforce `MAX_HASHES` (and `MAX_STORED_BYTES` in C++) via FIFO eviction of oldest inserted entries.
+- **Bounded table eviction order:** Before lookup/insertion, evict expired entries; then enforce `MAX_HASHES` via FIFO eviction of oldest inserted entries (lines `62–72` before `74`).
 - **Test timestamps:** Parity tests **must** pass the **same `.pcap` packet timestamps** to both the Python and C++ detectors (never wall-clock `time.time()` in Python parity tests).
 - **Packet scope:** Ethernet (linktype `1`) + IPv4 + TCP with payload length `> 0`. Skip non-IPv4, non-TCP, empty-payload, truncated, or malformed packets with explicit counters/errors (never out-of-bounds reads).
 - **Known limitation:** Because payloads are keyed globally by SHA-256/bytes across the time window (matching Python), identical payloads on different TCP connections or legitimate TCP retransmissions may be flagged as replays.

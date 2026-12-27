@@ -1,16 +1,14 @@
 # CaissaMinds Handoff Log
 
-- **Branch:** `merge/integration` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-integration`)
-- **Commit:** `3cb5ef59530d549f6c9cff50c364dbf4a09e3814` (`Merge pull request #2 from AishwaryaSingh123/backup/current-work`)
+- **Branch:** `feat/cpp-replay-detector` (worktree: `C:\Users\aishw\OneDrive\Desktop\caissaminds-wt-part-a`)
+- **Base commit:** `c8725c3eb736b65bfb74c10b2010c7a5373036bc` (`docs(stage0): add shared contracts, handoff log, and .gitignore docs exceptions`)
 - **Workspace checkout:** `remake` (`e134efa`) — left untouched with 9 untracked paths and uncommitted `master-parallel.md`
 - **Archive branch:** `origin/legacy-main` (`7894035 First commit`) — unrelated history, preserved as archive only
 
 ## Done
-- Stage 0.1: Confirmed `fix/post-backup` (`d590a38`) merged into `backup/current-work` (`baab47a`) via PR #1.
-- Stage 0.2: Recorded test baseline (see below).
-- Stage 0.3: `merge/integration` exists locally and on `origin`, fast-forwarded to `origin/main` (`3cb5ef5`).
-- Stage 0.4: Confirmed `origin/main` (`3cb5ef5`) and `origin/merge/integration` (`baab47a`) are **RELATED** (identical trees; fast-forward). Old `First commit` (`7894035`) is on `origin/legacy-main`.
-- Stage 0.5 (draft, uncommitted): Added `.gitignore` exceptions for `docs/design/*.md` and `docs/tests/*.md`, drafted `docs/design/contracts.md`, and created this `docs/design/handoff.md`.
+- Stage 0.1–0.4: Verified `fix/post-backup` merged, baseline recorded, `merge/integration` fast-forwarded to `origin/main` (`3cb5ef5`) and pushed.
+- Stage 0.5: Amended `contracts.md` with all 6 requested clarifications, committed and pushed `.gitignore`, `docs/design/contracts.md`, and `docs/design/handoff.md` (`c8725c3`) to `merge/integration`.
+- Part A Team 1 (Planning & Design): Created worktree `feat/cpp-replay-detector` and drafted `docs/design/part-a.md` (uncommitted, awaiting user approval; no code written yet).
 
 ## Test Baseline (from `d590a38`, Python 3.14.2, Windows)
 - Fresh clone (no `.env`, no `bin/stockfish.exe`, `--only-binary=:all:`):
