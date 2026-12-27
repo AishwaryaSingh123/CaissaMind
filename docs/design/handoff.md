@@ -31,7 +31,10 @@
    - `DEFECT-B4` (`_reserved` header field) and `DEFECT-B5` (sequential `game_id`) left unchanged (LOW/INFO).
 2. **CI status:**
    - `feat/cpp-replay-detector` (`e63c387`): **PASS**.
-   - `feat/nn-evaluator` (`09de557`): **FAIL** — awaiting failed step log from user (`api.github.com` timed out locally).
+   - `feat/nn-evaluator` (`09de557`): **20 passed, 1 failed** — `test_onnx_export_parity` failed with `ModuleNotFoundError: No module named 'onnxscript'` (PyTorch 2.9+/2.10+ defaults `torch.onnx.export` to `dynamo=True`).
+   - **Fixed locally (not pushed):** Added `onnxscript>=0.1` to `requirements-ml.txt` and passed `dynamo=False` in `ml/export.py:export_onnx` (when supported by `torch.onnx.export`'s signature) to preserve `dynamic_axes` and single-file opset-17 export.
+   - Local `pytest tests/ml/ -v --tb=short` (Windows Python 3.14.2): `20 passed, 1 failed` (`onnx` is not installed locally; CI installs `requirements-ml.txt`).
+3. **Architecture locked:** Keeping `780 -> 256 -> 32 -> 1` (`contracts.md` unchanged, `CMW1` `832,804` bytes).
 3. **2k pilot + 50k `depth=12` scaled run completed** (see tracked `ml/data_card.md`; datasets & `.cmw` stay gitignored under `ml/data/`):
    - **2k pilot (`depth=8`):** `train=1636/val=196/test=168`, `best_val_mse=0.304634`, MLP trailed Material on MAE/RMSE/Spearman.
    - **50k scaled (`depth=12`, 6 workers, `252.8s`, `197.8 pos/s`):** `8,451` games, `train=40032/val=5027/test=4941`, `zero_leakage=True`, `best_val_mse=0.173762` (ep 6).

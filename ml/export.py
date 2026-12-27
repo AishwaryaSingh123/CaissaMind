@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import inspect
 import math
 import struct
 from pathlib import Path
@@ -128,13 +129,13 @@ def export_onnx(model: ChessEvalMLP, output_path: str | Path, opset_version: int
     path.parent.mkdir(parents=True, exist_ok=True)
     model.eval()
     dummy = torch.zeros((1, INPUT_SIZE), dtype=torch.float32)
-    torch.onnx.export(
-        model,
-        dummy,
-        str(path),
-        input_names=["features"],
-        output_names=["score"],
-        dynamic_axes={"features": {0: "batch"}, "score": {0: "batch"}},
-        opset_version=opset_version,
-    )
+    export_kwargs = {
+        "input_names": ["features"],
+        "output_names": ["score"],
+        "dynamic_axes": {"features": {0: "batch"}, "score": {0: "batch"}},
+        "opset_version": opset_version,
+    }
+    if "dynamo" in inspect.signature(torch.onnx.export).parameters:
+        export_kwargs["dynamo"] = False
+    torch.onnx.export(model, dummy, str(path), **export_kwargs)
     return path
