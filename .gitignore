@@ -46,6 +46,7 @@ STATUS.md
 docs/STATUS.md
 !docs/design/*.md
 !docs/tests/*.md
+!ml/data_card.md
 
 # ML datasets and exported model weights (never commit)
 ml/data/

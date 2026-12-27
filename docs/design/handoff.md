@@ -29,12 +29,13 @@
    - **DEFECT-B2:** Updated misleading `sign_accuracy` comment in `ml/labels.py` to match exact `np.sign` equality.
    - **DEFECT-B3:** `ml/labels.py:target_to_cp_approx()` now raises `ValueError` on `NaN`/`Inf`.
    - `DEFECT-B4` (`_reserved` header field) and `DEFECT-B5` (sequential `game_id`) left unchanged (LOW/INFO).
-2. **Pushed both branches to `origin`:**
-   - `feat/nn-evaluator`: `62c50d2`..`09de557` (triggers `CI ML Evaluator (Part B)` for `test_onnx_export_parity`).
-   - `feat/cpp-replay-detector`: `1393c42`..`e63c387` (triggers Part A CI on verified Team 4 PASS fixes).
-3. **2,000-position Lichess pilot completed** (see `ml/data_card.md`; dataset & `.cmw` stay gitignored under `ml/data/`):
-   - Archive: `lichess_db_standard_rated_2013-01.pgn.zst` (CC0 1.0, `17,761,302` B, SHA-256 `aa40b367...1635`).
-   - Stockfish `depth=8`: `10.11 s` (**`197.89 pos/s`**), `254` games, `train=1636 / val=196 / test=168`, `zero_leakage=True`.
-   - Test metrics (`y ∈ [-1, 1]`): Material `MAE=0.333 / RMSE=0.461 / sign=0.548 / rho=0.789`; Linear `MAE=0.449 / RMSE=0.583 / sign=0.756 / rho=0.615`; MLP `MAE=0.413 / RMSE=0.590 / sign=0.798 / rho=0.627`.
-   - Exported `ml/data/pilot_2k/eval_model.cmw`: exact `832,804` bytes.
-4. **Next:** Verify GitHub Actions CI status for both pushed branches, decide whether to scale past the 2k pilot (e.g. 50k positions) or proceed with final Part B Team 4 recheck (`docs/tests/part-b.md`) and Part C (`feat/cpp-inference`).
+2. **CI status:**
+   - `feat/cpp-replay-detector` (`e63c387`): **PASS**.
+   - `feat/nn-evaluator` (`09de557`): **FAIL** — awaiting failed step log from user (`api.github.com` timed out locally).
+3. **2k pilot + 50k `depth=12` scaled run completed** (see tracked `ml/data_card.md`; datasets & `.cmw` stay gitignored under `ml/data/`):
+   - **2k pilot (`depth=8`):** `train=1636/val=196/test=168`, `best_val_mse=0.304634`, MLP trailed Material on MAE/RMSE/Spearman.
+   - **50k scaled (`depth=12`, 6 workers, `252.8s`, `197.8 pos/s`):** `8,451` games, `train=40032/val=5027/test=4941`, `zero_leakage=True`, `best_val_mse=0.173762` (ep 6).
+   - Untouched test (`n=4,941`, `y ∈ [-1, 1]`): Material `0.318/0.452/0.519/0.750`; Linear `0.355/0.459/0.781/0.757`; **MLP `0.294/0.424/0.787/0.776`** (beats both baselines on all 4 metrics!).
+   - Saved `ml/data/scaled_50k_d12/eval_model.cmw` (`832,804` B) and `parity_1000.jsonl` for Part C.
+   - Added `!ml/data_card.md` to `.gitignore`.
+4. **Next:** Fix Part B CI failure once user pastes the log, then Part B Team 4 recheck and start Part C (`feat/cpp-inference`).
