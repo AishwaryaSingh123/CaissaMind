@@ -11,21 +11,6 @@
     statusEl.classList.toggle("text-slate-300", !error);
   }
 
-  function passphraseIsStrong(value) {
-    const kinds = [/[a-z]/, /[A-Z]/, /[0-9]/, /[^A-Za-z0-9]/].filter((pattern) => pattern.test(value)).length;
-    return value.length >= 12 && kinds >= 3;
-  }
-
-  document.getElementById("supportPassphrase").addEventListener("input", (event) => {
-    const guidance = document.getElementById("passphraseGuidance");
-    const strong = passphraseIsStrong(event.target.value);
-    guidance.textContent = strong
-      ? "Passphrase strength: meets the minimum. Save it securely; support cannot recover it."
-      : "Use at least 12 characters and 3 of: lowercase, uppercase, number, symbol.";
-    guidance.classList.toggle("text-emerald-300", strong);
-    guidance.classList.toggle("text-slate-400", !strong);
-  });
-
   async function readImage(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -74,11 +59,10 @@
     });
   }
 
-  async function loadTicket(ticketId, passphrase) {
-    setStatus("Verifying passphrase and loading encrypted ticket…");
-    const data = await requestJson(`/support/tickets/${encodeURIComponent(ticketId)}/decrypt`, {
-      method: "POST",
-      body: JSON.stringify({ passphrase }),
+  async function loadTicket(ticketId) {
+    setStatus("Loading ticket (encrypted at rest with a server-managed key, not end-to-end)…");
+    const data = await requestJson(`/support/tickets/${encodeURIComponent(ticketId)}`, {
+      method: "GET",
     });
     document.getElementById("ticketViewTitle").textContent = data.title;
     document.getElementById("ticketViewMeta").textContent = `${data.ticket_id} · Created ${new Date(data.created_at).toISOString().replace("T", " ").slice(0, 19)} UTC`;
@@ -104,56 +88,53 @@
       imageSection.classList.add("hidden");
     }
     view.classList.remove("hidden");
-    setStatus("Ticket and conversation loaded after passphrase verification.");
+    setStatus("Ticket loaded. Stored encrypted with a server-managed key (not end-to-end).");
   }
 
-  createForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = document.getElementById("submitSupportTicket");
-    button.disabled = true;
-    try {
-      const passphrase = document.getElementById("supportPassphrase").value;
-      if (!passphraseIsStrong(passphrase)) throw new Error("Choose a stronger passphrase using the guidance above.");
-      const payload = {
-        title: document.getElementById("supportTitle").value.trim(),
-        description: document.getElementById("supportDescription").value.trim(),
-        passphrase,
-      };
-      const image = document.getElementById("supportImage").files[0];
-      if (image) {
-        if (image.size > 5 * 1024 * 1024) throw new Error("Proof image exceeds 5 MiB.");
-        const extension = image.name.split(".").pop().toLowerCase();
-        const mime = extension === "jpg" || extension === "jpeg" ? "image/jpeg" : extension === "png" ? "image/png" : "";
-        if (!mime) throw new Error("Choose a PNG or JPEG image.");
-        payload.image_b64 = await readImage(image);
-        payload.image_filename = image.name;
-        payload.image_mime = mime;
+  if (createForm) {
+    createForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("submitSupportTicket");
+      button.disabled = true;
+      try {
+        const payload = {
+          title: document.getElementById("supportTitle").value.trim(),
+          description: document.getElementById("supportDescription").value.trim(),
+        };
+        const image = document.getElementById("supportImage").files[0];
+        if (image) {
+          if (image.size > 5 * 1024 * 1024) throw new Error("Proof image exceeds 5 MiB.");
+          const extension = image.name.split(".").pop().toLowerCase();
+          const mime = extension === "jpg" || extension === "jpeg" ? "image/jpeg" : extension === "png" ? "image/png" : "";
+          if (!mime) throw new Error("Choose a PNG or JPEG image.");
+          payload.image_b64 = await readImage(image);
+          payload.image_filename = image.name;
+          payload.image_mime = mime;
+        }
+        const ticket = await requestJson("/support/tickets", { method: "POST", body: JSON.stringify(payload) });
+        document.getElementById("lookupTicketId").value = ticket.ticket_id;
+        setStatus(`Ticket submitted: ${ticket.ticket_id}. Encrypted at rest with a server-managed key (not end-to-end).`);
+        await loadTicket(ticket.ticket_id);
+      } catch (error) {
+        setStatus(`Ticket could not be submitted: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
       }
-      const ticket = await requestJson("/support/tickets", { method: "POST", body: JSON.stringify(payload) });
-      document.getElementById("lookupTicketId").value = ticket.ticket_id;
-      document.getElementById("lookupPassphrase").value = passphrase;
-      setStatus(`Ticket submitted: ${ticket.ticket_id}. Keep this ID and passphrase.`);
-      await loadTicket(ticket.ticket_id, passphrase);
-    } catch (error) {
-      setStatus(`Ticket could not be submitted: ${error.message}`, true);
-    } finally {
-      button.disabled = false;
-    }
-  });
+    });
+  }
 
-  lookupForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const button = document.getElementById("lookupTicketButton");
-    button.disabled = true;
-    try {
-      await loadTicket(
-        document.getElementById("lookupTicketId").value.trim(),
-        document.getElementById("lookupPassphrase").value,
-      );
-    } catch (error) {
-      setStatus(`Ticket could not be loaded: ${error.message}`, true);
-    } finally {
-      button.disabled = false;
-    }
-  });
+  if (lookupForm) {
+    lookupForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = document.getElementById("lookupTicketButton");
+      button.disabled = true;
+      try {
+        await loadTicket(document.getElementById("lookupTicketId").value.trim());
+      } catch (error) {
+        setStatus(`Ticket could not be loaded: ${error.message}`, true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
 })();
