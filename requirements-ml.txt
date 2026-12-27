@@ -1,0 +1,12 @@
+# Separate ML training/export dependencies (not required for backend startup).
+# Core serving uses lazy onnxruntime import inside ml/runtime.py.
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+python-chess>=1.999
+zstandard>=0.22
+torch>=2.2
+onnx>=1.16
+onnxscript>=0.1
+onnxruntime>=1.18
+pytest>=8.3

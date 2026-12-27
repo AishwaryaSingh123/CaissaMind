@@ -600,3 +600,36 @@ def get_opening_info_endpoint(
         "popularity": pop_list,
         "pathway": ["Initial Moves", name],
     }
+
+
+@router.get("/nn")
+@limiter.limit("120/minute")
+def get_nn_eval_endpoint(
+    request: Request,
+    fen: str = Query(..., max_length=_MAX_FEN_LEN),
+    current_user: User | None = Depends(get_analysis_user),
+) -> dict[str, Any]:
+    """
+    TECHNICAL: Experimental neural-network position evaluation endpoint.
+               Disabled unless NN_EVAL_ENABLED=true; returns 503 when disabled
+               or when the model file is missing/unavailable.
+    PLAIN ENGLISH: Optional AI position score (off by default).
+    """
+    import os
+
+    if os.getenv("NN_EVAL_ENABLED", "false").strip().lower() != "true":
+        raise HTTPException(
+            status_code=503,
+            detail="Experimental neural-network evaluator is disabled (set NN_EVAL_ENABLED=true).",
+        )
+    try:
+        chess.Board(fen)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=f"Invalid FEN: {exc}") from exc
+
+    try:
+        from ml.runtime import evaluate_fen
+
+        return evaluate_fen(fen)
+    except (FileNotFoundError, RuntimeError, OSError) as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
