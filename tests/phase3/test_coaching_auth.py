@@ -20,9 +20,10 @@ def _create_user_with_token(db_session, email: str, username: str) -> tuple[User
     return user, create_access_token(user.id)
 
 
-def test_blindspots_requires_valid_token(client) -> None:
-    """Missing bearer token must return 401."""
-    response = client.get("/coaching/blindspots/1")
+def test_blindspots_requires_valid_token(client, db_session) -> None:
+    """Missing bearer token must return 401 even when a user exists in the database."""
+    user, _ = _create_user_with_token(db_session, "seeded@example.com", "seeded_coach")
+    response = client.get(f"/coaching/blindspots/{user.id}")
     assert response.status_code == 401
 
 

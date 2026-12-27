@@ -183,3 +183,47 @@ def test_traffic_metrics_returns_503_when_psutil_runtime_error(client, admin_hea
         response = client.get("/admin/traffic", headers=admin_headers)
     assert response.status_code == 503
     assert "unavailable" in response.json()["detail"].lower()
+
+
+def test_banned_routes_require_admin_auth(client):
+    """All six /admin/banned endpoints must return 401 without an admin JWT."""
+    assert client.get("/admin/banned/ips").status_code == 401
+    assert client.post("/admin/banned/ips", json={"ip_address": "198.51.100.1", "reason": "test"}).status_code == 401
+    assert client.delete("/admin/banned/ips/198.51.100.1").status_code == 401
+    assert client.get("/admin/banned/users").status_code == 401
+    assert client.post("/admin/banned/users", json={"username": "baduser", "reason": "test"}).status_code == 401
+    assert client.delete("/admin/banned/users/baduser").status_code == 401
+
+
+def test_banned_routes_succeed_with_admin_auth(client, admin_headers, monkeypatch, tmp_path):
+    """All six /admin/banned endpoints work with a valid admin JWT."""
+    from security.admin_panel.routers import banned
+    from security.database.banned_ips import BannedIPStore
+    from security.database.banned_users import BannedUserStore
+
+    db_file = str(tmp_path / "bans.sqlite")
+    orig_ip, orig_user = banned._ip_store, banned._user_store
+    banned.set_stores(BannedIPStore(db_file), BannedUserStore(db_file))
+    monkeypatch.setenv("SECURITY_DB_PATH", str(tmp_path / "ban-events.sqlite"))
+    try:
+        assert client.post(
+            "/admin/banned/ips",
+            headers=admin_headers,
+            json={"ip_address": "198.51.100.42", "reason": "unit test"},
+        ).status_code == 200
+        ip_list = client.get("/admin/banned/ips", headers=admin_headers)
+        assert ip_list.status_code == 200
+        assert ip_list.json()["total"] == 1
+        assert client.delete("/admin/banned/ips/198.51.100.42", headers=admin_headers).status_code == 200
+
+        assert client.post(
+            "/admin/banned/users",
+            headers=admin_headers,
+            json={"username": "unit_banned_user", "reason": "unit test"},
+        ).status_code == 200
+        user_list = client.get("/admin/banned/users", headers=admin_headers)
+        assert user_list.status_code == 200
+        assert user_list.json()["total"] == 1
+        assert client.delete("/admin/banned/users/unit_banned_user", headers=admin_headers).status_code == 200
+    finally:
+        banned.set_stores(orig_ip, orig_user)

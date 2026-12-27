@@ -1,9 +1,10 @@
 """
 Analysis router — engine evaluation, Maia move prediction, tablebase, and opening lookup.
 
-TECHNICAL: All endpoints require authentication. Rate-limited to prevent
-           resource exhaustion. Evaluates positions using python-chess with
-           minimax alpha-beta pruning and material/positional weights.
+TECHNICAL: Endpoints permit public guest access (optional Bearer token via
+           get_analysis_user) and are rate-limited to 120/minute via SlowAPI to
+           prevent resource exhaustion. Evaluates positions using python-chess
+           with minimax alpha-beta pruning and material/positional weights.
            FEN strings are length-validated to prevent oversized inputs.
 
 PLAIN ENGLISH: Chess analysis endpoints — gives real computer evaluations,

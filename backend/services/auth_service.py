@@ -336,10 +336,6 @@ def get_current_user(
     Phase: 3 | Sprint: 9-security | Author: Antigravity
     """
     if credentials is None or credentials.scheme.lower() != "bearer":
-        if os.getenv("APP_ENV", "development").lower() != "production":
-            dev_user = db.query(User).filter(User.email == "grandmaster@caissaminds.com").first() or db.query(User).first()
-            if dev_user:
-                return dev_user
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",

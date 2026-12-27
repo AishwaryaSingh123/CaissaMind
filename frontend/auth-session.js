@@ -42,6 +42,10 @@
       headers.set('Authorization', `Bearer ${read('token') || read('access_token')}`);
       response = await fetch(url, { ...opts, headers });
     }
+    if (response.status === 401 && !window.location.pathname.endsWith('/auth.html')) {
+      clearSession();
+      window.location.href = 'auth.html';
+    }
     return response;
   }
 
