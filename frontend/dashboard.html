@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — CaissaMinds</title>
+  <title>Dashboard - CaissaMinds</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
@@ -33,6 +33,7 @@
       }
     }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
@@ -52,68 +53,71 @@
     PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
     Phase: 1 | Sprint: 1 | Status: Static placeholder
   -->
-  <nav class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col">
-    <div class="p-6 border-b border-border-color">
-      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
-        <span class="text-2xl">♔</span>
+  <nav class="fixed left-0 right-0 top-0 z-30 flex h-14 w-full flex-row bg-bg-secondary border-b border-border-color md:bottom-0 md:right-auto md:h-screen md:w-[240px] md:flex-col md:border-b-0 md:border-r">
+    <div class="shrink-0 px-3 py-2 border-b border-border-color md:p-6">
+      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors md:px-6">
+        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
         <span>CaissaMinds</span>
       </a>
     </div>
     
-    <div class="flex-1 overflow-y-auto py-4">
-      <div class="px-4 mb-2">
+    <div class="flex min-w-0 flex-1 flex-row overflow-x-auto overflow-y-hidden py-0 md:flex-col md:overflow-y-auto md:py-4">
+      <div class="hidden px-4 mb-2 md:block">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
       </div>
-      <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
-        <span>📊</span>
+      <a href="dashboard.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-accent-gold bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Dashboard</span>
       </a>
-      <a href="live-game.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🎮</span>
-        <span>Live Game</span>
+      <a href="puzzles.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span>Puzzles</span>
       </a>
-      <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🤼</span>
+      <a href="sparring.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Sparring</span>
       </a>
-      <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🏠</span>
+      <a href="room.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Rooms</span>
       </a>
-      <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>👁</span>
+      <a href="blindfold.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Blindfold</span>
       </a>
       
-      <div class="px-4 mt-6 mb-2">
+      <div class="hidden px-4 mt-6 mb-2 md:block">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
       </div>
-      <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>📋</span>
+      <a href="game-review.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Game Review</span>
       </a>
-      <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🔬</span>
+      <a href="analysis-board.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Analysis Board</span>
       </a>
-      <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>👤</span>
+      <a href="profile.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>My Profile</span>
       </a>
       
-      <div class="px-4 mt-6 mb-2">
+      <a href="support.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span>Support tickets</span>
+      </a>
+      <div class="hidden px-4 mt-6 mb-2 md:block">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
       </div>
-      <a href="auth.html" onclick="logout()" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🔐</span>
+      <a href="auth.html" onclick="logout()" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Logout</span>
       </a>
     </div>
   </nav>
 
   <!-- Main Content -->
-  <main class="ml-[240px] flex-1">
-    <div class="max-w-[1400px] min-w-[1200px] mx-auto p-6">
+  <main class="ml-0 min-w-0 flex-1 pt-14 md:ml-[240px] md:pt-0">
+    <div class="mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6">
       
       <!--
         COMPONENT: DashboardTopBar
@@ -126,24 +130,24 @@
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-bg-hover rounded-full flex items-center justify-center">
-              <span class="text-2xl">♟</span>
+              <img src="/assets/chess-pawn.svg" alt="" class="h-7 w-7 object-contain" width="28" height="28">
             </div>
             <div>
-              <h1 class="text-2xl font-bold text-text-primary" data-dynamic="true">ChessMaster123</h1>
-              <p class="text-text-secondary">ELO: <span class="text-accent-gold font-semibold" data-dynamic="true">1647</span></p>
+              <h1 id="user-display-name" class="text-2xl font-bold text-text-primary" data-dynamic="true">ChessMaster123</h1>
+              <p class="text-text-secondary">ELO: <span id="user-display-elo" class="text-accent-gold font-semibold" data-dynamic="true">1647</span></p>
             </div>
           </div>
           <div class="flex items-center gap-4">
             <div class="px-4 py-2 bg-accent-gold/20 rounded-full">
-              <span class="text-sm font-medium text-accent-gold" data-dynamic="true">⚔️ Attacker — Tal Coach</span>
+              <span id="user-coach-badge" class="text-sm font-medium text-accent-gold" data-dynamic="true">Attacker - Tal Coach</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="grid grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 gap-6 xl:grid-cols-3">
         <!-- Left Column (2/3 width) -->
-        <div class="col-span-2 space-y-6">
+        <div class="space-y-6 xl:col-span-2">
           
           <!--
             COMPONENT: BlindSpotCards
@@ -154,40 +158,40 @@
           -->
           <div>
             <h2 class="text-xl font-semibold text-text-primary mb-4">Your Blind Spots</h2>
-            <div class="grid grid-cols-3 gap-4">
+            <div id="blind-spots-container" class="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-3">
               <div class="bg-bg-card border border-border-color rounded-xl p-6 hover:border-accent-gold transition-colors duration-200" data-dynamic="true" data-component="blind-spot-card">
                 <div class="flex items-start justify-between mb-3">
-                  <span class="text-2xl">♗</span>
+                  <img src="/assets/chess-bishop.svg" alt="" class="h-7 w-7 object-contain" width="28" height="28">
                   <span class="text-xs font-medium px-2 py-1 rounded-full bg-danger/20 text-danger">73% frequency</span>
                 </div>
                 <h3 class="text-sm font-semibold text-text-primary mb-1">Bishop retreats under time pressure</h3>
                 <p class="text-xs text-text-secondary mb-4">You consistently miss long diagonal retreats when under 45 seconds</p>
-                <button class="w-full py-2 px-4 rounded-lg text-xs font-medium bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary transition-colors duration-200">
-                  Train this pattern →
+                <button onclick="window.location.href='puzzles.html'" class="w-full py-2 px-4 rounded-lg text-xs font-medium bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary transition-colors duration-200">
+                  Train this pattern 
                 </button>
               </div>
               
               <div class="bg-bg-card border border-border-color rounded-xl p-6 hover:border-accent-gold transition-colors duration-200" data-dynamic="true" data-component="blind-spot-card">
                 <div class="flex items-start justify-between mb-3">
-                  <span class="text-2xl">♞</span>
+                  <img src="/assets/chess-knight.svg" alt="" class="h-7 w-7 object-contain" width="28" height="28">
                   <span class="text-xs font-medium px-2 py-1 rounded-full bg-warning/20 text-warning">58% frequency</span>
                 </div>
                 <h3 class="text-sm font-semibold text-text-primary mb-1">Knight fork opportunities missed</h3>
                 <p class="text-xs text-text-secondary mb-4">Double attacks with knights often go unnoticed in your games</p>
-                <button class="w-full py-2 px-4 rounded-lg text-xs font-medium bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary transition-colors duration-200">
-                  Train this pattern →
+                <button onclick="window.location.href='puzzles.html'" class="w-full py-2 px-4 rounded-lg text-xs font-medium bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary transition-colors duration-200">
+                  Train this pattern 
                 </button>
               </div>
               
               <div class="bg-bg-card border border-border-color rounded-xl p-6 hover:border-accent-gold transition-colors duration-200" data-dynamic="true" data-component="blind-spot-card">
                 <div class="flex items-start justify-between mb-3">
-                  <span class="text-2xl">♜</span>
+                  <img src="/assets/chess-rook.svg" alt="" class="h-7 w-7 object-contain" width="28" height="28">
                   <span class="text-xs font-medium px-2 py-1 rounded-full bg-warning/20 text-warning">45% frequency</span>
                 </div>
                 <h3 class="text-sm font-semibold text-text-primary mb-1">Rook endgame technique</h3>
                 <p class="text-xs text-text-secondary mb-4">Lucena and Philidor positions need more practice</p>
-                <button class="w-full py-2 px-4 rounded-lg text-xs font-medium bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary transition-colors duration-200">
-                  Train this pattern →
+                <button onclick="window.location.href='puzzles.html'" class="w-full py-2 px-4 rounded-lg text-xs font-medium bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary transition-colors duration-200">
+                  Train this pattern 
                 </button>
               </div>
             </div>
@@ -209,131 +213,43 @@
                     <th class="text-left text-xs font-semibold text-text-muted uppercase tracking-wider px-6 py-3">Date</th>
                     <th class="text-left text-xs font-semibold text-text-muted uppercase tracking-wider px-6 py-3">Opponent</th>
                     <th class="text-left text-xs font-semibold text-text-muted uppercase tracking-wider px-6 py-3">Result</th>
-                    <th class="text-left text-xs font-semibold text-text-muted uppercase tracking-wider px-6 py-3">Opening</th>
+                    <th class="text-left text-xs font-semibold text-text-muted uppercase tracking-wider px-6 py-3">Platform</th>
                     <th class="text-right text-xs font-semibold text-text-muted uppercase tracking-wider px-6 py-3">Action</th>
                   </tr>
                 </thead>
-                <tbody data-dynamic="true">
-                  <tr class="border-b border-border-color hover:bg-bg-hover transition-colors">
-                    <td class="px-6 py-4 text-sm text-text-secondary">Aug 26, 2026</td>
-                    <td class="px-6 py-4 text-sm text-text-primary">GrandmasterX</td>
-                    <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-medium rounded-full bg-success/20 text-success">Win</span></td>
-                    <td class="px-6 py-4 text-sm text-text-secondary">Sicilian Defense</td>
-                    <td class="px-6 py-4 text-right">
-                      <button class="text-sm text-accent-gold hover:text-accent-gold-hover font-medium">Review →</button>
-                    </td>
-                  </tr>
-                  <tr class="border-b border-border-color hover:bg-bg-hover transition-colors">
-                    <td class="px-6 py-4 text-sm text-text-secondary">Aug 25, 2026</td>
-                    <td class="px-6 py-4 text-sm text-text-primary">TacticalWizard</td>
-                    <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-medium rounded-full bg-danger/20 text-danger">Loss</span></td>
-                    <td class="px-6 py-4 text-sm text-text-secondary">Queen's Gambit</td>
-                    <td class="px-6 py-4 text-right">
-                      <button class="text-sm text-accent-gold hover:text-accent-gold-hover font-medium">Review →</button>
-                    </td>
-                  </tr>
-                  <tr class="border-b border-border-color hover:bg-bg-hover transition-colors">
-                    <td class="px-6 py-4 text-sm text-text-secondary">Aug 24, 2026</td>
-                    <td class="px-6 py-4 text-sm text-text-primary">PositionalMaster</td>
-                    <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-medium rounded-full bg-warning/20 text-warning">Draw</span></td>
-                    <td class="px-6 py-4 text-sm text-text-secondary">Ruy Lopez</td>
-                    <td class="px-6 py-4 text-right">
-                      <button class="text-sm text-accent-gold hover:text-accent-gold-hover font-medium">Review →</button>
-                    </td>
-                  </tr>
-                  <tr class="hover:bg-bg-hover transition-colors">
-                    <td class="px-6 py-4 text-sm text-text-secondary">Aug 23, 2026</td>
-                    <td class="px-6 py-4 text-sm text-text-primary">EndgameExpert</td>
-                    <td class="px-6 py-4"><span class="px-2 py-1 text-xs font-medium rounded-full bg-success/20 text-success">Win</span></td>
-                    <td class="px-6 py-4 text-sm text-text-secondary">Caro-Kann</td>
-                    <td class="px-6 py-4 text-right">
-                      <button class="text-sm text-accent-gold hover:text-accent-gold-hover font-medium">Review →</button>
-                    </td>
-                  </tr>
+                <tbody id="recent-games-tbody" data-dynamic="true">
+                  <tr><td class="px-6 py-6 text-center text-sm text-text-muted" colspan="5">Loading your games...</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <!--
-            COMPONENT: QuickStatsRow
-            TECHNICAL: Four stat cards showing weekly progress metrics.
-                       Will receive: games_this_week, accuracy_trend, puzzles_solved, streak from API.
-            PLAIN ENGLISH: Quick overview of player's weekly performance metrics.
-            Phase: 1 | Sprint: 1 | Status: Static placeholder
-          -->
-          <div>
-            <h2 class="text-xl font-semibold text-text-primary mb-4">This Week</h2>
-            <div class="grid grid-cols-4 gap-4">
-              <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-                <div class="text-3xl mb-2">🎮</div>
-                <div class="text-2xl font-bold text-text-primary mb-1">12</div>
-                <div class="text-xs text-text-secondary">Games played</div>
-              </div>
-              <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-                <div class="text-3xl mb-2">📈</div>
-                <div class="text-2xl font-bold text-text-primary mb-1">+3.2%</div>
-                <div class="text-xs text-text-secondary">Accuracy trend</div>
-              </div>
-              <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-                <div class="text-3xl mb-2">🧩</div>
-                <div class="text-2xl font-bold text-text-primary mb-1">47</div>
-                <div class="text-xs text-text-secondary">Puzzles solved</div>
-              </div>
-              <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-                <div class="text-3xl mb-2">🔥</div>
-                <div class="text-2xl font-bold text-text-primary mb-1">5</div>
-                <div class="text-xs text-text-secondary">Day streak</div>
-              </div>
+          <section aria-labelledby="week-stats-heading">
+            <h2 id="week-stats-heading" class="text-xl font-semibold text-text-primary">This Week</h2>
+            <p class="mb-4 mt-1 text-xs text-text-muted">Calculated from games saved to your profile, including clearly marked public-game samples.</p>
+            <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              <div class="bg-bg-card border border-border-color rounded-xl p-5"><div id="stat-games-count" class="text-2xl font-bold text-text-primary">--</div><div class="mt-1 text-xs text-text-secondary">Games played</div></div>
+              <div class="bg-bg-card border border-border-color rounded-xl p-5"><div id="stat-games-wins" class="text-2xl font-bold text-success">--</div><div class="mt-1 text-xs text-text-secondary">Wins</div></div>
+              <div class="bg-bg-card border border-border-color rounded-xl p-5"><div id="stat-games-draws" class="text-2xl font-bold text-text-primary">--</div><div class="mt-1 text-xs text-text-secondary">Draws</div></div>
+              <div class="bg-bg-card border border-border-color rounded-xl p-5"><div id="stat-games-losses" class="text-2xl font-bold text-danger">--</div><div class="mt-1 text-xs text-text-secondary">Losses</div></div>
             </div>
-          </div>
+          </section>
         </div>
 
-        <!-- Right Column (1/3 width) -->
-        <div class="col-span-1">
-          
-          <!--
-            COMPONENT: ChampionCoachPanel
-            TECHNICAL: Right sidebar showing assigned coach details and quote.
-                       Will receive: coach_avatar, coach_name, archetype, quote, coach_id from API.
-            PLAIN ENGLISH: Displays the player's assigned champion coach with a quote and action button.
-            Phase: 1 | Sprint: 1 | Status: Static placeholder
-          -->
+        <div class="space-y-6">
           <div class="bg-bg-card border border-border-color rounded-xl p-6 sticky top-6" data-dynamic="true">
             <div class="text-center mb-6">
               <div class="w-20 h-20 bg-bg-hover rounded-full flex items-center justify-center mx-auto mb-4">
-                <span class="text-4xl">♞</span>
+                <img id="coach-avatar" src="/assets/chess-pawn.svg" alt="" class="h-12 w-12 object-contain" width="48" height="48">
               </div>
-              <h3 class="text-xl font-bold text-text-primary mb-1">Mikhail Tal</h3>
-              <p class="text-sm text-accent-gold font-medium mb-4">⚔️ Attacker Coach</p>
-              <div class="bg-bg-secondary rounded-lg p-4 mb-4">
-                <p class="text-sm text-text-secondary italic">"The most important thing in chess is pattern recognition. When you see a pattern, you must act immediately — hesitation is death."</p>
-              </div>
-              <button class="w-full py-3 bg-accent-gold text-bg-primary font-semibold rounded-lg hover:bg-accent-gold-hover transition-colors duration-200">
-                Ask Coach
-              </button>
+              <h3 id="coach-display-name" class="text-xl font-bold text-text-primary mb-1">Coach not assigned</h3>
+              <p id="coach-display-title" class="text-sm text-accent-gold font-medium mb-4">Playing-style coach</p>
+              <div class="bg-bg-secondary rounded-lg p-4 mb-4"><p id="coach-summary" class="text-sm text-text-secondary">Sign in to see coaching guidance matched to your playing style.</p></div>
+              <a href="sparring.html" class="block w-full py-3 bg-accent-gold text-bg-primary font-semibold rounded-lg hover:bg-accent-gold-hover transition-colors duration-200">Practice with a coach</a>
             </div>
-            
             <div class="border-t border-border-color pt-6">
               <h4 class="text-sm font-semibold text-text-primary mb-3">Coach Specialties</h4>
-              <div class="space-y-2">
-                <div class="flex items-center gap-2 text-sm text-text-secondary">
-                  <span class="text-accent-gold">•</span>
-                  <span>Sacrificial attacks</span>
-                </div>
-                <div class="flex items-center gap-2 text-sm text-text-secondary">
-                  <span class="text-accent-gold">•</span>
-                  <span>Time pressure tactics</span>
-                </div>
-                <div class="flex items-center gap-2 text-sm text-text-secondary">
-                  <span class="text-accent-gold">•</span>
-                  <span>King-side assaults</span>
-                </div>
-                <div class="flex items-center gap-2 text-sm text-text-secondary">
-                  <span class="text-accent-gold">•</span>
-                  <span>Initiative management</span>
-                </div>
-              </div>
+              <div id="coach-specialties" class="space-y-2"></div>
             </div>
           </div>
         </div>
@@ -341,12 +257,188 @@
     </div>
   </main>
 
-  <!-- Simple logout function for testing (Phase 1 only) -->
+  <script src="auth-session.js"></script>
   <script>
+    const API_URL = 'http://localhost:8000';
+
     function logout() {
       sessionStorage.removeItem('authenticated');
+      window.AuthSession.clearSession();
+      localStorage.removeItem('user_email');
       window.location.href = 'auth.html';
     }
+
+    function setRecentGamesMessage(message) {
+      const tbody = document.getElementById('recent-games-tbody');
+      tbody.replaceChildren();
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 5;
+      cell.className = 'px-6 py-8 text-center';
+      const title = document.createElement('p');
+      title.className = 'text-sm font-semibold text-text-primary';
+      title.textContent = message;
+      cell.appendChild(title);
+      if (message === 'No games recorded yet') {
+        const detail = document.createElement('p');
+        detail.className = 'mt-2 text-xs text-text-muted';
+        detail.textContent = 'Start a sparring game or import a PGN to build your game record.';
+        const link = document.createElement('a');
+        link.href = 'sparring.html';
+        link.className = 'mt-3 inline-block rounded-lg bg-accent-gold/20 px-4 py-2 text-xs font-semibold text-accent-gold hover:bg-accent-gold hover:text-bg-primary';
+        link.textContent = 'Start a sparring game';
+        cell.append(detail, link);
+      }
+      row.appendChild(cell);
+      tbody.appendChild(row);
+    }
+
+    function playerKey(value) {
+      return String(value || '').replace(/\s+\([^)]*\)\s*$/, '').trim().toLocaleLowerCase();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const token = localStorage.getItem('token') || localStorage.getItem('access_token') || sessionStorage.getItem('token');
+      if (!token) {
+        setRecentGamesMessage('Sign in to load your games');
+        return;
+      }
+
+      const headers = { Authorization: `Bearer ${token}` };
+      try {
+        const profileResponse = await window.AuthSession.authenticatedFetch(`${API_URL}/auth/me`, { headers });
+        if (!profileResponse.ok) throw new Error('Could not load your account. Please sign in again.');
+        const user = await profileResponse.json();
+        document.getElementById('user-display-name').textContent = user.username || 'Player';
+        document.getElementById('user-display-elo').textContent = Number.isFinite(Number(user.rating)) ? String(user.rating) : '--';
+
+        const archetype = String(user.archetype || '').trim();
+        const coachProfiles = {
+          Attacker: { name: 'Mikhail Tal', title: 'Attacker Coach', piece: 'chess-knight.svg', summary: 'Coaching focus: initiative, attacking chances, and active piece play.', specialties: ['Sacrificial attacks', 'King-side pressure', 'Initiative management'] },
+          Tactical: { name: 'Bobby Fischer', title: 'Tactical Coach', piece: 'chess-queen.svg', summary: 'Coaching focus: precise calculation, combinations, and forcing moves.', specialties: ['Calculation', 'Forks and pins', 'Forcing continuations'] },
+          Positional: { name: 'Bobby Fischer', title: 'Positional Coach', piece: 'chess-rook.svg', summary: 'Coaching focus: pawn structure, piece activity, and long-term plans.', specialties: ['Pawn structure', 'Piece improvement', 'Prophylaxis'] },
+          Intuitive: { name: 'Bobby Fischer', title: 'Universal Coach', piece: 'chess-bishop.svg', summary: 'Coaching focus: adaptable plans and sound positional decisions.', specialties: ['Pattern recognition', 'Piece coordination', 'Practical decisions'] },
+          Universal: { name: 'Bobby Fischer', title: 'Universal Coach', piece: 'chess-bishop.svg', summary: 'Coaching focus: balanced play and adaptable plans.', specialties: ['Opening choices', 'Position evaluation', 'Endgame technique'] },
+          'Endgame Specialist': { name: 'Bobby Fischer', title: 'Endgame Coach', piece: 'chess-king.svg', summary: 'Coaching focus: king activity, conversion, and precise endings.', specialties: ['King activity', 'Pawn endings', 'Conversion technique'] }
+        };
+        const coach = coachProfiles[archetype];
+        document.getElementById('user-coach-badge').textContent = coach ? coach.title : 'Playing style not classified';
+        document.getElementById('coach-display-name').textContent = coach ? coach.name : 'Coach not assigned';
+        document.getElementById('coach-display-title').textContent = coach ? coach.title : 'Playing-style coach';
+        document.getElementById('coach-avatar').src = `/assets/${coach ? coach.piece : 'chess-pawn.svg'}`;
+        document.getElementById('coach-summary').textContent = coach ? coach.summary : 'Complete a few games to classify your playing style and coach focus.';
+        const specialties = document.getElementById('coach-specialties');
+        specialties.replaceChildren();
+        for (const specialty of coach?.specialties || []) {
+          const line = document.createElement('p');
+          line.className = 'text-sm text-text-secondary';
+          line.textContent = `- ${specialty}`;
+          specialties.appendChild(line);
+        }
+
+        const gamesResponse = await window.AuthSession.authenticatedFetch(`${API_URL}/games/user/${encodeURIComponent(user.id)}`, { headers });
+        if (!gamesResponse.ok) throw new Error('Could not load your saved games.');
+        const payload = await gamesResponse.json();
+        const games = Array.isArray(payload.games) ? payload.games : [];
+        const username = playerKey(user.username);
+        let weekGames = 0, wins = 0, draws = 0, losses = 0;
+        const weekStart = new Date();
+        weekStart.setDate(weekStart.getDate() - 7);
+        for (const game of games) {
+          const playedAt = new Date(game.played_at || game.created_at || 0);
+          if (Number.isNaN(playedAt.valueOf()) || playedAt < weekStart) continue;
+          weekGames++;
+          const white = playerKey(game.white_player) === username;
+          const black = playerKey(game.black_player) === username;
+          if (game.result === '1/2-1/2') draws++;
+          else if (game.result === '1-0' && (white || black)) white ? wins++ : losses++;
+          else if (game.result === '0-1' && (white || black)) black ? wins++ : losses++;
+        }
+        document.getElementById('stat-games-count').textContent = String(weekGames);
+        document.getElementById('stat-games-wins').textContent = String(wins);
+        document.getElementById('stat-games-draws').textContent = String(draws);
+        document.getElementById('stat-games-losses').textContent = String(losses);
+
+        if (!games.length) {
+          setRecentGamesMessage('No games recorded yet');
+        } else {
+          const tbody = document.getElementById('recent-games-tbody');
+          tbody.replaceChildren();
+          const sortedGames = [...games].sort((a, b) => new Date(b.played_at || b.created_at || 0) - new Date(a.played_at || a.created_at || 0));
+          for (const game of sortedGames.slice(0, 8)) {
+            const white = playerKey(game.white_player) === username;
+            const black = playerKey(game.black_player) === username;
+            const opponent = white ? game.black_player : black ? game.white_player : (game.black_player || game.white_player || 'Opponent');
+            const outcome = game.result === '1/2-1/2' ? 'Draw' : (game.result === '1-0' && white) || (game.result === '0-1' && black) ? 'Win' : (game.result === '1-0' && black) || (game.result === '0-1' && white) ? 'Loss' : 'Unknown';
+            const row = document.createElement('tr');
+            row.className = 'border-b border-border-color hover:bg-bg-hover transition-colors';
+            const date = game.played_at || game.created_at;
+            const platform = game.platform === 'public-master-sample' ? 'Public master-game sample' : (game.platform || 'Custom');
+            const values = [date ? new Date(date).toLocaleDateString() : 'Recent', opponent || 'Opponent', outcome, platform];
+            for (const value of values) {
+              const cell = document.createElement('td');
+              cell.className = 'px-6 py-4 text-sm text-text-secondary';
+              cell.textContent = value;
+              row.appendChild(cell);
+            }
+            const actionCell = document.createElement('td');
+            actionCell.className = 'px-6 py-4 text-right';
+            const review = document.createElement('a');
+            review.href = `game-review.html?game_id=${encodeURIComponent(game.id)}`;
+            review.className = 'inline-block rounded bg-accent-gold/15 px-3 py-1 text-xs font-semibold text-accent-gold hover:bg-accent-gold hover:text-bg-primary';
+            review.textContent = 'Review';
+            actionCell.appendChild(review);
+            row.appendChild(actionCell);
+            tbody.appendChild(row);
+          }
+        }
+
+        const spotsResponse = await window.AuthSession.authenticatedFetch(`${API_URL}/coaching/blindspots/${encodeURIComponent(user.id)}`, { headers });
+        const spotsContainer = document.getElementById('blind-spots-container');
+        if (spotsResponse.ok && spotsContainer) {
+          const spots = await spotsResponse.json();
+          spotsContainer.replaceChildren();
+          if (!Array.isArray(spots) || !spots.length) {
+            const empty = document.createElement('p');
+            empty.className = 'col-span-full rounded-xl border border-border-color bg-bg-card p-6 text-sm text-text-secondary';
+            empty.textContent = 'No cognitive blind spots have been identified for this account yet.';
+            spotsContainer.appendChild(empty);
+          } else {
+            const icons = ['chess-bishop.svg', 'chess-knight.svg', 'chess-rook.svg', 'chess-queen.svg', 'chess-pawn.svg'];
+            spots.forEach((spot, index) => {
+              const card = document.createElement('article');
+              card.className = 'rounded-xl border border-border-color bg-bg-card p-6';
+              const top = document.createElement('div');
+              top.className = 'mb-3 flex items-center justify-between';
+              const icon = document.createElement('img');
+              icon.src = `/assets/${icons[index % icons.length]}`;
+              icon.alt = '';
+              icon.className = 'h-7 w-7 object-contain';
+              const frequency = Math.round(Number(spot.frequencyPercent ?? (Number(spot.frequencyScore ?? 0) * 100)));
+              const badge = document.createElement('span');
+              badge.className = 'rounded-full bg-warning/20 px-2 py-1 text-xs text-warning';
+              badge.textContent = `${frequency}% frequency`;
+              top.append(icon, badge);
+              const title = document.createElement('h3');
+              title.className = 'mb-1 text-sm font-semibold text-text-primary';
+              title.textContent = spot.title || 'Training focus';
+              const description = document.createElement('p');
+              description.className = 'mb-4 text-xs text-text-secondary';
+              description.textContent = spot.description || '';
+              const link = document.createElement('a');
+              link.href = 'puzzles.html';
+              link.className = 'block rounded-lg bg-accent-gold/20 px-4 py-2 text-center text-xs font-medium text-accent-gold hover:bg-accent-gold hover:text-bg-primary';
+              link.textContent = `Train ${spot.suggestedFocus || 'this pattern'}`;
+              card.append(top, title, description, link);
+              spotsContainer.appendChild(card);
+            });
+          }
+        }
+      } catch (error) {
+        console.error('Dashboard data could not be loaded:', error);
+        setRecentGamesMessage('Dashboard data could not be loaded');
+      }
+    });
   </script>
 
 </body>

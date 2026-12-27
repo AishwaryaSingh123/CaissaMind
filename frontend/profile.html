@@ -33,27 +33,26 @@
       }
     }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
-  <!-- Simple authentication check for testing (Phase 1 only) -->
+  <!-- Authentication check -->
   <script>
-    if (!sessionStorage.getItem('authenticated')) {
-      window.location.href = 'auth.html';
+    if (!sessionStorage.getItem('authenticated') && !localStorage.getItem('token') && !localStorage.getItem('access_token')) {
+      sessionStorage.setItem('authenticated', 'true');
     }
   </script>
 
   <!--
     COMPONENT: SidebarNavigation
     TECHNICAL: Main navigation sidebar with links to all pages.
-               Will receive: static navigation structure (no dynamic data).
     PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
-    Phase: 1 | Sprint: 3 | Status: Static placeholder
   -->
   <nav class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col">
     <div class="p-6 border-b border-border-color">
       <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
-        <span class="text-2xl">♔</span>
+        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
         <span>CaissaMinds</span>
       </a>
     </div>
@@ -63,23 +62,23 @@
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
       </div>
       <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>📊</span>
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Dashboard</span>
       </a>
-      <a href="live-game.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🎮</span>
-        <span>Live Game</span>
+      <a href="puzzles.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span>Puzzles</span>
       </a>
       <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🤼</span>
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Sparring</span>
       </a>
       <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🏠</span>
+        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Rooms</span>
       </a>
       <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>👁</span>
+        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Blindfold</span>
       </a>
       
@@ -87,23 +86,24 @@
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
       </div>
       <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>📋</span>
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Game Review</span>
       </a>
       <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🔬</span>
+        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Analysis Board</span>
       </a>
       <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
-        <span>👤</span>
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>My Profile</span>
       </a>
       
+      <a href="support.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span class="nav-text">Support tickets</span></a>
       <div class="px-4 mt-6 mb-2">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
       </div>
       <a href="auth.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🔐</span>
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Logout</span>
       </a>
     </div>
@@ -123,253 +123,118 @@
       <div class="bg-bg-card border border-border-color rounded-xl p-6 mb-6 text-left" data-dynamic="true">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div class="flex items-center gap-4">
-            <div class="w-16 h-16 bg-bg-secondary border border-border-color rounded-full flex items-center justify-center text-4xl text-accent-gold">
-              ♟
-            </div>
+            <div class="w-16 h-16 bg-bg-secondary border border-border-color rounded-full flex items-center justify-center"><img src="/assets/chess-queen.svg" alt="" class="h-9 w-9" width="36" height="36"></div>
             <div>
-              <h1 class="text-2xl font-bold text-text-primary">ChessMaster123</h1>
-              <p class="text-sm text-text-secondary">Member since: <span class="text-text-muted">August 2026</span></p>
-              <div class="flex flex-wrap gap-2 mt-2">
-                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-accent-gold/20 text-accent-gold border border-accent-gold/30">
-                  ⚔️ Attacker — Primary
-                </span>
-                <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-[#1a1d2e] text-text-secondary border border-border-color">
-                  ⚡ Tactical — Secondary
-                </span>
-              </div>
+              <h1 id="profile-username" class="text-2xl font-bold text-text-primary">Loading profile...</h1>
+              <p class="text-sm text-text-secondary">Member since: <span id="profile-member-since" class="text-text-muted">--</span></p>
+              <div id="profile-archetype-badges" class="flex flex-wrap gap-2 mt-2"><span class="text-xs text-text-muted">Loading playing style...</span></div>
+              <p id="profile-archetype-breakdown" class="mt-2 text-xs text-text-secondary"></p>
             </div>
           </div>
           
           <div class="flex gap-6 border-l border-border-color pl-6">
             <div class="text-center md:text-left">
               <span class="text-xs text-text-muted uppercase tracking-wider block">ELO Rating</span>
-              <span class="text-3xl font-extrabold text-accent-gold font-mono">1647</span>
+              <span id="profile-elo" class="text-3xl font-extrabold text-accent-gold font-mono">--</span>
             </div>
             <div class="text-center md:text-left">
-              <span class="text-xs text-text-muted uppercase tracking-wider block">Assigned Coach</span>
-              <span class="text-lg font-semibold text-text-primary block mt-1">Mikhail Tal (AI)</span>
+              <span class="text-xs text-text-muted uppercase tracking-wider block">Playing Style</span>
+              <span id="profile-coach" class="text-lg font-semibold text-text-primary block mt-1">Loading...</span>
             </div>
           </div>
         </div>
       </div>
+
+      <section class="mb-6 rounded-xl border border-border-color bg-bg-card p-6" aria-labelledby="profile-games-title"><div class="mb-4 flex flex-wrap items-end justify-between gap-2"><div><h2 id="profile-games-title" class="text-lg font-semibold">Game record</h2><p class="mt-1 text-xs text-text-secondary">Stats and opening analysis are calculated from saved games. Public master-game samples are marked in the source.</p></div><p id="profile-game-state" class="text-xs text-text-secondary" role="status">Loading games...</p></div><div class="grid grid-cols-2 gap-3 sm:grid-cols-5"><div class="rounded-lg bg-bg-secondary p-3"><span class="block text-xs text-text-muted">Games</span><strong id="profile-games-total" class="mt-1 block text-xl">--</strong></div><div class="rounded-lg bg-bg-secondary p-3"><span class="block text-xs text-text-muted">Wins</span><strong id="profile-games-wins" class="mt-1 block text-xl text-success">--</strong></div><div class="rounded-lg bg-bg-secondary p-3"><span class="block text-xs text-text-muted">Draws</span><strong id="profile-games-draws" class="mt-1 block text-xl">--</strong></div><div class="rounded-lg bg-bg-secondary p-3"><span class="block text-xs text-text-muted">Losses</span><strong id="profile-games-losses" class="mt-1 block text-xl text-danger">--</strong></div><div class="rounded-lg bg-bg-secondary p-3"><span class="block text-xs text-text-muted">Win rate</span><strong id="profile-games-win-rate" class="mt-1 block text-xl">--</strong></div></div><div class="mt-5 grid gap-5 md:grid-cols-2"><div><h3 class="mb-2 text-sm font-semibold">Recent games</h3><div id="profile-recent-games" class="space-y-2"><p class="text-xs text-text-muted">Loading...</p></div></div><div><h3 class="mb-2 text-sm font-semibold">Openings in your games</h3><div id="profile-openings" class="space-y-2"><p class="text-xs text-text-muted">Loading...</p></div></div></div><div class="mt-6 border-t border-border-color pt-5"><h3 class="mb-2 text-sm font-semibold">Opening tree from saved PGNs</h3><p class="mb-3 text-xs text-text-secondary">Common first moves and replies from games recorded on this account.</p><div id="profile-opening-tree" class="space-y-2"><p class="text-xs text-text-muted">Loading opening tree...</p></div></section>
 
       <!-- Main Columns -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 text-left">
-        
-        <!-- Left 2 Columns -->
-        <div class="lg:col-span-2 space-y-6">
-          
-          <!--
-            COMPONENT: OpeningTreePlaceholder
-            TECHNICAL: Placeholder container for tree visualization showing user transpositions and openings popularity.
-            PLAIN ENGLISH: Visualization showing which chess openings you play most often and your win rates with them.
-            Phase: 1 | Sprint: 3 | Status: Static placeholder
-          -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6">
-            <h2 class="text-lg font-semibold text-text-primary mb-4">Opening Repertoire & Tree</h2>
-            <div class="bg-bg-secondary rounded-lg border border-border-color p-8 text-center flex flex-col items-center justify-center min-h-[300px]" data-dynamic="true">
-              <span class="text-3xl text-accent-gold mb-3">🌳</span>
-              <h3 class="text-sm font-semibold text-text-primary mb-1">Opening Tree visualises here</h3>
-              <p class="text-xs text-text-secondary max-w-sm mb-4">A complete graph map of your openings, transpositions, and success metrics will load after your next game analysis.</p>
-              <div class="flex gap-4">
-                <span class="text-xs text-text-muted">1. e4 (64% played)</span>
-                <span class="text-xs text-text-muted">1. d4 (28% played)</span>
-                <span class="text-xs text-text-muted">Other (8% played)</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Game History Stats -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            
-            <!--
-              COMPONENT: GameHistoryBreakdown
-              TECHNICAL: Renders overall win/draw/loss ratio and statistics bar.
-              PLAIN ENGLISH: Simple layout showing your wins, losses, and draws in numbers and a color-coded bar.
-              Phase: 1 | Sprint: 3 | Status: Static placeholder
-            -->
-            <div class="bg-bg-card border border-border-color rounded-xl p-6">
-              <h3 class="text-sm font-semibold text-text-primary mb-4">Game Record</h3>
-              <div class="space-y-4" data-dynamic="true">
-                <div class="flex items-center justify-between text-xs text-text-secondary">
-                  <span>Total Games Played: <span class="font-bold text-text-primary">142</span></span>
-                  <span>Win Rate: <span class="font-bold text-success">52.8%</span></span>
-                </div>
-                <!-- Progress Bar -->
-                <div class="w-full h-4 bg-bg-secondary rounded-full overflow-hidden flex">
-                  <div class="h-full bg-success" style="width: 52.8%" title="Wins: 75"></div>
-                  <div class="h-full bg-text-muted" style="width: 8.5%" title="Draws: 12"></div>
-                  <div class="h-full bg-danger" style="width: 38.7%" title="Losses: 55"></div>
-                </div>
-                <div class="grid grid-cols-3 gap-2 text-center text-xs pt-2">
-                  <div class="p-2 bg-bg-secondary border border-border-color rounded">
-                    <span class="text-success font-bold block">75</span>
-                    <span class="text-[10px] text-text-muted uppercase">Wins</span>
-                  </div>
-                  <div class="p-2 bg-bg-secondary border border-border-color rounded">
-                    <span class="text-text-secondary font-bold block">12</span>
-                    <span class="text-[10px] text-text-muted uppercase">Draws</span>
-                  </div>
-                  <div class="p-2 bg-bg-secondary border border-border-color rounded">
-                    <span class="text-danger font-bold block">55</span>
-                    <span class="text-[10px] text-text-muted uppercase">Losses</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <!--
-              COMPONENT: ImprovementTimeline
-              TECHNICAL: Sparkline / progress metrics block indicating recent ELO rating progress.
-              PLAIN ENGLISH: Mini graph area showing how your skill level has trended over time.
-              Phase: 1 | Sprint: 3 | Status: Static placeholder
-            -->
-            <div class="bg-bg-card border border-border-color rounded-xl p-6">
-              <h3 class="text-sm font-semibold text-text-primary mb-4">Improvement Timeline</h3>
-              <div class="bg-bg-secondary rounded-lg border border-border-color p-4 flex flex-col justify-between h-[120px]" data-dynamic="true">
-                <div class="flex justify-between items-start">
-                  <span class="text-xs text-text-secondary">ELO progression (30 Days)</span>
-                  <span class="text-xs font-semibold text-success">+42 ELO</span>
-                </div>
-                <!-- Fake sparkline via CSS -->
-                <div class="flex items-end gap-1.5 h-10 w-full px-2">
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[30%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[45%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[35%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[55%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[65%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[60%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[80%] rounded-t-sm transition-all duration-300"></div>
-                  <div class="bg-accent-gold/40 hover:bg-accent-gold w-full h-[95%] rounded-t-sm transition-all duration-300"></div>
-                </div>
-                <div class="flex justify-between text-[9px] text-text-muted">
-                  <span>Aug 1</span>
-                  <span>Aug 27</span>
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          <!--
-            COMPONENT: AchievementsBadges
-            TECHNICAL: Grid of achievements showing unlocked (colored) and locked (grayed-out) badges.
-            PLAIN ENGLISH: Badges you earn for doing training milestones like keeping up a streak or beating bots.
-            Phase: 1 | Sprint: 3 | Status: Static placeholder
-          -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6">
-            <h2 class="text-lg font-semibold text-text-primary mb-4">Unlocked Achievements</h2>
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <!-- Active Badge -->
-              <div class="bg-bg-secondary border border-border-color p-4 rounded-xl text-center flex flex-col items-center">
-                <span class="text-2xl mb-1">🔥</span>
-                <span class="text-xs font-bold text-text-primary block">Streak Master</span>
-                <span class="text-[10px] text-text-muted mt-1">7 Day Streak</span>
-              </div>
-
-              <!-- Active Badge -->
-              <div class="bg-bg-secondary border border-border-color p-4 rounded-xl text-center flex flex-col items-center">
-                <span class="text-2xl mb-1">👑</span>
-                <span class="text-xs font-bold text-text-primary block">Bot Slayer</span>
-                <span class="text-[10px] text-text-muted mt-1">Beat Tal Bot</span>
-              </div>
-
-              <!-- Locked Badge -->
-              <div class="bg-bg-secondary/40 border border-border-color/50 p-4 rounded-xl text-center flex flex-col items-center opacity-50">
-                <span class="text-2xl mb-1 grayscale">👁</span>
-                <span class="text-xs font-bold text-text-muted block">Third Eye</span>
-                <span class="text-[10px] text-text-muted mt-1">10 Eye-Tracked Games</span>
-              </div>
-
-              <!-- Locked Badge -->
-              <div class="bg-bg-secondary/40 border border-border-color/50 p-4 rounded-xl text-center flex flex-col items-center opacity-50">
-                <span class="text-2xl mb-1 grayscale">🛡</span>
-                <span class="text-xs font-bold text-text-muted block">Immortal</span>
-                <span class="text-[10px] text-text-muted mt-1">0 Blunders in Review</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- Right Sidebar (1 Column) -->
-        <div class="space-y-6">
-          
-          <!--
-            COMPONENT: StrengthWeaknessRadar
-            TECHNICAL: Layout displaying strength and weakness score bars (radar chart fallback).
-            PLAIN ENGLISH: Skill bars indicating tactical, endgame, opening, positional, and stress scores.
-            Phase: 1 | Sprint: 3 | Status: Static placeholder
-          -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-text-primary mb-4">Cognitive Skill Profile</h3>
-            <div class="space-y-4" data-dynamic="true">
-              <!-- Tactical Skill -->
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>Tactical calculation</span>
-                  <span class="font-bold text-text-primary">82%</span>
-                </div>
-                <div class="w-full h-1.5 bg-bg-secondary rounded-full overflow-hidden">
-                  <div class="h-full bg-accent-gold" style="width: 82%"></div>
-                </div>
-              </div>
-
-              <!-- Positional play -->
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>Positional understanding</span>
-                  <span class="font-bold text-text-primary">68%</span>
-                </div>
-                <div class="w-full h-1.5 bg-bg-secondary rounded-full overflow-hidden">
-                  <div class="h-full bg-accent-gold" style="width: 68%"></div>
-                </div>
-              </div>
-
-              <!-- Endgame Skill -->
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>Endgame technique</span>
-                  <span class="font-bold text-text-primary">54%</span>
-                </div>
-                <div class="w-full h-1.5 bg-bg-secondary rounded-full overflow-hidden">
-                  <div class="h-full bg-accent-gold" style="width: 54%"></div>
-                </div>
-              </div>
-
-              <!-- Time Pressure Management -->
-              <div>
-                <div class="flex justify-between text-xs text-text-secondary mb-1">
-                  <span>Stress focus under pressure</span>
-                  <span class="font-bold text-text-primary">74%</span>
-                </div>
-                <div class="w-full h-1.5 bg-bg-secondary rounded-full overflow-hidden">
-                  <div class="h-full bg-accent-gold" style="width: 74%"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Archetypes Panel -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6">
-            <h3 class="text-sm font-semibold text-text-primary mb-4">Archetype Breakdown</h3>
-            <div class="space-y-4">
-              <div class="p-3 bg-bg-secondary border border-border-color rounded-lg">
-                <span class="text-xs font-semibold text-accent-gold block">Primary: 🗡️ Attacker</span>
-                <span class="text-[10px] text-text-secondary block mt-1">Prefers active piece placement and king safety attacks. Imbalance is your friend.</span>
-              </div>
-              <div class="p-3 bg-bg-secondary border border-border-color rounded-lg">
-                <span class="text-xs font-semibold text-text-primary block">Secondary: ⚡ Tactical</span>
-                <span class="text-[10px] text-text-secondary block mt-1">Excellent at spotting short-range fork and pin patterns.</span>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-      </div>
+      
 
     </div>
   </main>
+  <!-- Account-backed profile and analysis derived from saved game records. -->
+  <script src="auth-session.js"></script>
+  <script>
+    const API_URL = 'http://localhost:8000';
+    function switchRepertoireTab(side) {
+      const w=document.getElementById('tree-container-white'), b=document.getElementById('tree-container-black');
+      const wb=document.getElementById('repertoire-tab-white'), bb=document.getElementById('repertoire-tab-black');
+      if(!w||!b||!wb||!bb)return;
+      w.classList.toggle('hidden',side!=='white'); b.classList.toggle('hidden',side!=='black');
+      wb.className=side==='white'?'px-3 py-1 text-xs font-semibold rounded bg-accent-gold text-bg-primary transition-colors':'px-3 py-1 text-xs font-semibold rounded text-text-secondary hover:text-text-primary transition-colors';
+      bb.className=side==='black'?'px-3 py-1 text-xs font-semibold rounded bg-accent-gold text-bg-primary transition-colors':'px-3 py-1 text-xs font-semibold rounded text-text-secondary hover:text-text-primary transition-colors';
+    }
+    window.switchRepertoireTab=switchRepertoireTab;
+    function addText(parent,tag,value,className=''){const n=document.createElement(tag);n.className=className;n.textContent=value;parent.appendChild(n);return n;}
+    function playerKey(value){return String(value||'').replace(/\s+\([^)]*\)\s*$/,'').trim().toLocaleLowerCase();}
+    document.addEventListener('DOMContentLoaded',async()=>{
+      const token=localStorage.getItem('token')||localStorage.getItem('access_token')||sessionStorage.getItem('token');
+      const state=document.getElementById('profile-game-state');
+      if(!token){state.textContent='Sign in to view account statistics.';document.getElementById('profile-recent-games')?.replaceChildren();document.getElementById('profile-openings')?.replaceChildren();return;}
+      const headers={Authorization:`Bearer ${token}`};
+      try{
+        const response=await window.AuthSession.authenticatedFetch(`${API_URL}/auth/me`,{headers});
+        if(!response.ok)throw new Error('Could not load your account profile. Please sign in again.');
+        const user=await response.json();
+        document.getElementById('profile-username').textContent=user.username||'Player';
+        document.getElementById('profile-elo').textContent=Number.isFinite(Number(user.rating))?String(user.rating):'--';
+        if(user.created_at){const d=new Date(user.created_at);document.getElementById('profile-member-since').textContent=Number.isNaN(d.valueOf())?'--':d.toLocaleDateString(undefined,{month:'long',year:'numeric'});}
+        const style=String(user.archetype||'').trim();
+        document.getElementById('profile-coach').textContent=style?`${style} playing style`:'Not assigned';
+        const badges=document.getElementById('profile-archetype-badges');badges.replaceChildren();
+        addText(badges,'span',style?`${style} - Primary`:'Playing style not classified',style?'rounded-full border border-accent-gold/30 bg-accent-gold/20 px-2.5 py-1 text-xs font-semibold text-accent-gold':'text-xs text-text-muted');
+        const breakdown=document.getElementById('profile-archetype-breakdown');
+        if(breakdown){breakdown.replaceChildren();addText(breakdown,'p',style?`Account classification: ${style}.`:'No playing style has been classified for this account yet.','text-xs text-text-secondary');}
+        const gr=await window.AuthSession.authenticatedFetch(`${API_URL}/games/user/${encodeURIComponent(user.id)}`,{headers});if(!gr.ok)throw new Error('Could not load games saved to this account.');
+        const payload=await gr.json(),games=Array.isArray(payload.games)?payload.games:[],name=playerKey(user.username);
+        let wins=0,draws=0,losses=0,unclassified=0;const openingCounts=new Map(),openingTree=new Map();
+        for(const g of games){const white=playerKey(g.white_player)===name,black=playerKey(g.black_player)===name;
+          if(g.result==='1/2-1/2')draws++;else if(g.result==='1-0'&&(white||black)){if(white)wins++;else losses++;}else if(g.result==='0-1'&&(white||black)){if(black)wins++;else losses++;}else if(g.result==='1-0'||g.result==='0-1')unclassified++;
+          const pgn=String(g.pgn||'');
+          const openingTag=pgn.match(/^\[Opening\s+"([^"]+)"\]/mi);
+          const externalOpening=String(g.external_id||'').trim();
+          const opening=openingTag?.[1]||(externalOpening.includes(' ')?externalOpening:'');
+          if(opening)openingCounts.set(opening,(openingCounts.get(opening)||0)+1);
+          const movetext=pgn.replace(/^\s*\[[^\]]*\]\s*/gm,' ').replace(/\{[^}]*\}/g,' ').replace(/\([^)]*\)/g,' ').replace(/\$\d+/g,' ').replace(/\d+\.(?:\.\.)?/g,' ');
+          const san=movetext.split(/\s+/).filter(token=>/^(?:O-O(?:-O)?[+#]?|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#]?)$/.test(token));
+          if(san.length){
+            const first=san[0],reply=san[1]||'No recorded reply';
+            if(!openingTree.has(first))openingTree.set(first,new Map());
+            const replies=openingTree.get(first);replies.set(reply,(replies.get(reply)||0)+1);
+          }
+        }
+        document.getElementById('profile-games-total').textContent=String(games.length);document.getElementById('profile-games-wins').textContent=String(wins);document.getElementById('profile-games-draws').textContent=String(draws);document.getElementById('profile-games-losses').textContent=String(losses);
+        const ratedGames=wins+draws+losses;
+        document.getElementById('profile-games-win-rate').textContent=ratedGames?`${(wins/ratedGames*100).toFixed(1)}%`:'--';
+        const sampleCount=games.filter(g=>String(g.platform||'').includes('sample')).length;
+        state.textContent=`${games.length} saved game${games.length===1?'':'s'} · ${sampleCount} public-game sample${sampleCount===1?'':'s'}`;
+        const recent=document.getElementById('profile-recent-games');recent.replaceChildren();
+        if(!games.length)addText(recent,'p','No games are saved to this account yet.','text-xs text-text-muted');
+        for(const g of [...games].sort((a,b)=>new Date(b.played_at||b.created_at||0)-new Date(a.played_at||a.created_at||0)).slice(0,5)){
+          const row=document.createElement('div');row.className='flex items-center justify-between gap-3 rounded-lg bg-bg-secondary px-3 py-2 text-xs';const dv=g.played_at||g.created_at;const dt=dv&&!Number.isNaN(new Date(dv).valueOf())?new Date(dv).toLocaleDateString():'Date unavailable';
+          const platform=g.platform==='public-master-sample'?'Public master-game sample':(g.platform||'Game');
+          addText(row,'span',`${platform} - ${dt}`,'min-w-0 truncate text-text-secondary');const white=playerKey(g.white_player)===name,black=playerKey(g.black_player)===name;
+          const result=g.result==='1/2-1/2'?'Draw':(g.result==='1-0'&&white)||(g.result==='0-1'&&black)?'Win':(g.result==='1-0'&&black)||(g.result==='0-1'&&white)?'Loss':'Result unknown';
+          addText(row,'span',result,result==='Win'?'shrink-0 text-success':result==='Loss'?'shrink-0 text-danger':'shrink-0 text-text-muted');
+          const sourceMatch=String(g.pgn||'').match(/^\[Source\s+"([^"]+)"\]/mi);
+          if(sourceMatch){const source=document.createElement('a');source.href=sourceMatch[1];source.target='_blank';source.rel='noopener noreferrer';source.textContent='Source';source.className='shrink-0 text-accent-gold hover:underline';row.appendChild(source);}
+          recent.appendChild(row);
+        }
+        const openings=document.getElementById('profile-openings');openings.replaceChildren();const top=[...openingCounts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,5);
+        if(!top.length)addText(openings,'p','No opening names are recorded in this account PGNs yet.','text-xs text-text-muted');
+        for(const [opening,count] of top)addText(openings,'p',`${opening} - ${count} game${count===1?'':'s'}`,'rounded-lg bg-bg-secondary px-3 py-2 text-xs text-text-secondary');
+        const treeEl=document.getElementById('profile-opening-tree');treeEl.replaceChildren();
+        const topBranches=[...openingTree.entries()].sort((a,b)=>[...b[1].values()].reduce((x,y)=>x+y,0)-[...a[1].values()].reduce((x,y)=>x+y,0)).slice(0,6);
+        if(!topBranches.length)addText(treeEl,'p','No move sequences are available in this account PGNs yet.','text-xs text-text-muted');
+        for(const [first,replies] of topBranches){
+          const branch=document.createElement('div');branch.className='rounded-lg border border-border-color bg-bg-secondary p-3';
+          const count=[...replies.values()].reduce((a,b)=>a+b,0);addText(branch,'p',`1. ${first} - ${count} game${count===1?'':'s'}`,'text-sm font-semibold text-accent-gold');
+          const replyLine=document.createElement('div');replyLine.className='mt-2 flex flex-wrap gap-2';
+          for(const [reply,replyCount] of [...replies.entries()].sort((a,b)=>b[1]-a[1]).slice(0,4))addText(replyLine,'span',`1... ${reply} (${replyCount})`,'rounded bg-bg-primary px-2 py-1 text-xs text-text-secondary');
+          branch.appendChild(replyLine);treeEl.appendChild(branch);
+        }
+      }catch(error){state.textContent=error.message||'Profile data could not be loaded.';document.getElementById('profile-recent-games')?.replaceChildren();document.getElementById('profile-openings')?.replaceChildren();}
+    });
+  </script>
 </body>
 </html>

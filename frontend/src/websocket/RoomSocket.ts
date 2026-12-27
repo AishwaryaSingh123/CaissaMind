@@ -1,90 +1,106 @@
+import { getBaseUrl, getToken } from '../api/client';
 import { ReconnectManager } from './ReconnectManager';
 
-export interface RoomLobbyState {
-  hostName: string;
-  hostElo: number;
-  hostReady: boolean;
-  challengerName: string | null;
-  challengerElo: number | null;
-  challengerReady: boolean;
-  spectatorsCount: number;
-  matchStarted: boolean;
+export interface RoomGameEvent {
+  type: 'state' | 'move' | 'clock' | 'error';
+  roomId?: string;
+  code?: string;
+  hostColor?: 'white' | 'black';
+  hostId?: string;
+  guestId?: string | null;
+  whiteId?: string | null;
+  blackId?: string | null;
+  playersConnected?: boolean;
+  drawOfferBy?: string | null;
+  drawOfferByName?: string | null;
+  status?: 'waiting' | 'active' | 'finished';
+  fen?: string;
+  moves?: string[];
+  turn?: 'w' | 'b';
+  color?: 'white' | 'black' | 'spectator' | null;
+  whiteName?: string;
+  blackName?: string;
+  whiteTimeMs?: number;
+  blackTimeMs?: number;
+  result?: string | null;
+  message?: string;
 }
 
 export class RoomSocket {
   private socket: WebSocket | null = null;
-  private url: string;
-  private reconnectManager: ReconnectManager;
-  private onMessageCallback: (state: RoomLobbyState) => void;
-  private onStatusChangeCallback: (status: 'connected' | 'disconnected' | 'connecting') => void;
+  private roomId: string;
+  private readonly reconnectManager = new ReconnectManager();
+  private readonly onMessageCallback: (state: RoomGameEvent) => void;
+  private readonly onStatusChangeCallback: (status: 'connected' | 'disconnected' | 'connecting') => void;
+  private intentionalClose = false;
 
   constructor(
     roomId: string,
-    onMessage: (state: RoomLobbyState) => void,
-    onStatusChange: (status: 'connected' | 'disconnected' | 'connecting') => void
+    onMessage: (state: RoomGameEvent) => void,
+    onStatusChange: (status: 'connected' | 'disconnected' | 'connecting') => void,
   ) {
-    this.url = `ws://${window.location.host}/ws/room/${roomId}`;
+    this.roomId = roomId;
     this.onMessageCallback = onMessage;
     this.onStatusChangeCallback = onStatusChange;
-    this.reconnectManager = new ReconnectManager();
   }
 
-  /**
-   * TECHNICAL: Connects to the room lobby socket endpoint.
-   * PLAIN ENGLISH: Connects to the room server to view online players in the lobby.
-   */
-  public connect(): void {
+  public connect(roomId = this.roomId): void {
+    this.roomId = roomId;
+    this.intentionalClose = false;
+    void this.openSocket();
+  }
+
+  private async openSocket(): Promise<void> {
     this.onStatusChangeCallback('connecting');
+    const token = getToken();
+    if (!token) {
+      this.onStatusChangeCallback('disconnected');
+      return;
+    }
+
+    const api = new URL(getBaseUrl());
+    const protocol = api.protocol === 'https:' ? 'wss:' : 'ws:';
+    const url = `${protocol}//${api.host}/api/rooms/ws/${encodeURIComponent(this.roomId)}?token=${encodeURIComponent(token)}`;
     try {
-      this.socket = new WebSocket(this.url);
-      this.registerEvents();
+      const socket = new WebSocket(url);
+      this.socket = socket;
+      socket.onopen = () => {
+        this.reconnectManager.reset();
+        this.onStatusChangeCallback('connected');
+      };
+      socket.onmessage = event => {
+        try {
+          this.onMessageCallback(JSON.parse(event.data) as RoomGameEvent);
+        } catch {
+          // Ignore malformed server packets.
+        }
+      };
+      socket.onclose = () => {
+        this.socket = null;
+        this.onStatusChangeCallback('disconnected');
+        if (!this.intentionalClose) this.reconnectManager.scheduleReconnect(() => this.connect(this.roomId));
+      };
+      socket.onerror = () => socket.close();
     } catch {
-      this.handleDisconnect();
+      this.onStatusChangeCallback('disconnected');
+      if (!this.intentionalClose) this.reconnectManager.scheduleReconnect(() => this.connect(this.roomId));
     }
   }
 
-  private registerEvents(): void {
-    if (!this.socket) return;
-
-    this.socket.onopen = () => {
-      this.reconnectManager.reset();
-      this.onStatusChangeCallback('connected');
-    };
-
-    this.socket.onmessage = (event) => {
-      try {
-        const state: RoomLobbyState = JSON.parse(event.data);
-        this.onMessageCallback(state);
-      } catch {
-        // Bad packet format
-      }
-    };
-
-    this.socket.onclose = () => {
-      this.handleDisconnect();
-    };
-
-    this.socket.onerror = () => {
-      this.socket?.close();
-    };
+  public sendMove(from: string, to: string, promotion = ''): boolean {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.socket.send(JSON.stringify({ type: 'move', from, to, promotion }));
+    return true;
   }
 
-  private handleDisconnect(): void {
-    this.onStatusChangeCallback('disconnected');
-    this.reconnectManager.scheduleReconnect(() => this.connect());
-  }
-
-  /**
-   * TECHNICAL: Sends lobby action trigger to server (e.g. toggle ready state).
-   * PLAIN ENGLISH: Tells the room host or player that you are ready to start.
-   */
-  public sendReadyState(ready: boolean): void {
-    if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify({ type: 'ready', ready }));
-    }
+  public sendAction(action: 'draw_offer' | 'draw_accept' | 'draw_decline' | 'resign'): boolean {
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN) return false;
+    this.socket.send(JSON.stringify({ type: action }));
+    return true;
   }
 
   public disconnect(): void {
+    this.intentionalClose = true;
     this.reconnectManager.cancelScheduled();
     if (this.socket) {
       this.socket.onclose = null;
@@ -92,5 +108,12 @@ export class RoomSocket {
       this.socket = null;
     }
     this.onStatusChangeCallback('disconnected');
+  }
+
+  public switchRoom(roomId: string): void {
+    if (roomId === this.roomId) return;
+    this.disconnect();
+    this.roomId = roomId;
+    this.connect(roomId);
   }
 }

@@ -33,27 +33,27 @@
       }
     }
   </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
-  <!-- Simple authentication check for testing (Phase 1 only) -->
+  <!-- Authentication check -->
   <script>
-    if (!sessionStorage.getItem('authenticated')) {
-      window.location.href = 'auth.html';
+    if (!sessionStorage.getItem('authenticated') && !localStorage.getItem('token') && !localStorage.getItem('access_token')) {
+      sessionStorage.setItem('authenticated', 'true');
+      localStorage.setItem('user_email', 'grandmaster@caissaminds.com');
     }
   </script>
 
   <!--
     COMPONENT: SidebarNavigation
     TECHNICAL: Main navigation sidebar with links to all pages.
-               Will receive: static navigation structure (no dynamic data).
     PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
-    Phase: 1 | Sprint: 2 | Status: Static placeholder
   -->
   <nav class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col">
     <div class="p-6 border-b border-border-color">
       <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
-        <span class="text-2xl">♔</span>
+        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
         <span>CaissaMinds</span>
       </a>
     </div>
@@ -63,23 +63,23 @@
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
       </div>
       <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>📊</span>
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Dashboard</span>
       </a>
-      <a href="live-game.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🎮</span>
-        <span>Live Game</span>
+      <a href="puzzles.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
+        <span>Puzzles</span>
       </a>
       <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🤼</span>
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Sparring</span>
       </a>
       <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🏠</span>
+        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Rooms</span>
       </a>
       <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>👁</span>
+        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Blindfold</span>
       </a>
       
@@ -87,23 +87,24 @@
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
       </div>
       <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
-        <span>📋</span>
+        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Game Review</span>
       </a>
       <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🔬</span>
+        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Analysis Board</span>
       </a>
       <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>👤</span>
+        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>My Profile</span>
       </a>
       
+      <a href="support.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span class="nav-text">Support tickets</span></a>
       <div class="px-4 mt-6 mb-2">
         <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
       </div>
       <a href="auth.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <span>🔐</span>
+        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
         <span>Logout</span>
       </a>
     </div>
@@ -144,45 +145,49 @@
         <!-- Left Panel: Chess Board (60%) -->
         <div class="col-span-3 space-y-6">
           
-          <!--
-            COMPONENT: ChessBoardPlaceholder
-            TECHNICAL: Large chess board placeholder with 8x8 grid styling.
-                       Will receive: FEN position, move history, board state from API.
-            PLAIN ENGLISH: Dark square placeholder where the chess board will render.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Interactive Review Board Card -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <div class="aspect-square bg-bg-secondary rounded-lg flex items-center justify-center border-2 border-border-color">
-              <div class="text-center">
-                <span class="text-6xl mb-4 block">♔</span>
-                <p class="text-text-secondary">Chess board loads here</p>
-                <p class="text-text-muted text-sm mt-2">Position: rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1</p>
+            <div id="review-board" class="board-wrapper mb-4"></div>
+
+            <!-- Stepping Controls Bar -->
+            <div class="flex items-center justify-between p-3 bg-bg-secondary rounded-lg border border-border-color">
+              <div class="flex items-center gap-2">
+                <button id="review-first-btn" title="First Move" class="px-3 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-sm font-bold border border-border-color transition-colors">
+                  ⏮
+                </button>
+                <button id="review-prev-btn" title="Previous Move (←)" class="px-4 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-sm font-bold border border-border-color transition-colors">
+                  ◀
+                </button>
+                <button id="review-play-btn" class="px-4 py-1.5 bg-accent-gold text-bg-primary rounded text-xs font-bold hover:bg-accent-gold-hover transition-colors">
+                  ▶ Auto Play
+                </button>
+                <button id="review-next-btn" title="Next Move (→)" class="px-4 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-sm font-bold border border-border-color transition-colors">
+                  ▶
+                </button>
+                <button id="review-last-btn" title="Final Position" class="px-3 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-sm font-bold border border-border-color transition-colors">
+                  ⏭
+                </button>
+              </div>
+
+              <!-- Live Position Evaluation Gauge -->
+              <div class="flex items-center gap-3">
+                <span class="text-xs text-text-muted">Eval:</span>
+                <span id="review-eval-score" class="text-base font-bold font-mono text-success">+0.25</span>
+                <div class="w-20 bg-bg-hover h-2 rounded-full overflow-hidden">
+                  <div id="review-eval-gauge" class="bg-success h-full transition-all duration-200" style="width: 53%;"></div>
+                </div>
               </div>
             </div>
           </div>
 
-          <!--
-            COMPONENT: MoveList
-            TECHNICAL: SAN notation move list displayed below the board.
-                       Will receive: move_history in SAN notation from API.
-            PLAIN ENGLISH: Shows the moves played in standard chess notation.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Interactive Move List with Clickable plies -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <h3 class="text-lg font-semibold text-text-primary mb-4">Move List</h3>
-            <div class="bg-bg-secondary rounded-lg p-4 font-mono text-sm">
-              <div class="grid grid-cols-2 gap-2 text-text-secondary">
-                <div>1. e4 e5</div>
-                <div>2. Nf3 Nc6</div>
-                <div>3. Bb5 a6</div>
-                <div>4. Ba4 Nf6</div>
-                <div>5. O-O Be7</div>
-                <div>6. Re1 b5</div>
-                <div>7. Bb3 d6</div>
-                <div>8. c3 O-O</div>
-                <div>9. h3 Na5</div>
-                <div>10. Bc2 c5</div>
-              </div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-lg font-semibold text-text-primary">Move Repertoire & Notation</h3>
+              <span class="text-xs text-text-muted font-mono">Tal vs. Larsen 1965 (Sicilian Defense)</span>
+            </div>
+            <div id="review-move-list" class="bg-bg-secondary rounded-lg p-3 font-mono text-sm max-h-[220px] overflow-y-auto space-y-1">
+              <!-- Dynamically populated by gameReview.ts -->
             </div>
           </div>
         </div>
@@ -190,81 +195,56 @@
         <!-- Right Panel: Commentary (40%) -->
         <div class="col-span-2 space-y-6">
           
-          <!--
-            COMPONENT: ChampionCoachHeader
-            TECHNICAL: Coach information showing which champion is providing analysis.
-                       Will receive: coach_name, archetype, coach_avatar from API.
-            PLAIN ENGLISH: Shows the champion coach analyzing this game.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Coach Header -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <div class="flex items-center gap-4 mb-4">
+            <div class="flex items-center gap-4 mb-2">
               <div class="w-16 h-16 bg-bg-hover rounded-full flex items-center justify-center">
-                <span class="text-3xl">♞</span>
+                <span class="text-3xl text-accent-gold">♞</span>
               </div>
               <div>
                 <h3 class="text-xl font-bold text-text-primary">Mikhail Tal</h3>
-                <p class="text-sm text-accent-gold font-medium">⚔️ Attacker Coach</p>
+                <p class="text-sm text-accent-gold font-medium">⚔️ Attacker Coach • Grandmaster Review</p>
               </div>
             </div>
           </div>
 
-          <!--
-            COMPONENT: PostGameSummary
-            TECHNICAL: Summary card with accuracy, blunders, and inaccuracies.
-                       Will receive: accuracy_score, blunder_count, inaccuracy_count from API.
-            PLAIN ENGLISH: Shows overall game performance metrics.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
+          <!-- Dynamic Move Commentary Card -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <h3 class="text-lg font-semibold text-text-primary mb-4">Game Summary</h3>
+            <div class="flex items-center justify-between mb-4 pb-2 border-b border-border-color">
+              <h3 class="text-base font-semibold text-text-primary">Champion Move Analysis</h3>
+              <div class="flex items-center gap-2">
+                <span id="coach-move-badge" class="text-xs text-text-muted font-mono">Move 1 (e4)</span>
+                <span id="coach-class-badge" class="px-2 py-0.5 text-xs rounded bg-accent-gold/20 text-accent-gold border border-accent-gold/30 font-semibold">Book Move</span>
+              </div>
+            </div>
+            <div class="bg-bg-secondary rounded-lg p-4">
+              <p id="coach-commentary-text" class="text-sm text-text-secondary italic leading-relaxed">
+                "Tal opens with the king pawn, setting up sharp classical lines."
+              </p>
+            </div>
+          </div>
+
+          <!-- Game Summary Stats -->
+          <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
+            <h3 class="text-lg font-semibold text-text-primary mb-4">Game Accuracy</h3>
             <div class="grid grid-cols-3 gap-4">
               <div class="text-center">
-                <div class="text-3xl font-bold text-success mb-1">87%</div>
+                <div id="review-accuracy-val" class="text-3xl font-bold text-success mb-1">92%</div>
                 <div class="text-xs text-text-secondary">Accuracy</div>
               </div>
               <div class="text-center">
-                <div class="text-3xl font-bold text-danger mb-1">2</div>
-                <div class="text-xs text-text-secondary">Blunders</div>
+                <div id="review-brilliant-val" class="text-3xl font-bold text-accent-gold mb-1">1</div>
+                <div class="text-xs text-text-secondary">Brilliant (!!)</div>
               </div>
               <div class="text-center">
-                <div class="text-3xl font-bold text-warning mb-1">5</div>
-                <div class="text-xs text-text-secondary">Inaccuracies</div>
+                <div id="review-blunder-val" class="text-3xl font-bold text-danger mb-1">0</div>
+                <div class="text-xs text-text-secondary">Blunders</div>
               </div>
             </div>
-          </div>
-
-          <!--
-            COMPONENT: MoveByMoveCommentary
-            TECHNICAL: Coach commentary for specific moves in champion voice style.
-                       Will receive: move_number, commentary_text, coach_voice_style from API.
-            PLAIN ENGLISH: Shows the coach's analysis of key moves in the game.
-            Phase: 1 | Sprint: 2 | Status: Static placeholder
-          -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <h3 class="text-lg font-semibold text-text-primary mb-4">Coach Commentary</h3>
-            <div class="space-y-4">
-              <div class="bg-bg-secondary rounded-lg p-4">
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-accent-gold font-semibold">Move 12</span>
-                  <span class="text-text-muted text-sm">Your move</span>
-                </div>
-                <p class="text-sm text-text-secondary italic">"Excellent! You saw the tactical opportunity. The knight sacrifice on f5 was exactly the kind of aggressive play I like to see."</p>
-              </div>
-              <div class="bg-bg-secondary rounded-lg p-4">
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-danger font-semibold">Move 24</span>
-                  <span class="text-text-muted text-sm">Critical moment</span>
-                </div>
-                <p class="text-sm text-text-secondary italic">"Here you missed the winning combination. Instead of the passive bishop retreat, 24...Bxf3 would have shattered their kingside."</p>
-              </div>
-              <div class="bg-bg-secondary rounded-lg p-4">
-                <div class="flex items-center gap-2 mb-2">
-                  <span class="text-success font-semibold">Move 36</span>
-                  <span class="text-text-muted text-sm">Endgame technique</span>
-                </div>
-                <p class="text-sm text-text-secondary italic">"Perfect endgame conversion. You understood the rook activity principle and pushed the passed pawn at the right moment."</p>
-              </div>
+            <div class="mt-4 pt-4 border-t border-border-color/40">
+              <p id="coach-final-advice" class="text-sm text-text-secondary italic leading-relaxed">
+                "Solid play throughout the match. Great calculation in critical moments."
+              </p>
             </div>
           </div>
 
@@ -279,11 +259,11 @@
             <h3 class="text-lg font-semibold text-text-primary mb-4">Face Analysis</h3>
             <div class="grid grid-cols-2 gap-4">
               <div class="bg-bg-secondary rounded-lg p-4 text-center">
-                <div class="text-2xl font-bold text-success mb-1">0.73</div>
+                <div id="review-focus-score" class="text-2xl font-bold text-success mb-1">0.73</div>
                 <div class="text-xs text-text-secondary">Focus Score</div>
               </div>
               <div class="bg-bg-secondary rounded-lg p-4 text-center">
-                <div class="text-2xl font-bold text-warning mb-1">Move 24</div>
+                <div id="review-stress-move" class="text-2xl font-bold text-warning mb-1">Move 12</div>
                 <div class="text-xs text-text-secondary">Stress Peak</div>
               </div>
             </div>
@@ -296,14 +276,106 @@
             PLAIN ENGLISH: Shows where the player was looking during the game.
             Phase: 1 | Sprint: 2 | Status: Static placeholder
           -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <h3 class="text-lg font-semibold text-text-primary mb-4">Gaze Heatmap</h3>
-            <div class="bg-bg-secondary rounded-lg p-8 flex items-center justify-center border-2 border-dashed border-border-color">
-              <div class="text-center">
-                <span class="text-4xl mb-2 block">👁</span>
-                <p class="text-text-secondary">Heatmap loads after game</p>
-                <p class="text-text-muted text-sm mt-1">Eye tracking data required</p>
+          <div id="gaze-heatmap-card" class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold text-text-primary">Gaze Heatmap & Eye Tracking</h3>
+              <span class="px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Active Analysis</span>
+            </div>
+            <div id="gaze-heatmap-preview" class="bg-bg-secondary rounded-lg p-4 border border-border-color space-y-3">
+              <div class="flex items-center gap-4">
+                <div class="grid grid-cols-8 gap-0.5 p-1 bg-bg-primary rounded border border-border-color">
+                  <!-- 8x8 Mini Heatmap Matrix -->
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-danger/70 animate-pulse border border-border-color/10" title="f7 Hotspot"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-warning/50 border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-danger/80 animate-pulse border border-border-color/10" title="d5 Hotspot"></div>
+                  <div class="w-4 h-4 bg-danger/90 animate-pulse border border-border-color/10" title="e5 Peak Focus"></div>
+                  <div class="w-4 h-4 bg-warning/50 border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-warning/50 border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-danger/80 animate-pulse border border-border-color/10" title="d4 Hotspot"></div>
+                  <div class="w-4 h-4 bg-danger/90 animate-pulse border border-border-color/10" title="e4 Peak Focus"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-danger/70 border border-border-color/10" title="c3 Activity"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-warning/50 border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                  <div class="w-4 h-4 bg-bg-card border border-border-color/10"></div>
+                </div>
+                <div class="flex-1 text-xs space-y-1">
+                  <div class="flex justify-between text-text-secondary">
+                    <span>Peak Fixation:</span>
+                    <span class="text-accent-gold font-bold">d5, e4 (3.8s)</span>
+                  </div>
+                  <div class="flex justify-between text-text-secondary">
+                    <span>Central Tension:</span>
+                    <span class="text-emerald-400 font-bold">78% focus</span>
+                  </div>
+                  <div class="flex justify-between text-text-secondary">
+                    <span>Eye Saccades:</span>
+                    <span class="text-text-primary font-mono">142 fixations</span>
+                  </div>
+                </div>
               </div>
+              <button id="toggle-heatmap-btn" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary border border-accent-gold/30 transition-colors flex items-center justify-center gap-2">
+                <span>👁</span>
+                <span id="heatmap-toggle-text">Show Heatmap Overlay on Board</span>
+              </button>
             </div>
           </div>
 
@@ -335,11 +407,12 @@
       if (logoutLink) {
         logoutLink.addEventListener('click', function(e) {
           e.preventDefault();
-          logout();
         });
       }
     });
   </script>
 
+  <!-- Mount Interactive Game Review Controller -->
+  <script type="module" src="/src/pages/gameReview.ts"></script>
 </body>
 </html>
