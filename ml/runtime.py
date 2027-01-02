@@ -35,7 +35,12 @@ def _get_session(model_path: Path) -> Any:
 
 
 def evaluate_fen(fen: str, model_path: str | None = None) -> dict[str, Any]:
-    """Evaluate a FEN string using the configured ONNX model."""
+    """Evaluate a FEN string using C++ in-process (NN_BACKEND=cpp) or ONNX Runtime."""
+    if os.getenv("NN_BACKEND", "onnx").strip().lower() == "cpp":
+        from ml.cpp_runtime import evaluate_fen_cpp
+
+        return evaluate_fen_cpp(fen, cmw_path=model_path or os.getenv("CM_CMW_PATH", ""))
+
     resolved = model_path if model_path is not None else os.getenv("NN_MODEL_PATH", "")
     if not resolved or not Path(resolved).is_file():
         raise FileNotFoundError("NN model file is missing or NN_MODEL_PATH is not configured.")

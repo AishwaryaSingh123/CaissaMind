@@ -9,8 +9,15 @@ option(CM_ENABLE_SANITIZERS "Enable AddressSanitizer and UndefinedBehaviorSaniti
 option(CM_OPT_INFO_VEC "Print compiler auto-vectorization report for cm_inference_lib" OFF)
 
 add_library(cm_inference_lib STATIC src/cm_inference.cpp)
+set_target_properties(cm_inference_lib PROPERTIES POSITION_INDEPENDENT_CODE ON)
 target_include_directories(cm_inference_lib PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_options(cm_inference_lib PRIVATE -Wall -Wextra -Wpedantic)
+
+add_library(cm_inference_shared SHARED src/c_api.cpp)
+set_target_properties(cm_inference_shared PROPERTIES OUTPUT_NAME cm_inference)
+target_link_libraries(cm_inference_shared PRIVATE cm_inference_lib)
+target_include_directories(cm_inference_shared PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_compile_options(cm_inference_shared PRIVATE -Wall -Wextra -Wpedantic)
 
 if(CM_OPT_INFO_VEC AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(cm_inference_lib PRIVATE -fopt-info-vec)
@@ -25,7 +32,7 @@ target_link_libraries(cm_bench PRIVATE cm_inference_lib)
 target_compile_options(cm_bench PRIVATE -Wall -Wextra -Wpedantic)
 
 if(CM_ENABLE_SANITIZERS)
-    foreach(tgt cm_inference_lib cm_infer cm_bench)
+    foreach(tgt cm_inference_lib cm_inference_shared cm_infer cm_bench)
         target_compile_options(${tgt} PRIVATE -fsanitize=address,undefined -fno-omit-frame-pointer -g)
         target_link_options(${tgt} PRIVATE -fsanitize=address,undefined)
     endforeach()
