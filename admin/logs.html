@@ -6,32 +6,7 @@
   <title>Live Logs — CaissaMinds Admin</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bg-primary': '#0f1117',
-            'bg-secondary': '#1a1d2e',
-            'bg-card': '#1e2235',
-            'bg-hover': '#252840',
-            'border-color': '#2d3154',
-            'accent-red': '#e85c4c',
-            'accent-red-hover': '#ff7666',
-            'text-primary': '#e8e8f0',
-            'text-secondary': '#8b90b0',
-            'text-muted': '#555878',
-            'success': '#4caf82',
-            'warning': '#e8a84c',
-            'danger': '#e85c4c',
-          },
-          fontFamily: {
-            'inter': ['Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <script src="tailwind-theme.js"></script>
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
@@ -78,7 +53,7 @@
         <!-- <div class="flex flex-wrap items-center gap-3"> -->
           <!-- Log level filter -->
           <!-- <div class="flex rounded-lg border border-border-color overflow-hidden text-xs">
-            <button class="px-3 py-1.5 bg-accent-red text-text-primary font-semibold">ALL</button>
+            <button class="px-3 py-1.5 bg-accent-red text-bg-primary font-semibold">ALL</button>
             <button class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-secondary border-l border-border-color">INFO</button>
             <button class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-secondary border-l border-border-color">WARN</button>
             <button class="px-3 py-1.5 bg-bg-secondary hover:bg-bg-hover text-text-secondary border-l border-border-color">CRIT</button>

@@ -156,6 +156,22 @@ CI workflows under `.github/workflows/`:
 - **`ci-ml.yml`:** Part B ML suite (`21 passed` on Ubuntu Python 3.12).
 - **`ci-inference.yml`:** Part C C++ Release + ASan/UBSan + Python parity.
 
+### Before you push
+```powershell
+.\.venv\Scripts\python.exe scripts\ci\prepush.py
+```
+This checks the last **commit** (not uncommitted changes) in a clean temporary copy, so your `.env` and databases are never used. It runs the core and security tests, type check, build, built-site check, frontend unit tests, design rules and browser checks, prints a summary, and exits with 1 if anything fails. Ports 3000 and 8000 must be free. The first run downloads the packages and a Chromium for Playwright.
+
+Single checks, with the same commands GitHub uses:
+
+| Check | Command |
+|---|---|
+| Design rules | `python scripts/ci/check_design_rules.py` (pages still to convert are listed in the script) |
+| Frontend unit tests | `npm test` in `frontend` |
+| Browser checks | `npm run build`, then `npm run test:browser` in `frontend` (set `PYTHON` to your virtual environment's Python) |
+
+To run it on every push, you can add a Git `pre-push` hook that calls the script. None is installed, because a hook applies to every worktree of this repository. The database migrations on Postgres, the Docker Compose files and the Caddyfile are only checked on GitHub.
+
 ## PERFORMANCE & ML EXTENSIONS (PARTS A, B, C)
 
 Added behind optional feature flags — the backend starts and passes tests with every flag off (`REPLAY_ENGINE=python`, `NN_EVAL_ENABLED=false`). Design docs live in `docs/design/`, test reports in `docs/tests/`, and shared contracts in `docs/design/contracts.md`.

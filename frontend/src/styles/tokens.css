@@ -1,0 +1,50 @@
+/* Design tokens. Pages and components use these names, never raw colours.
+   public/tailwind-theme.js repeats the colours for pages that still use Tailwind. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0E1014;
+  --bg-nav: #13161C;
+  --surface: #171A21;
+  --surface-raised: #1F232C;
+  --border: #2B303B;
+
+  --text: #ECEDF1;
+  --text-secondary: #A3A9B8;
+  --text-muted: #8A91A1;
+
+  --accent: #D4AF5A;
+  --accent-hover: #E6C678;
+  --on-accent: #17130A;
+  --accent-soft: #262317;
+
+  --engine: #5AA2F0;
+  --success: #4FBF8B;
+  --warning: #E8A84C;
+  --danger: #F47C70;
+
+  --board-light: #E9D8B6;
+  --board-dark: #A87B50;
+  --move-light: #F2DD7E;
+  --move-dark: #C9A93F;
+  /* One see-through layer that turns the two board colours into the two move
+     colours, because Chessground does not say which colour a square is. */
+  --move-overlay: rgb(255 228 42 / 40%);
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --control-height: 44px;
+  --sidebar-width: 240px;
+  --tabbar-height: 64px;
+
+  --font-ui: Inter, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}

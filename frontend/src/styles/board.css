@@ -1,19 +1,19 @@
-/* Board Styling & Chessground Imports */
+/* Board styling on top of Chessground */
 @import 'chessground/assets/chessground.base.css';
 @import 'chessground/assets/chessground.brown.css';
 @import 'chessground/assets/chessground.cburnett.css';
 
-/* Responsive, beautiful board container */
+/* The board is the only thing with a shadow. */
 .board-wrapper {
   position: relative;
   width: 100%;
   max-width: 580px;
-  margin: 0 auto;
+  margin-inline: auto;
   aspect-ratio: 1 / 1;
-  box-shadow: 0 12px 35px -5px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
+  box-shadow: 0 12px 32px -8px rgb(0 0 0 / 60%);
+  border-radius: var(--radius-card);
   overflow: hidden;
-  background-color: #2b2b36;
+  background-color: var(--surface-raised);
 }
 
 .board-wrapper .cg-wrap {
@@ -29,24 +29,36 @@ cg-container {
   height: 100% !important;
 }
 
-/* Custom highlight markers */
+.cg-wrap cg-board {
+  background: repeating-conic-gradient(var(--board-dark) 0 25%, var(--board-light) 0 50%) 0 0 / 25% 25%;
+}
+
+/* Coordinates: each label sits inside its own square at every board size. */
+.cg-wrap coords {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  opacity: 1;
+}
+.cg-wrap coords.ranks { top: 0; left: 0; }
+.cg-wrap coords.files { bottom: 0; left: 0; height: auto; text-align: right; text-transform: none; }
+.cg-wrap coords coord { color: var(--on-accent) !important; }
+.cg-wrap coords.ranks coord { flex: 1 1 0; padding: 3px 0 0 4px; transform: none; }
+.cg-wrap coords.files coord { flex: 1 1 0; padding: 0 4px 3px 0; }
+
 cg-board square.last-move {
-  background-color: rgba(201, 168, 76, 0.42) !important;
+  background-color: var(--move-overlay) !important;
 }
 
 cg-board square.selected {
-  background-color: rgba(201, 168, 76, 0.55) !important;
+  background-color: color-mix(in srgb, var(--move-dark) 65%, transparent) !important;
 }
 
 cg-board square.move-dest {
-  background: radial-gradient(rgba(201, 168, 76, 0.75) 22%, rgba(201, 168, 76, 0.95) 0, rgba(0, 0, 0, 0) 0) !important;
+  background: radial-gradient(color-mix(in srgb, var(--on-accent) 45%, transparent) 22%, transparent 0) !important;
 }
 
 cg-board square.oc.move-dest {
-  background: radial-gradient(transparent 0%, transparent 78%, rgba(201, 168, 76, 0.6) 80%) !important;
-}
-
-/* Smooth move transitions */
-.cg-wrap piece {
-  transition: transform 120ms ease-out;
+  background: radial-gradient(transparent 0%, transparent 78%, color-mix(in srgb, var(--on-accent) 45%, transparent) 80%) !important;
 }

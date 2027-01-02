@@ -6,6 +6,12 @@ import { Key } from 'chessground/types';
 import { GameState } from '../types/chess.types';
 import '../styles/board.css';
 
+/** Moves take 120ms, or are instant when the system asks for less motion. */
+export function boardAnimation(): { enabled: boolean; duration: number } {
+  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+  return { enabled: !reduced, duration: 120 };
+}
+
 export interface ChessBoardOptions {
   fen?: string;
   orientation?: 'white' | 'black';
@@ -15,11 +21,11 @@ export interface ChessBoardOptions {
 }
 
 export class ChessBoard {
-  private cgApi: Api | null = null;
-  private moveHandler: MoveHandler;
-  private container: HTMLElement;
-  private options: ChessBoardOptions;
-  private orientation: 'white' | 'black';
+  protected cgApi: Api | null = null;
+  protected moveHandler: MoveHandler;
+  protected container: HTMLElement;
+  protected options: ChessBoardOptions;
+  protected orientation: 'white' | 'black';
   private movableColor: 'white' | 'black' | 'both' | 'none';
 
   constructor(container: HTMLElement, optionsOrFen?: ChessBoardOptions | string) {
@@ -41,7 +47,7 @@ export class ChessBoard {
    * TECHNICAL: Instantiates Chessground on target DOM element and binds event listeners.
    * PLAIN ENGLISH: Draws the visual chess board on screen and sets up mouse drag and click events.
    */
-  private initBoard(): void {
+  protected initBoard(): void {
     // Ensure container has wrapping layout class
     if (!this.container.classList.contains('board-wrapper')) {
       this.container.classList.add('board-wrapper');
@@ -53,10 +59,7 @@ export class ChessBoard {
       orientation: this.orientation,
       turnColor: gameState.turn === 'w' ? 'white' : 'black',
       coordinates: true,
-      animation: {
-        enabled: true,
-        duration: 200,
-      },
+      animation: boardAnimation(),
       movable: {
         color: this.resolveMovableColor(gameState.turn),
         free: false,
