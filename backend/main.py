@@ -22,13 +22,14 @@ from datetime import datetime, timezone
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from slowapi.middleware import SlowAPIMiddleware
 
 from backend.database import init_mongo_indexes, init_postgres
 from backend.limiter import limiter
+from backend.metrics import is_metrics_enabled, record_request, render_prometheus
 from backend.middleware.llm_input_guard import LLMInputGuardMiddleware
 from backend.routers import analysis, auth, coaching, face_scores, games, puzzles, rooms, support_tickets
 
@@ -131,7 +132,10 @@ def create_app() -> FastAPI:
         PLAIN ENGLISH: Adds browser security protections to every page response.
         Phase: 9-security
         """
+        started = time.perf_counter()
         response = await call_next(request)
+        if is_metrics_enabled() and request.url.path != "/metrics":
+            record_request(request.method, request.url.path, response.status_code, time.perf_counter() - started)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
@@ -226,6 +230,15 @@ def create_app() -> FastAPI:
         Phase: 3 | Sprint: 9 | Author: Cursor
         """
         return {"status": "ok", "premium_mode": PREMIUM_MODE}
+
+    @application.get("/metrics", include_in_schema=False)
+    def prometheus_metrics():
+        if not is_metrics_enabled():
+            return JSONResponse(status_code=404, content={"detail": "Metrics disabled."})
+        return PlainTextResponse(
+            render_prometheus(),
+            media_type="text/plain; version=0.0.4; charset=utf-8",
+        )
 
     return application
 
