@@ -1,0 +1,55 @@
+name: CI Wave 8 (k6 Load Script, K8s Manifests & Terraform)
+
+on:
+  push:
+    branches:
+      - main
+      - "wave8/**"
+      - "wave*/**"
+    paths:
+      - "simulation/**"
+      - "k8s/**"
+      - "aws/**"
+      - ".github/workflows/ci-wave8.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "simulation/**"
+      - "k8s/**"
+      - "aws/**"
+      - ".github/workflows/ci-wave8.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-k8s-terraform-k6:
+    name: Validate K8s (kubeconform), Terraform & k6
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Validate Kubernetes manifests with kubeconform
+        run: |
+          curl -fsSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar -xz -C /tmp
+          /tmp/kubeconform -strict -summary k8s/*.yaml
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+
+      - name: Check Terraform formatting & validate (no cloud spend)
+        working-directory: aws
+        run: |
+          terraform fmt -check -recursive
+          terraform init -backend=false
+          terraform validate
+
+      - name: Check k6 load test JS file exists and has thresholds
+        run: |
+          grep -q "thresholds" simulation/k6-load-test.js
+          grep -q "/analysis/nn" simulation/k6-load-test.js
+          echo "K6_SCRIPT_CHECK_OK"
