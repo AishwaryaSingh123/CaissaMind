@@ -165,8 +165,17 @@ def create_app() -> FastAPI:
         client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
 
         try:
-            from security.database.banned_ips import BannedIPStore
-            if BannedIPStore().is_banned(client_ip):
+            from backend.database.redis_client import ip_ban_cache_add, ip_ban_cache_contains
+
+            cached_ban = ip_ban_cache_contains(client_ip)
+            is_banned = cached_ban
+            if is_banned is None:
+                from security.database.banned_ips import BannedIPStore
+                is_banned = BannedIPStore().is_banned(client_ip)
+                if is_banned:
+                    ip_ban_cache_add(client_ip)
+
+            if is_banned:
                 from security.anomaly.anomaly_logger import AnomalyLogger
                 attack_time = datetime.now(timezone.utc).isoformat()
                 defense_time = datetime.now(timezone.utc).isoformat()

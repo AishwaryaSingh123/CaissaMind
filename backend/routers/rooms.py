@@ -29,6 +29,9 @@ from sqlalchemy.orm import Session
 
 from backend.database import get_db
 from backend.database.mongodb import get_mongo_db
+from backend.database.redis_client import cache_get_json, cache_set_json, publish_json
+
+_ROOM_REDIS_TTL_SECONDS = 86_400
 from backend.models.room import CreateRoomRequest, JoinRoomRequest, RoomResponse
 from backend.models.user import User
 from backend.services.auth_service import bearer_scheme, decode_token, get_current_user
@@ -152,6 +155,7 @@ async def _broadcast_room(room: dict[str, Any]) -> None:
             stale.append(socket)
 
     await asyncio.gather(*(send_state(user_id, socket) for user_id, socket in connections))
+    publish_json(f"room_events:{room['roomId']}", {"type": "state", "roomId": room["roomId"], "fen": room.get("currentFen"), "status": room.get("status")})
     if stale:
         _room_connections[room["roomId"]] = [
             (uid, socket) for uid, socket in _room_connections.get(room["roomId"], []) if socket not in stale
@@ -166,6 +170,13 @@ def _get_room(room_id: str = "", code: str = "") -> dict[str, Any] | None:
             rid = _rooms_by_code[code_upper]
             if rid in _active_rooms:
                 return _active_rooms[rid]
+        redis_rid = cache_get_json(f"room_code:{code_upper}")
+        if isinstance(redis_rid, str) and redis_rid:
+            redis_room = cache_get_json(f"room:{redis_rid}")
+            if isinstance(redis_room, dict):
+                _active_rooms[redis_room["roomId"]] = redis_room
+                _rooms_by_code[redis_room["code"]] = redis_room["roomId"]
+                return redis_room
         try:
             db = get_mongo_db()
             doc = db.rooms.find_one({"code": code_upper})
@@ -180,6 +191,13 @@ def _get_room(room_id: str = "", code: str = "") -> dict[str, Any] | None:
 
     if room_id and room_id in _active_rooms:
         return _active_rooms[room_id]
+
+    if room_id:
+        redis_room = cache_get_json(f"room:{room_id}")
+        if isinstance(redis_room, dict):
+            _active_rooms[redis_room["roomId"]] = redis_room
+            _rooms_by_code[redis_room["code"]] = redis_room["roomId"]
+            return redis_room
 
     try:
         db = get_mongo_db()
@@ -205,6 +223,8 @@ def _cache_room(room_data: dict[str, Any]) -> None:
     code = room_data["code"]
     _active_rooms[rid] = room_data
     _rooms_by_code[code] = rid
+    cache_set_json(f"room:{rid}", room_data, ttl_seconds=_ROOM_REDIS_TTL_SECONDS)
+    cache_set_json(f"room_code:{code}", rid, ttl_seconds=_ROOM_REDIS_TTL_SECONDS)
 
 
 def _persist_room_to_mongo(room_data: dict[str, Any]) -> None:

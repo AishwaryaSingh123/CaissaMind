@@ -150,6 +150,16 @@ def _minimax(board: chess.Board, depth: int, alpha: int, beta: int, maximizing: 
 
 
 from backend.chess_engine import EngineRouter
+from backend.database.redis_client import cache_get_json, cache_set_json
+
+_FEN_CACHE_TTL_SECONDS = 3600
+
+
+def _canonical_fen_key(fen: str) -> str:
+    """Canonical transposition key using board, turn, castling, and en-passant fields."""
+    parts = fen.strip().split()
+    return " ".join(parts[:4]) if len(parts) >= 4 else fen.strip()
+
 
 _engine_router = EngineRouter()
 _sf_client = _engine_router.stockfish
@@ -175,17 +185,23 @@ def get_engine_analysis_endpoint(
         raise HTTPException(status_code=422, detail="Invalid chess position FEN.") from exc
 
     if _sf_client.is_available():
-        res = _sf_client.analyse(fen, depth=min(depth, 16), multipv=3)
+        eff_depth = min(depth, 16)
+        cache_key = f"fen_eval:sf:d{eff_depth}:{_canonical_fen_key(fen)}"
+        cached = cache_get_json(cache_key)
+        if isinstance(cached, list) and len(cached) > 0:
+            return cached
+        res = _sf_client.analyse(fen, depth=eff_depth, multipv=3)
         if isinstance(res, list) and len(res) > 0:
             lines = []
             for line in res:
                 lines.append({
-                    "depth": min(depth, 16),
+                    "depth": eff_depth,
                     "cp": line.get("score_cp_white", line.get("score_cp", 0)) or 0,
                     "mate": line.get("mate_in_white", line.get("mate_in")),
                     "pv": line.get("moves", []),
                     "engine": "Stockfish 16",
                 })
+            cache_set_json(cache_key, lines, ttl_seconds=_FEN_CACHE_TTL_SECONDS)
             return lines
 
     search_depth = min(depth, 3)
@@ -627,9 +643,16 @@ def get_nn_eval_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=f"Invalid FEN: {exc}") from exc
 
+    cache_key = f"fen_eval:nn:{_canonical_fen_key(fen)}"
+    cached_nn = cache_get_json(cache_key)
+    if isinstance(cached_nn, dict):
+        return cached_nn
+
     try:
         from ml.runtime import evaluate_fen
 
-        return evaluate_fen(fen)
+        result = evaluate_fen(fen)
+        cache_set_json(cache_key, result, ttl_seconds=_FEN_CACHE_TTL_SECONDS)
+        return result
     except (FileNotFoundError, RuntimeError, OSError) as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
