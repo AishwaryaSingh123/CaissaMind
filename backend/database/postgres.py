@@ -62,6 +62,7 @@ def init_postgres() -> None:
     """
     from backend.models import face_score as _face_score  # noqa: F401
     from backend.models import game as _game  # noqa: F401
+    from backend.models import opening_tree as _opening_tree  # noqa: F401
     from backend.models import user as _user  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
