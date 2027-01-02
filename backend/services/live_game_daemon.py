@@ -162,3 +162,66 @@ class LiveGameCompanionDaemon:
         if self._thread is not None:
             self._thread.join(timeout=timeout)
             self._thread = None
+
+
+def fetch_lichess_public_game(game_id: str, *, timeout: float = 5.0) -> dict[str, Any] | None:
+    """Fetches a public Lichess game via the official export JSON API (no scraping)."""
+    import httpx
+
+    cleaned = game_id.strip().lstrip("/").split("/")[0]
+    if not cleaned:
+        return None
+    url = f"https://lichess.org/game/export/{cleaned}"
+    headers = {"Accept": "application/json"}
+    with httpx.Client(timeout=timeout, headers=headers) as client:
+        resp = client.get(url, params={"clocks": "false", "evals": "false", "opening": "false"})
+        if resp.status_code == 404:
+            return None
+        resp.raise_for_status()
+        data = resp.json()
+    moves_str = str(data.get("moves") or "").strip()
+    moves = moves_str.split() if moves_str else []
+    status_raw = str(data.get("status") or "started").lower()
+    finished = status_raw not in ("created", "started")
+    return {
+        "sessionId": f"lichess:{cleaned}",
+        "platform": "lichess",
+        "moves": moves,
+        "status": "finished" if finished else "active",
+        "whiteClockMs": None,
+        "blackClockMs": None,
+        "opponentRegistered": False,
+    }
+
+
+def fetch_chesscom_public_current_games(username: str, *, timeout: float = 5.0) -> list[dict[str, Any]]:
+    """Fetches a player's active Chess.com games via the official PubAPI (no scraping)."""
+    import httpx
+
+    handle = username.strip().lower()
+    if not handle:
+        return []
+    url = f"https://api.chess.com/pub/player/{handle}/games"
+    with httpx.Client(timeout=timeout, headers={"User-Agent": "CaissaMinds/1.0"}) as client:
+        resp = client.get(url)
+        if resp.status_code == 404:
+            return []
+        resp.raise_for_status()
+        games = resp.json().get("games") or []
+    out: list[dict[str, Any]] = []
+    for g in games:
+        gid = str(g.get("url") or "").rstrip("/").split("/")[-1]
+        if not gid:
+            continue
+        out.append(
+            {
+                "sessionId": f"chesscom:{gid}",
+                "platform": "chesscom",
+                "moves": [],
+                "status": "active",
+                "whiteClockMs": None,
+                "blackClockMs": None,
+                "opponentRegistered": False,
+            }
+        )
+    return out

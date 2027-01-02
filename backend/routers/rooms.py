@@ -32,6 +32,76 @@ from backend.database.mongodb import get_mongo_db
 from backend.database.redis_client import cache_get_json, cache_set_json, publish_json
 
 _ROOM_REDIS_TTL_SECONDS = 86_400
+INSTANCE_ID = uuid.uuid4().hex[:8]
+
+
+def should_process_pubsub_event(payload: dict[str, Any]) -> bool:
+    """Skips events originated by this worker instance to prevent duplicate WS echoes."""
+    origin = payload.get("originInstance")
+    return not (origin and origin == INSTANCE_ID)
+
+
+async def run_room_pubsub_listener(stop_event: asyncio.Event) -> None:
+    """Background Redis Pub/Sub subscriber forwarding remote pod updates to local WS sockets."""
+    import json
+    import os
+
+    redis_url = (os.getenv("REDIS_URL") or "").strip()
+    if not redis_url:
+        return
+    try:
+        import redis.asyncio as aioredis
+    except ImportError:
+        logger.debug("redis.asyncio unavailable; skipping Pub/Sub listener.")
+        return
+    client = None
+    pubsub = None
+    try:
+        client = aioredis.from_url(
+            redis_url,
+            decode_responses=True,
+            socket_connect_timeout=0.5,
+            socket_timeout=1.0,
+        )
+        pubsub = client.pubsub()
+        await pubsub.psubscribe("room_events:*")
+        while not stop_event.is_set():
+            msg = await pubsub.get_message(ignore_subscribe_messages=True, timeout=1.0)
+            if not msg or msg.get("type") != "pmessage":
+                continue
+            channel = str(msg.get("channel") or "")
+            if channel.endswith(":voice"):
+                continue
+            raw_data = msg.get("data")
+            if not raw_data:
+                continue
+            payload = json.loads(raw_data)
+            if not isinstance(payload, dict) or not should_process_pubsub_event(payload):
+                continue
+            room_id = str(payload.get("roomId") or "")
+            if not room_id or room_id not in _room_connections:
+                continue
+            room = _get_room(room_id=room_id)
+            if room is not None:
+                connections = list(_room_connections.get(room_id, []))
+                for uid, sock in connections:
+                    try:
+                        await sock.send_json(_room_state(room, uid))
+                    except Exception:
+                        pass
+    except Exception as exc:
+        logger.warning("Room Pub/Sub listener stopped (%s).", exc)
+    finally:
+        if pubsub is not None:
+            try:
+                await pubsub.aclose()
+            except Exception:
+                pass
+        if client is not None:
+            try:
+                await client.aclose()
+            except Exception:
+                pass
 from backend.models.room import CreateRoomRequest, JoinRoomRequest, RoomResponse
 from backend.models.user import User
 from backend.services.auth_service import bearer_scheme, decode_token, get_current_user
@@ -155,7 +225,16 @@ async def _broadcast_room(room: dict[str, Any]) -> None:
             stale.append(socket)
 
     await asyncio.gather(*(send_state(user_id, socket) for user_id, socket in connections))
-    publish_json(f"room_events:{room['roomId']}", {"type": "state", "roomId": room["roomId"], "fen": room.get("currentFen"), "status": room.get("status")})
+    publish_json(
+        f"room_events:{room['roomId']}",
+        {
+            "type": "state",
+            "roomId": room["roomId"],
+            "fen": room.get("currentFen"),
+            "status": room.get("status"),
+            "originInstance": INSTANCE_ID,
+        },
+    )
     if stale:
         _room_connections[room["roomId"]] = [
             (uid, socket) for uid, socket in _room_connections.get(room["roomId"], []) if socket not in stale

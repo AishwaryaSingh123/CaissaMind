@@ -93,7 +93,23 @@ def create_app() -> FastAPI:
             except Exception as exc:
                 logger.info("MongoDB offline — running in standalone local mode (%s)", exc)
 
-        yield
+        import asyncio
+
+        pubsub_stop = asyncio.Event()
+        pubsub_task = None
+        if (os.getenv("REDIS_URL") or "").strip():
+            pubsub_task = asyncio.create_task(rooms.run_room_pubsub_listener(pubsub_stop))
+
+        try:
+            yield
+        finally:
+            pubsub_stop.set()
+            if pubsub_task is not None:
+                pubsub_task.cancel()
+                try:
+                    await pubsub_task
+                except (asyncio.CancelledError, Exception):
+                    pass
 
     application = FastAPI(
         title="CaissaMinds API",
