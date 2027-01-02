@@ -1,4 +1,11 @@
-FROM python:3.11-slim
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PYTHONPATH=/app \
+    ADMIN_PORT=9000 \
+    CAPTURE_INTERFACE=eth0 \
+    PIP_NO_CACHE_DIR=1
 
 WORKDIR /app
 
@@ -8,14 +15,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 COPY security/admin_panel/requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r requirements.txt pyshark>=0.6
+RUN pip install --upgrade pip && pip install -r requirements.txt "pyshark>=0.6"
 
 COPY security/ /app/security/
+COPY admin/ /app/admin/
 
-ENV PYTHONPATH=/app
-ENV ADMIN_PORT=9000
-ENV CAPTURE_INTERFACE=eth0
+RUN mkdir -p /app/data
 
 EXPOSE 9000
+
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/admin/health', timeout=2)"
 
 CMD ["uvicorn", "security.admin_panel.main:app", "--host", "0.0.0.0", "--port", "9000"]
