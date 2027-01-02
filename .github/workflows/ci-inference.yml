@@ -3,8 +3,10 @@ name: CI C++ Inference (Part C)
 on:
   push:
     branches:
+      - main
       - feat/cpp-inference
       - merge/integration
+      - "wave*/**"
     paths:
       - "native/inference/**"
       - "tests/native/test_inference_parity.py"
@@ -24,7 +26,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install build tools
         run: |
@@ -32,7 +34,7 @@ jobs:
           sudo apt-get install -y cmake g++
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
