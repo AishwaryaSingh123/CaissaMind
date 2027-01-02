@@ -6,33 +6,7 @@
   <title>Admin Login — CaissaMinds Security</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bg-primary': '#0f1117',
-            'bg-secondary': '#1a1d2e',
-            'bg-card': '#1e2235',
-            'bg-hover': '#252840',
-            'border-color': '#2d3154',
-            'accent-red': '#e85c4c',
-            'accent-red-hover': '#ff7666',
-            'text-primary': '#e8e8f0',
-            'text-secondary': '#8b90b0',
-            'text-muted': '#555878',
-            'success': '#4caf82',
-            'warning': '#e8a84c',
-            'danger': '#e85c4c',
-          },
-          fontFamily: {
-            'inter': ['Inter', 'sans-serif'],
-            'mono': ['JetBrains Mono', 'monospace'],
-          }
-        }
-      }
-    }
-  </script>
+  <script src="tailwind-theme.js"></script>
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen flex items-center justify-center p-6">
 
@@ -88,7 +62,7 @@
         <button
           id="submit-btn"
           type="submit"
-          class="w-full py-3 bg-accent-red text-text-primary font-bold rounded-lg hover:bg-accent-red-hover transition-colors uppercase text-xs tracking-wider"
+          class="w-full py-3 bg-accent-red text-bg-primary font-bold rounded-lg hover:bg-accent-red-hover transition-colors uppercase text-xs tracking-wider"
         >
           Sign in →
         </button>

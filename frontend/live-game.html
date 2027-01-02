@@ -5,35 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Live Game — CaissaMinds</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bg-primary': '#0f1117',
-            'bg-secondary': '#1a1d2e',
-            'bg-card': '#1e2235',
-            'bg-hover': '#252840',
-            'border-color': '#2d3154',
-            'accent-gold': '#c9a84c',
-            'accent-gold-hover': '#e2c068',
-            'text-primary': '#e8e8f0',
-            'text-secondary': '#8b90b0',
-            'text-muted': '#555878',
-            'success': '#4caf82',
-            'warning': '#e8a84c',
-            'danger': '#e85c4c',
-            'engine-blue': '#4c9ae8',
-          },
-          fontFamily: {
-            'inter': ['Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/src/styles/app.css">
+  <script src="/tailwind-theme.js"></script>
   <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
+  <script type="module" src="/src/shell.ts"></script>
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
@@ -44,83 +19,12 @@
     }
   </script>
 
-  <!--
-    COMPONENT: SidebarNavigation
-    TECHNICAL: Main navigation sidebar with links to all pages.
-               Will receive: static navigation structure (no dynamic data).
-    PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
-    Phase: 1 | Sprint: 2 | Status: Static placeholder
-  -->
-  <nav id="sidebar" class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col transition-all duration-300 z-30">
-    <div class="p-6 border-b border-border-color">
-      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
-        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
-        <span class="nav-text">CaissaMinds</span>
-      </a>
-    </div>
-    
-    <div class="flex-1 overflow-y-auto py-4">
-      <div class="px-4 mb-2 nav-text">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
-      </div>
-      <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Dashboard</span>
-      </a>
-      <a href="live-game.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Live Game</span>
-      </a>
-      <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Sparring</span>
-      </a>
-      <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Rooms</span>
-      </a>
-      <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Blindfold</span>
-      </a>
-      
-      <div class="px-4 mt-6 mb-2 nav-text">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
-      </div>
-      <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Game Review</span>
-      </a>
-      <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Analysis Board</span>
-      </a>
-      <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">My Profile</span>
-      </a>
-      
-      <a href="support.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span class="nav-text">Support tickets</span></a>
-      <div class="px-4 mt-6 mb-2 nav-text">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
-      </div>
-      <a href="auth.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span class="nav-text">Logout</span>
-      </a>
-    </div>
-
-    <!-- Toggle Button at bottom -->
-    <div class="p-4 border-t border-border-color">
-      <button id="sidebar-toggle" onclick="toggleSidebar()" class="w-full py-2 bg-bg-hover hover:bg-bg-card border border-border-color rounded-lg text-text-secondary hover:text-text-primary transition-colors flex items-center justify-center font-bold text-sm">
-        <span id="toggle-arrow">◀</span>
-      </button>
-    </div>
-  </nav>
+  <!-- COMPONENT: AppShell, filled in by src/shell.ts -->
+  <div id="app-shell" data-page="live-game.html"></div>
 
   <!-- Main Content -->
-  <main id="main-content" class="ml-[240px] flex-1 transition-all duration-300">
-    <div class="max-w-[1400px] mx-auto p-6">
+  <main id="main-content" class="shell-main">
+    <div class="shell-content">
       
       <!--
         COMPONENT: LiveGameHeader
@@ -130,8 +34,8 @@
         Phase: 1 | Sprint: 2 | Status: Static placeholder
       -->
       <div class="bg-bg-card border border-border-color rounded-xl p-6 mb-6" data-dynamic="true">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-8">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-4 md:gap-8">
             <!-- White Player -->
             <div class="flex items-center gap-4">
               <div class="w-12 h-12 bg-bg-hover rounded-full flex items-center justify-center">
@@ -177,7 +81,7 @@
         </div>
         
         <!-- Game Info Bar -->
-        <div class="mt-4 pt-4 border-t border-border-color flex items-center justify-between">
+        <div class="mt-4 pt-4 border-t border-border-color flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-4 text-sm text-text-secondary">
             <span>Rapid • 10+5</span>
             <span>Sicilian Defense</span>
@@ -188,10 +92,10 @@
       </div>
 
       <!-- Centered Game View -->
-      <div class="flex justify-center items-start gap-6">
+      <div class="flex justify-center items-start gap-3 md:gap-6">
         
         <!-- Chess Board -->
-        <div class="w-[600px]">
+        <div class="w-[600px] min-w-0">
           <!--
             COMPONENT: LiveChessBoard
             TECHNICAL: Large chess board for real-time gameplay.
@@ -199,7 +103,7 @@
             PLAIN ENGLISH: The main chess board where the live game takes place.
             Phase: 1 | Sprint: 2 | Status: Static placeholder
           -->
-          <div class="bg-bg-card border border-border-color rounded-xl p-6 mb-6" data-dynamic="true">
+          <div class="bg-bg-card border border-border-color rounded-xl p-3 md:p-6 mb-6" data-dynamic="true">
             <div id="live-board" class="board-wrapper"></div>
           </div>
           
@@ -232,7 +136,7 @@
         </div>
         
         <!-- Evaluation Bar -->
-        <div class="w-16">
+        <div class="w-10 shrink-0 md:w-16">
           <!--
             COMPONENT: EvaluationBar
             TECHNICAL: Vertical evaluation bar showing game advantage.
@@ -275,67 +179,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Simple logout function for testing (Phase 1 only) -->
-  <script>
-    function logout() {
-      sessionStorage.removeItem('authenticated');
-      window.location.href = 'auth.html';
-    }
-    
-    // Switch between sidebar states
-    function toggleSidebar() {
-      const nav = document.getElementById('sidebar');
-      const main = document.getElementById('main-content');
-      const arrow = document.getElementById('toggle-arrow');
-      const texts = document.querySelectorAll('.nav-text');
-      const isCollapsed = nav.classList.contains('w-[72px]');
-
-      if (isCollapsed) {
-        nav.classList.remove('w-[72px]');
-        nav.classList.add('w-[240px]');
-        main.classList.remove('ml-[72px]');
-        main.classList.add('ml-[240px]');
-        arrow.innerText = '◀';
-        texts.forEach(t => t.classList.remove('hidden'));
-        localStorage.setItem('sidebar-collapsed', 'false');
-      } else {
-        nav.classList.add('w-[72px]');
-        nav.classList.remove('w-[240px]');
-        main.classList.add('ml-[72px]');
-        main.classList.remove('ml-[240px]');
-        arrow.innerText = '▶';
-        texts.forEach(t => t.classList.add('hidden'));
-        localStorage.setItem('sidebar-collapsed', 'true');
-      }
-    }
-
-    // Add logout functionality and load initial sidebar state
-    document.addEventListener('DOMContentLoaded', function() {
-      if (localStorage.getItem('sidebar-collapsed') === 'true') {
-        const nav = document.getElementById('sidebar');
-        const main = document.getElementById('main-content');
-        const arrow = document.getElementById('toggle-arrow');
-        const texts = document.querySelectorAll('.nav-text');
-        if (nav && main) {
-          nav.classList.add('w-[72px]');
-          nav.classList.remove('w-[240px]');
-          main.classList.add('ml-[72px]');
-          main.classList.remove('ml-[240px]');
-          if (arrow) arrow.innerText = '▶';
-          texts.forEach(t => t.classList.add('hidden'));
-        }
-      }
-
-      const logoutLink = document.querySelector('a[href="auth.html"]');
-      if (logoutLink) {
-        logoutLink.addEventListener('click', function(e) {
-          e.preventDefault();
-          logout();
-        });
-      }
-    });
-  </script>
 
   <!-- Mount Live Game Board -->
   <script type="module" src="/src/main.ts"></script>

@@ -5,35 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - CaissaMinds</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bg-primary': '#0f1117',
-            'bg-secondary': '#1a1d2e',
-            'bg-card': '#1e2235',
-            'bg-hover': '#252840',
-            'border-color': '#2d3154',
-            'accent-gold': '#c9a84c',
-            'accent-gold-hover': '#e2c068',
-            'text-primary': '#e8e8f0',
-            'text-secondary': '#8b90b0',
-            'text-muted': '#555878',
-            'success': '#4caf82',
-            'warning': '#e8a84c',
-            'danger': '#e85c4c',
-            'engine-blue': '#4c9ae8',
-          },
-          fontFamily: {
-            'inter': ['Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/src/styles/app.css">
+  <script src="/tailwind-theme.js"></script>
   <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
+  <script type="module" src="/src/shell.ts"></script>
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
@@ -46,78 +21,12 @@
     }
   </script>
 
-  <!--
-    COMPONENT: SidebarNavigation
-    TECHNICAL: Main navigation sidebar with links to all pages.
-               Will receive: static navigation structure (no dynamic data).
-    PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
-    Phase: 1 | Sprint: 1 | Status: Static placeholder
-  -->
-  <nav class="fixed left-0 right-0 top-0 z-30 flex h-14 w-full flex-row bg-bg-secondary border-b border-border-color md:bottom-0 md:right-auto md:h-screen md:w-[240px] md:flex-col md:border-b-0 md:border-r">
-    <div class="shrink-0 px-3 py-2 border-b border-border-color md:p-6">
-      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors md:px-6">
-        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
-        <span>CaissaMinds</span>
-      </a>
-    </div>
-    
-    <div class="flex min-w-0 flex-1 flex-row overflow-x-auto overflow-y-hidden py-0 md:flex-col md:overflow-y-auto md:py-4">
-      <div class="hidden px-4 mb-2 md:block">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
-      </div>
-      <a href="dashboard.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-accent-gold bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Dashboard</span>
-      </a>
-      <a href="puzzles.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Puzzles</span>
-      </a>
-      <a href="sparring.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Sparring</span>
-      </a>
-      <a href="room.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Rooms</span>
-      </a>
-      <a href="blindfold.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Blindfold</span>
-      </a>
-      
-      <div class="hidden px-4 mt-6 mb-2 md:block">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
-      </div>
-      <a href="game-review.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Game Review</span>
-      </a>
-      <a href="analysis-board.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Analysis Board</span>
-      </a>
-      <a href="profile.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>My Profile</span>
-      </a>
-      
-      <a href="support.html" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span>Support tickets</span>
-      </a>
-      <div class="hidden px-4 mt-6 mb-2 md:block">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
-      </div>
-      <a href="auth.html" onclick="logout()" class="flex shrink-0 items-center gap-3 px-4 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors md:px-6">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Logout</span>
-      </a>
-    </div>
-  </nav>
+  <!-- COMPONENT: AppShell, filled in by src/shell.ts -->
+  <div id="app-shell" data-page="dashboard.html"></div>
 
   <!-- Main Content -->
-  <main class="ml-0 min-w-0 flex-1 pt-14 md:ml-[240px] md:pt-0">
-    <div class="mx-auto w-full max-w-[1400px] min-w-0 p-4 sm:p-6">
+  <main id="main-content" class="shell-main">
+    <div class="shell-content">
       
       <!--
         COMPONENT: DashboardTopBar
@@ -127,7 +36,7 @@
         Phase: 1 | Sprint: 1 | Status: Static placeholder
       -->
       <div class="bg-bg-card border border-border-color rounded-xl p-6 mb-6" data-dynamic="true">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-bg-hover rounded-full flex items-center justify-center">
               <img src="/assets/chess-pawn.svg" alt="" class="h-7 w-7 object-contain" width="28" height="28">
@@ -260,13 +169,6 @@
   <script src="auth-session.js"></script>
   <script>
     const API_URL = 'http://localhost:8000';
-
-    function logout() {
-      sessionStorage.removeItem('authenticated');
-      window.AuthSession.clearSession();
-      localStorage.removeItem('user_email');
-      window.location.href = 'auth.html';
-    }
 
     function setRecentGamesMessage(message) {
       const tbody = document.getElementById('recent-games-tbody');

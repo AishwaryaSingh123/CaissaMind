@@ -13,7 +13,7 @@ from pathlib import Path
 
 FRONTEND = Path(__file__).resolve().parents[2] / "frontend"
 DIST = FRONTEND / "dist"
-REQUIRED_SCRIPTS = ("auth-session.js", "support.js")
+REQUIRED_SCRIPTS = ("auth-session.js", "support.js", "tailwind-theme.js")
 
 
 def main() -> int:

@@ -5,35 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Game Review — CaissaMinds</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            'bg-primary': '#0f1117',
-            'bg-secondary': '#1a1d2e',
-            'bg-card': '#1e2235',
-            'bg-hover': '#252840',
-            'border-color': '#2d3154',
-            'accent-gold': '#c9a84c',
-            'accent-gold-hover': '#e2c068',
-            'text-primary': '#e8e8f0',
-            'text-secondary': '#8b90b0',
-            'text-muted': '#555878',
-            'success': '#4caf82',
-            'warning': '#e8a84c',
-            'danger': '#e85c4c',
-            'engine-blue': '#4c9ae8',
-          },
-          fontFamily: {
-            'inter': ['Inter', 'sans-serif'],
-          }
-        }
-      }
-    }
-  </script>
+  <link rel="stylesheet" href="/src/styles/app.css">
+  <script src="/tailwind-theme.js"></script>
   <link rel="icon" type="image/svg+xml" href="/assets/caissaminds-mark.svg">
+  <script type="module" src="/src/shell.ts"></script>
 </head>
 <body class="bg-bg-primary font-inter text-text-primary min-h-screen">
 
@@ -45,74 +20,12 @@
     }
   </script>
 
-  <!--
-    COMPONENT: SidebarNavigation
-    TECHNICAL: Main navigation sidebar with links to all pages.
-    PLAIN ENGLISH: Left sidebar with navigation links to all main sections of the app.
-  -->
-  <nav class="fixed left-0 top-0 h-full w-[240px] bg-bg-secondary border-r border-border-color flex flex-col">
-    <div class="p-6 border-b border-border-color">
-      <a href="index.html" class="flex items-center gap-2 text-xl font-bold text-text-primary hover:text-accent-gold transition-colors">
-        <img src="/assets/caissaminds-mark.svg" alt="CaissaMinds chess logo" class="h-8 w-8 shrink-0 object-contain" width="32" height="32" loading="eager">
-        <span>CaissaMinds</span>
-      </a>
-    </div>
-    
-    <div class="flex-1 overflow-y-auto py-4">
-      <div class="px-4 mb-2">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Training</span>
-      </div>
-      <a href="dashboard.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Dashboard</span>
-      </a>
-      <a href="puzzles.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Puzzles</span>
-      </a>
-      <a href="sparring.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Sparring</span>
-      </a>
-      <a href="room.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-rook.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Rooms</span>
-      </a>
-      <a href="blindfold.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-bishop.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Blindfold</span>
-      </a>
-      
-      <div class="px-4 mt-6 mb-2">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Analysis</span>
-      </div>
-      <a href="game-review.html" class="flex items-center gap-3 px-6 py-3 text-accent-gold bg-bg-hover transition-colors">
-        <img src="/assets/chess-knight.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Game Review</span>
-      </a>
-      <a href="analysis-board.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-queen.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Analysis Board</span>
-      </a>
-      <a href="profile.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>My Profile</span>
-      </a>
-      
-      <a href="support.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors"><img src="/assets/chess-pawn.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true"><span class="nav-text">Support tickets</span></a>
-      <div class="px-4 mt-6 mb-2">
-        <span class="text-xs font-semibold text-text-muted uppercase tracking-wider">Account</span>
-      </div>
-      <a href="auth.html" class="flex items-center gap-3 px-6 py-3 text-text-secondary hover:text-text-primary hover:bg-bg-hover transition-colors">
-        <img src="/assets/chess-king.svg" alt="" class="h-5 w-5 shrink-0 object-contain" width="20" height="20" aria-hidden="true">
-        <span>Logout</span>
-      </a>
-    </div>
-  </nav>
+  <!-- COMPONENT: AppShell, filled in by src/shell.ts -->
+  <div id="app-shell" data-page="game-review.html"></div>
 
   <!-- Main Content -->
-  <main class="ml-[240px] flex-1">
-    <div class="max-w-[1400px] min-w-[1200px] mx-auto p-6">
+  <main id="main-content" class="shell-main">
+    <div class="shell-content">
       
       <!--
         COMPONENT: GameReviewHeader
@@ -122,7 +35,7 @@
         Phase: 1 | Sprint: 2 | Status: Static placeholder
       -->
       <div class="bg-bg-card border border-border-color rounded-xl p-6 mb-6" data-dynamic="true">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-4">
             <div class="w-12 h-12 bg-bg-hover rounded-full flex items-center justify-center">
               <span class="text-2xl">♟</span>
@@ -134,24 +47,24 @@
           </div>
           <div class="flex items-center gap-4">
             <span class="px-3 py-1 text-sm font-medium rounded-full bg-success/20 text-success">Win</span>
-            <span class="text-text-secondary">Sicilian Defense</span>
+            <span class="min-w-0 break-words text-text-secondary">Sicilian Defense</span>
           </div>
         </div>
       </div>
 
       <!-- Split View: Board (60%) + Commentary (40%) -->
-      <div class="grid grid-cols-5 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
         
         <!-- Left Panel: Chess Board (60%) -->
-        <div class="col-span-3 space-y-6">
+        <div class="min-w-0 lg:col-span-3 space-y-6">
           
           <!-- Interactive Review Board Card -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
             <div id="review-board" class="board-wrapper mb-4"></div>
 
             <!-- Stepping Controls Bar -->
-            <div class="flex items-center justify-between p-3 bg-bg-secondary rounded-lg border border-border-color">
-              <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3 bg-bg-secondary rounded-lg border border-border-color">
+              <div class="flex flex-wrap items-center gap-2">
                 <button id="review-first-btn" title="First Move" class="px-3 py-1.5 bg-bg-hover hover:bg-bg-card text-text-primary rounded text-sm font-bold border border-border-color transition-colors">
                   ⏮
                 </button>
@@ -182,7 +95,7 @@
 
           <!-- Interactive Move List with Clickable plies -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
               <h3 class="text-lg font-semibold text-text-primary">Move Repertoire & Notation</h3>
               <span class="text-xs text-text-muted font-mono">Tal vs. Larsen 1965 (Sicilian Defense)</span>
             </div>
@@ -193,7 +106,7 @@
         </div>
 
         <!-- Right Panel: Commentary (40%) -->
-        <div class="col-span-2 space-y-6">
+        <div class="min-w-0 lg:col-span-2 space-y-6">
           
           <!-- Coach Header -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
@@ -210,9 +123,9 @@
 
           <!-- Dynamic Move Commentary Card -->
           <div class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <div class="flex items-center justify-between mb-4 pb-2 border-b border-border-color">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-2 border-b border-border-color">
               <h3 class="text-base font-semibold text-text-primary">Champion Move Analysis</h3>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 <span id="coach-move-badge" class="text-xs text-text-muted font-mono">Move 1 (e4)</span>
                 <span id="coach-class-badge" class="px-2 py-0.5 text-xs rounded bg-accent-gold/20 text-accent-gold border border-accent-gold/30 font-semibold">Book Move</span>
               </div>
@@ -277,7 +190,7 @@
             Phase: 1 | Sprint: 2 | Status: Static placeholder
           -->
           <div id="gaze-heatmap-card" class="bg-bg-card border border-border-color rounded-xl p-6" data-dynamic="true">
-            <div class="flex items-center justify-between mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <h3 class="text-lg font-semibold text-text-primary">Gaze Heatmap &amp; Eye Tracking</h3>
               <span id="gaze-status-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold bg-bg-secondary text-text-secondary border border-border-color">Idle</span>
             </div>
@@ -300,24 +213,6 @@
       </div>
     </div>
   </main>
-
-  <!-- Simple logout function for testing (Phase 1 only) -->
-  <script>
-    function logout() {
-      sessionStorage.removeItem('authenticated');
-      window.location.href = 'auth.html';
-    }
-    
-    // Add logout functionality to the logout link
-    document.addEventListener('DOMContentLoaded', function() {
-      const logoutLink = document.querySelector('a[href="auth.html"]');
-      if (logoutLink) {
-        logoutLink.addEventListener('click', function(e) {
-          e.preventDefault();
-        });
-      }
-    });
-  </script>
 
   <!-- Mount Interactive Game Review Controller -->
   <script type="module" src="/src/pages/gameReview.ts"></script>
