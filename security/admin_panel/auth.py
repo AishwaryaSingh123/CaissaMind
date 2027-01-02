@@ -1,7 +1,7 @@
 """Password, IP whitelist, and JWT authentication for the admin panel."""
 import os
 import logging
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from dotenv import load_dotenv
 from jose import jwt, JWTError
 from fastapi import Request, HTTPException, Depends
@@ -89,10 +89,11 @@ def create_admin_token(username: str) -> str:
     PLAIN ENGLISH: Creates a login session token for the admin.
     Phase: 9 | Sprint: 9-1
     """
+    now = datetime.now(timezone.utc)
     payload = {
         "sub": username,
-        "exp": datetime.utcnow() + timedelta(hours=JWT_EXPIRY_HOURS),
-        "iat": datetime.utcnow(),
+        "exp": now + timedelta(hours=JWT_EXPIRY_HOURS),
+        "iat": now,
         "iss": "caissaminds-admin"
     }
     return jwt.encode(payload, ADMIN_JWT_SECRET, algorithm=JWT_ALGORITHM)

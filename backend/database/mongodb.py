@@ -55,15 +55,19 @@ def init_mongo_indexes() -> None:
     _log = logging.getLogger("caissaminds.mongodb")
     url = get_mongodb_url()
     db_name = os.getenv("MONGODB_DB_NAME", "caissaminds")
+    client: MongoClient | None = None
     try:
         timeout_ms = 4000 if "mongodb+srv" in url else 800
         client = MongoClient(url, serverSelectionTimeoutMS=timeout_ms)
         client.admin.command("ping")
         db = client[db_name]
-        db.rooms.create_index([("room_id", ASCENDING)], unique=True, name="idx_rooms_room_id")
-        db.rooms.create_index([("host_user_id", ASCENDING)], name="idx_rooms_host_user_id")
+        db.rooms.create_index([("roomId", ASCENDING)], unique=True, name="idx_rooms_room_id")
+        db.rooms.create_index([("hostId", ASCENDING)], name="idx_rooms_host_user_id")
         db.chat_sessions.create_index([("room_id", ASCENDING)], name="idx_chat_sessions_room_id")
         db.telegram_sessions.create_index([("user_id", ASCENDING)], name="idx_telegram_sessions_user_id")
         _log.info("MONGODB_CONNECTED: Successfully connected to MongoDB (%s)", "Atlas" if "mongodb+srv" in url else "Local")
     except Exception as exc:
         _log.info("MongoDB offline or unreachable (%s) — running in standalone local mode", exc)
+    finally:
+        if client is not None:
+            client.close()

@@ -520,7 +520,7 @@ async def room_websocket_endpoint(
 
                 _cache_room(room)
                 await _broadcast_room(room)
-                asyncio.create_task(_persist_room_snapshot(dict(room)))
+                asyncio.create_task(_persist_room_snapshot(copy.deepcopy(room)))
                 continue
 
             if action != "move":
@@ -572,7 +572,7 @@ async def room_websocket_endpoint(
                 room["turnStartedAt"] = None
                 _cache_room(room)
                 await _broadcast_room(room)
-                asyncio.create_task(_persist_room_snapshot(dict(room)))
+                asyncio.create_task(_persist_room_snapshot(copy.deepcopy(room)))
                 continue
 
             san = board.san(move)
@@ -594,7 +594,7 @@ async def room_websocket_endpoint(
                 room["drawOfferByName"] = None
             _cache_room(room)
             await _broadcast_room(room)
-            asyncio.create_task(_persist_room_snapshot(dict(room)))
+            asyncio.create_task(_persist_room_snapshot(copy.deepcopy(room)))
     except WebSocketDisconnect:
         logger.info("ROOM_SOCKET_DISCONNECTED roomId=%s userId=%s", room_id, authenticated_user_id)
     finally:
