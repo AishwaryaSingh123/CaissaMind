@@ -8,9 +8,8 @@ on:
       - "feat/**"
       - "fix/**"
       - merge/integration
-  pull_request:
-    branches:
-      - main
+  # Pull requests run these jobs through merge-check.yml.
+  workflow_call:
 
 permissions:
   contents: read
