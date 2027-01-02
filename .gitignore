@@ -54,3 +54,7 @@ ml/data/
 *.onnx
 *.pt
 *.zst
+
+# Browser check results
+test-results/
+playwright-report/
