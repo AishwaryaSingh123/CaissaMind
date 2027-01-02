@@ -53,7 +53,8 @@ class _FakeRedis:
 
 
 @pytest.fixture(autouse=True)
-def _clean_redis_and_queue():
+def _clean_redis_and_queue(monkeypatch):
+    monkeypatch.delenv("REDIS_URL", raising=False)
     redis_client.reset_redis_client_for_tests(None)
     drain_inmemory_jobs()
     yield
