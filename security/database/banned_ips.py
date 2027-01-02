@@ -11,7 +11,7 @@ import os
 import sqlite3
 import logging
 from contextlib import closing
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger("caissaminds.security.banned_ips")
 
@@ -75,7 +75,7 @@ class BannedIPStore:
                        (ip_address, reason, banned_at, banned_by)
                        VALUES (?, ?, ?, ?)""",
                     (ip_address, reason,
-                     datetime.utcnow().isoformat(), banned_by)
+                     datetime.now(timezone.utc).isoformat(), banned_by)
                 )
                 conn.commit()
             return True

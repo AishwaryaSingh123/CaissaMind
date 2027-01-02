@@ -16,7 +16,7 @@ Phase: 9 | Sprint: 9-1
 import psutil
 import json
 import os
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import APIRouter, Depends
 from security.admin_panel.auth import require_ip_whitelist, require_admin_auth
 
@@ -38,7 +38,7 @@ async def capture_volatile_data(
     Phase: 9 | Sprint: 9-1
     """
     os.makedirs(FORENSICS_DIR, exist_ok=True)
-    timestamp = datetime.utcnow().isoformat()
+    timestamp = datetime.now(timezone.utc).isoformat()
 
     # Capture processes safely
     processes = []

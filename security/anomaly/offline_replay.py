@@ -72,25 +72,36 @@ def _parse_eth_ipv4_tcp(frame: bytes) -> tuple[str, str, int, int, bytes] | None
 
 
 def _iter_pcap_packets(pcap_path: Path) -> list[tuple[float, bytes]]:
-    """Minimal little-endian libpcap reader (DLT_EN10MB linktype 1 only)."""
+    """Libpcap reader supporting LE/BE microsecond and nanosecond headers (DLT_EN10MB only)."""
     data = pcap_path.read_bytes()
     if len(data) < 24:
         raise ValueError("PCAP file is truncated (shorter than global header).")
-    magic = struct.unpack_from("<I", data, 0)[0]
-    if magic != 0xA1B2C3D4:
-        raise ValueError(f"Unsupported PCAP magic: {hex(magic)}")
-    linktype = struct.unpack_from("<I", data, 20)[0]
+    raw_magic = struct.unpack_from("<I", data, 0)[0]
+    magic_table = {
+        0xA1B2C3D4: ("<", 1_000_000.0),      # little-endian, microseconds
+        0xD4C3B2A1: (">", 1_000_000.0),      # big-endian, microseconds
+        0xA1B23C4D: ("<", 1_000_000_000.0),  # little-endian, nanoseconds
+        0x4D3CB2A1: (">", 1_000_000_000.0),  # big-endian, nanoseconds
+    }
+    if raw_magic not in magic_table:
+        raise ValueError(f"Unsupported PCAP magic: {hex(raw_magic)}")
+    endian, subsec_scale = magic_table[raw_magic]
+    linktype = struct.unpack_from(f"{endian}I", data, 20)[0]
     if linktype != 1:
         raise ValueError(f"Unsupported PCAP linktype: {linktype} (expected 1)")
 
     offset = 24
     packets: list[tuple[float, bytes]] = []
-    while offset + 16 <= len(data):
-        ts_sec, ts_usec, incl_len, _orig_len = struct.unpack_from("<IIII", data, offset)
+    while offset < len(data):
+        if offset + 16 > len(data):
+            logger.warning("Truncated PCAP packet record header at offset %d; stopping.", offset)
+            break
+        ts_sec, ts_sub, incl_len, _orig_len = struct.unpack_from(f"{endian}IIII", data, offset)
         offset += 16
         if offset + incl_len > len(data):
+            logger.warning("Truncated PCAP packet record payload at offset %d; stopping.", offset)
             break
-        ts = float(ts_sec) + float(ts_usec) / 1_000_000.0
+        ts = float(ts_sec) + float(ts_sub) / subsec_scale
         packets.append((ts, data[offset : offset + incl_len]))
         offset += incl_len
     return packets

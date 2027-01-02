@@ -13,7 +13,7 @@ Phase: 9 | Sprint: 9-1
 """
 import os
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from fastapi import FastAPI, HTTPException, Depends, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -120,7 +120,7 @@ async def health_check():
     return {
         "status": "healthy",
         "service": "CaissaMinds Admin Panel",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
         "port": int(os.getenv("ADMIN_PORT", "9000"))
     }
 
@@ -200,5 +200,5 @@ async def get_traffic_telemetry(
     return {
         "established_connections": established,
         "listening_sockets": listening,
-        "observed_at": datetime.utcnow().isoformat(),
+        "observed_at": datetime.now(timezone.utc).isoformat(),
     }

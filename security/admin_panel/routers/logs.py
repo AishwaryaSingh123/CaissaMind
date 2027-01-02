@@ -88,8 +88,8 @@ async def export_logs_xml(
     al = _get_logger()
     export_dir = os.getenv("EXPORT_DIR", "./data/exports")
     os.makedirs(export_dir, exist_ok=True)
-    from datetime import datetime
-    filename = f"security_events_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.xml"
+    from datetime import datetime, timezone
+    filename = f"security_events_{datetime.now(timezone.utc).strftime('%Y%m%d_%H%M%S')}.xml"
     output_path = os.path.join(export_dir, filename)
     al.export_xml(output_path)
     return {

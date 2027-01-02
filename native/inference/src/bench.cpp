@@ -1,14 +1,32 @@
 #include "cm_inference.hpp"
 
 #include <algorithm>
+#include <cerrno>
 #include <chrono>
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <string>
 #include <vector>
 
 namespace {
+
+bool parse_int_arg(const char* text, int& out) noexcept {
+    if (!text || text[0] == '\0') {
+        return false;
+    }
+    errno = 0;
+    char* endptr = nullptr;
+    const long val = std::strtol(text, &endptr, 10);
+    if (errno != 0 || endptr == text || *endptr != '\0' ||
+        val < std::numeric_limits<int>::min() || val > std::numeric_limits<int>::max()) {
+        return false;
+    }
+    out = static_cast<int>(val);
+    return true;
+}
 
 double percentile(std::vector<double> vals, double p) {
     if (vals.empty()) {
@@ -37,9 +55,15 @@ int main(int argc, char** argv) {
         } else if (arg == "--inputs" && i + 1 < argc) {
             jsonl_indices_path = argv[++i];
         } else if (arg == "--runs" && i + 1 < argc) {
-            runs = std::stoi(argv[++i]);
+            if (!parse_int_arg(argv[++i], runs)) {
+                std::cerr << "Invalid integer for --runs\n";
+                return 2;
+            }
         } else if (arg == "--warmup" && i + 1 < argc) {
-            warmup = std::stoi(argv[++i]);
+            if (!parse_int_arg(argv[++i], warmup)) {
+                std::cerr << "Invalid integer for --warmup\n";
+                return 2;
+            }
         } else {
             std::cerr << "Unknown arg: " << arg << "\n";
             return 2;

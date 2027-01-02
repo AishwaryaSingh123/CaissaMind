@@ -17,7 +17,8 @@ from __future__ import annotations
 import logging
 import re
 
-from fastapi import HTTPException, Request
+from fastapi import Request
+from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
 logger = logging.getLogger(__name__)
@@ -140,7 +141,7 @@ class LLMInputGuardMiddleware(BaseHTTPMiddleware):
     Phase: 3 | Sprint: R2 | Author: Cursor
     """
 
-    PROTECTED_PATHS: list[str] = ["/api/coaching", "/api/rag"]
+    PROTECTED_PATHS: list[str] = ["/coaching", "/api/coaching", "/rag", "/api/rag"]
 
     async def dispatch(self, request: Request, call_next):
         """
@@ -172,12 +173,10 @@ class LLMInputGuardMiddleware(BaseHTTPMiddleware):
                         request.url.path,
                         result["matched_pattern"],
                     )
-                    raise HTTPException(
+                    return JSONResponse(
                         status_code=400,
-                        detail="Request contains disallowed content.",
+                        content={"detail": "Request contains disallowed content."},
                     )
-            except HTTPException:
-                raise
             except Exception as exc:
                 logger.error("InputGuard middleware error: %s", exc)
         return await call_next(request)

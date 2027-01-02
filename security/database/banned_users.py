@@ -10,7 +10,7 @@ Phase: 9 | Sprint: 9-1
 import os
 import sqlite3
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 
 logger = logging.getLogger("caissaminds.security.banned_users")
 
@@ -77,7 +77,7 @@ class BannedUserStore:
                        (username, reason, banned_at, banned_by)
                        VALUES (?, ?, ?, ?)""",
                     (username, reason,
-                     datetime.utcnow().isoformat(), banned_by)
+                     datetime.now(timezone.utc).isoformat(), banned_by)
                 )
                 conn.commit()
             return True

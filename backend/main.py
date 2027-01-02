@@ -16,6 +16,7 @@ from __future__ import annotations
 import logging
 import os
 import time
+from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
 from dotenv import load_dotenv
@@ -55,10 +56,48 @@ def create_app() -> FastAPI:
 
     Phase: 3 | Sprint: 9-security | Author: Antigravity
     """
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        """
+        TECHNICAL: Asserts production secrets, creates PostgreSQL tables
+                   and MongoDB indexes at boot.
+        PLAIN ENGLISH: Validates configuration and prepares databases
+                       before serving requests.
+        Phase: 9-security | Author: Antigravity
+        """
+        from backend.services.auth_service import assert_production_secrets
+        try:
+            assert_production_secrets()
+        except RuntimeError as exc:
+            logger.critical("SECURITY STARTUP FAILURE: %s", exc)
+            raise
+
+        init_postgres()
+        logger.info("DATABASE_CONNECTED: Relational storage tables initialized successfully.")
+        from backend.database import SessionLocal
+        from backend.services.sample_game_history import ensure_sample_games_for_all_users
+
+        sample_db = SessionLocal()
+        try:
+            seeded = ensure_sample_games_for_all_users(sample_db)
+            if seeded:
+                logger.info("SAMPLE_GAME_HISTORY_READY: added %d records across existing profiles.", seeded)
+        finally:
+            sample_db.close()
+
+        if os.getenv("SKIP_MONGO_STARTUP", "false").lower() != "true":
+            try:
+                init_mongo_indexes()
+            except Exception as exc:
+                logger.info("MongoDB offline — running in standalone local mode (%s)", exc)
+
+        yield
+
     application = FastAPI(
         title="CaissaMinds API",
         version="0.1.0",
         description="Personalised AI chess coaching backend",
+        lifespan=lifespan,
     )
 
     # â”€â”€ Rate Limiter â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -166,44 +205,6 @@ def create_app() -> FastAPI:
         application.include_router(support_tickets.router, prefix=prefix)
 
     # â”€â”€ Startup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-    @application.on_event("startup")
-    def on_startup() -> None:
-        """
-        TECHNICAL: Asserts production secrets, creates PostgreSQL tables
-                   and MongoDB indexes at boot.
-        PLAIN ENGLISH: Validates configuration and prepares databases
-                       before serving requests.
-        Phase: 9-security | Author: Antigravity
-        """
-        # Security assertion â€” crash immediately if dev secret used in prod
-        from backend.services.auth_service import assert_production_secrets
-        try:
-            assert_production_secrets()
-        except RuntimeError as exc:
-            logger.critical("SECURITY STARTUP FAILURE: %s", exc)
-            raise
-
-        # Connect and initialize database tables
-        init_postgres()
-        logger.info("DATABASE_CONNECTED: Relational storage tables initialized successfully.")
-        from backend.database import SessionLocal
-        from backend.services.sample_game_history import ensure_sample_games_for_all_users
-
-        sample_db = SessionLocal()
-        try:
-            seeded = ensure_sample_games_for_all_users(sample_db)
-            if seeded:
-                logger.info("SAMPLE_GAME_HISTORY_READY: added %d records across existing profiles.", seeded)
-        finally:
-            sample_db.close()
-
-        # Initialize MongoDB indexes if MongoDB is available
-        if os.getenv("SKIP_MONGO_STARTUP", "false").lower() != "true":
-            try:
-                init_mongo_indexes()
-            except Exception as exc:
-                logger.info("MongoDB offline â€” running in standalone local mode (%s)", exc)
-
     @application.get("/health")
     def health_check() -> dict[str, str | bool]:
         """

@@ -259,9 +259,14 @@ bool load_cmw(const std::string& path, Model& out, std::string& err_msg, bool& i
         err_msg = "CMW file is shorter than 32-byte header.";
         return false;
     }
+    if (static_cast<size_t>(file_size) != kExpectedFileSize) {
+        err_msg = "Unexpected CMW file size: got " + std::to_string(static_cast<size_t>(file_size)) +
+                  ", expected " + std::to_string(kExpectedFileSize);
+        return false;
+    }
     fh.seekg(0, std::ios::beg);
-    std::vector<uint8_t> raw(static_cast<size_t>(file_size));
-    if (!fh.read(reinterpret_cast<char*>(raw.data()), file_size)) {
+    std::vector<uint8_t> raw(kExpectedFileSize);
+    if (!fh.read(reinterpret_cast<char*>(raw.data()), static_cast<std::streamsize>(kExpectedFileSize))) {
         err_msg = "Failed to read weight file: " + path;
         is_io_error = true;
         return false;
@@ -277,6 +282,7 @@ bool load_cmw(const std::string& path, Model& out, std::string& err_msg, bool& i
     const uint32_t h2_sz = read_u32_le(raw.data() + 16);
     const uint32_t out_sz = read_u32_le(raw.data() + 20);
     const uint32_t act_id = read_u32_le(raw.data() + 24);
+    const uint32_t reserved = read_u32_le(raw.data() + 28);
     if (version != kVersion) {
         err_msg = "Unsupported CMW version: " + std::to_string(version);
         return false;
@@ -289,9 +295,8 @@ bool load_cmw(const std::string& path, Model& out, std::string& err_msg, bool& i
         err_msg = "Unsupported CMW activation_id: " + std::to_string(act_id);
         return false;
     }
-    if (raw.size() != kExpectedFileSize) {
-        err_msg = "Unexpected CMW file size: got " + std::to_string(raw.size()) +
-                  ", expected " + std::to_string(kExpectedFileSize);
+    if (reserved != 0) {
+        err_msg = "Non-zero CMW header reserved field: " + std::to_string(reserved);
         return false;
     }
 

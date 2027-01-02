@@ -15,7 +15,7 @@ import os
 import json
 import sqlite3
 import xml.etree.ElementTree as ET
-from datetime import datetime
+from datetime import datetime, timezone
 from security.anomaly.anomaly_logger import AnomalyLogger
 
 
@@ -50,7 +50,7 @@ class PCAPExporter:
 
         root = ET.Element("pcap_analysis_report")
         root.set("application", "CaissaMinds Security Monitor")
-        root.set("exported_at", datetime.utcnow().isoformat())
+        root.set("exported_at", datetime.now(timezone.utc).isoformat())
         root.set("isl_topic", "Topic 4: PCAP Analysis")
         root.set("capture_tool", "PyShark (Wireshark engine)")
         root.set("total_events", str(len(events)))
@@ -171,7 +171,7 @@ class PCAPExporter:
                     port_scan_count, other_count)
                    VALUES (?, ?, ?, ?, ?, ?, ?)""",
                 (
-                    datetime.utcnow().isoformat(),
+                    datetime.now(timezone.utc).isoformat(),
                     os.getenv("CAPTURE_INTERFACE", "docker0"),
                     stats["total"],
                     by_type.get("BRUTE_FORCE", 0),
