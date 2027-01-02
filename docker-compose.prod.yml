@@ -1,0 +1,59 @@
+# Production TLS overlay:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Compose merges port lists, so "!reset" / "!override" are needed to drop the
+# ports published by docker-compose.yml (an empty list would keep them).
+services:
+  backend:
+    environment:
+      APP_ENV: "production"
+      FIREWALL_FAIL_CLOSED: "true"
+      METRICS_ENABLED: "true"
+      TRUSTED_PROXIES: "172.16.0.0/12,10.0.0.0/8"
+      CORS_ORIGINS: "https://${DOMAIN:?Set DOMAIN in .env}"
+    ports: !reset []
+
+  frontend:
+    ports: !reset []
+
+  admin_panel:
+    environment:
+      ADMIN_TOTP_ENABLED: "true"
+      ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:?Set ADMIN_TOTP_SECRET in .env}
+      ADMIN_CORS_ORIGINS: "https://admin.${DOMAIN}"
+    ports: !override
+      - "127.0.0.1:9000:9000"
+
+  support_panel:
+    ports: !override
+      - "127.0.0.1:9001:9001"
+
+  # Data stores stay on the internal Compose network only.
+  postgres:
+    ports: !reset []
+
+  redis:
+    ports: !reset []
+
+  qdrant:
+    ports: !reset []
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - frontend
+      - backend
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
