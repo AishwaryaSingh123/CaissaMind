@@ -29,6 +29,7 @@ from slowapi.middleware import SlowAPIMiddleware
 
 from backend.database import init_mongo_indexes, init_postgres
 from backend.limiter import limiter
+from backend.middleware.llm_input_guard import LLMInputGuardMiddleware
 from backend.routers import analysis, auth, coaching, face_scores, games, puzzles, rooms, support_tickets
 
 load_dotenv()
@@ -104,6 +105,7 @@ def create_app() -> FastAPI:
     application.state.limiter = limiter
     application.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
     application.add_middleware(SlowAPIMiddleware)
+    application.add_middleware(LLMInputGuardMiddleware)
 
     # â”€â”€ CORS â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     application.add_middleware(

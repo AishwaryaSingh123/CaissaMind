@@ -781,8 +781,15 @@ export class GameReviewController {
   }
 }
 
+import { initCoachingPanel } from './coachingPanel';
+
 function initGameReview(): void {
-  new GameReviewController();
+  const controller = new GameReviewController();
+  initCoachingPanel({
+    getCurrentFen: () => (controller as unknown as { moves?: Array<{ fen?: string }>; currentPly?: number }).moves?.[
+      (controller as unknown as { currentPly?: number }).currentPly ?? 0
+    ]?.fen,
+  });
 }
 
 if (document.readyState === 'loading') {
