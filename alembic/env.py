@@ -2,24 +2,20 @@
 
 from __future__ import annotations
 
+import importlib
 import os
+import pkgutil
 from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
 
+import backend.models
 from backend.database.postgres import Base
-from backend.models import (  # noqa: F401
-    blind_spot,
-    face_score,
-    game,
-    game_sensors,
-    move,
-    opening_tree,
-    puzzle,
-    room,
-    user,
-)
+
+# Load every model, so a new one cannot be left out of "alembic check".
+for _module in pkgutil.iter_modules(backend.models.__path__):
+    importlib.import_module(f"backend.models.{_module.name}")
 
 config = context.config
 if config.config_file_name is not None:

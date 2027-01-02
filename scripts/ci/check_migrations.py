@@ -6,6 +6,8 @@ column that the SQLAlchemy models define. Uses POSTGRES_URL / DATABASE_URL.
 
 from __future__ import annotations
 
+import importlib
+import pkgutil
 import sys
 from pathlib import Path
 
@@ -17,8 +19,11 @@ from alembic.runtime.migration import MigrationContext  # noqa: E402
 from alembic.script import ScriptDirectory  # noqa: E402
 from sqlalchemy import inspect  # noqa: E402
 
+import backend.models  # noqa: E402
 from backend.database.postgres import Base, engine  # noqa: E402
-from backend.main import create_app  # noqa: E402,F401  (registers the models the app uses)
+
+for _module in pkgutil.iter_modules(backend.models.__path__):
+    importlib.import_module(f"backend.models.{_module.name}")
 
 
 def main() -> int:
