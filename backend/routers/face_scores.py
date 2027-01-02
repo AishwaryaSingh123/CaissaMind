@@ -152,3 +152,68 @@ def list_face_scores_endpoint(
         "avgStressScore": round(sum(r.stress_score for r in rows) / count, 4) if count else None,
         "avgFocusScore": round(sum(r.focus_score for r in rows) / count, 4) if count else None,
     }
+
+
+@router.get("/correlation")
+@limiter.limit("60/minute")
+def face_score_blunder_correlation_endpoint(
+    request: Request,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> dict[str, object]:
+    """
+    TECHNICAL: Summarizes the authenticated user's persisted stress/focus buckets
+               alongside recorded OpeningBlunder counts and average eval drop.
+    PLAIN ENGLISH: Shows whether your blunders spike when stress is high or focus drops.
+    """
+    from backend.models.opening_tree import OpeningBlunder
+
+    rows = db.query(FaceScoreRecord).filter(FaceScoreRecord.user_id == current_user.id).all()
+    buckets: dict[str, list[FaceScoreRecord]] = {"low": [], "moderate": [], "high": []}
+    for r in rows:
+        if r.stress_score < 0.35:
+            buckets["low"].append(r)
+        elif r.stress_score < 0.65:
+            buckets["moderate"].append(r)
+        else:
+            buckets["high"].append(r)
+
+    blunders = db.query(OpeningBlunder).filter(OpeningBlunder.user_id == current_user.id).all()
+    blunder_count = len(blunders)
+    avg_eval_drop = round(sum(b.eval_drop_cp for b in blunders) / blunder_count, 2) if blunder_count else 0.0
+
+    # Game-level correlation for games that have both sensor samples and blunders
+    by_game_stress: dict[str, list[float]] = {}
+    for r in rows:
+        if r.game_id and r.game_id.isdigit():
+            by_game_stress.setdefault(r.game_id, []).append(r.stress_score)
+
+    blunders_by_bucket = {"low": 0, "moderate": 0, "high": 0}
+    for b in blunders:
+        if b.game_id is None:
+            continue
+        stress_vals = by_game_stress.get(str(b.game_id))
+        if not stress_vals:
+            continue
+        mean_stress = sum(stress_vals) / len(stress_vals)
+        if mean_stress < 0.35:
+            blunders_by_bucket["low"] += 1
+        elif mean_stress < 0.65:
+            blunders_by_bucket["moderate"] += 1
+        else:
+            blunders_by_bucket["high"] += 1
+
+    return {
+        "totalSamples": len(rows),
+        "totalBlunders": blunder_count,
+        "avgBlunderEvalDropCp": avg_eval_drop,
+        "stressBuckets": {
+            name: {
+                "samples": len(items),
+                "avgFocusScore": round(sum(i.focus_score for i in items) / len(items), 4) if items else None,
+                "avgBlinkRate": round(sum(i.blink_rate for i in items) / len(items), 4) if items else None,
+                "correlatedBlunders": blunders_by_bucket[name],
+            }
+            for name, items in buckets.items()
+        },
+    }
