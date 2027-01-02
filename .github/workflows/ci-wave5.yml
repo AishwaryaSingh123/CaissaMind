@@ -1,0 +1,94 @@
+name: CI Wave 5 (Docker Compose Build & Health Smoke)
+
+on:
+  push:
+    branches:
+      - main
+      - "wave5/**"
+      - "wave*/**"
+    paths:
+      - "Dockerfile.backend"
+      - "Dockerfile.frontend"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "frontend/nginx.conf"
+      - "security/Dockerfile.security"
+      - "backend/metrics.py"
+      - "backend/main.py"
+      - "tests/phase3/test_metrics.py"
+      - ".github/workflows/ci-wave5.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "Dockerfile.backend"
+      - "Dockerfile.frontend"
+      - ".dockerignore"
+      - "docker-compose.yml"
+      - "frontend/nginx.conf"
+      - "security/Dockerfile.security"
+      - "backend/metrics.py"
+      - "backend/main.py"
+      - "tests/phase3/test_metrics.py"
+      - ".github/workflows/ci-wave5.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compose-build-and-smoke:
+    name: Docker Compose Build & Health Probes
+    runs-on: ubuntu-latest
+    env:
+      POSTGRES_USER: caissaminds
+      POSTGRES_PASSWORD: ci-only-fake-postgres-password
+      POSTGRES_DB: caissaminds
+      JWT_SECRET: ci-only-fake-jwt-secret-wave5
+      ADMIN_USERNAME: ci-admin
+      ADMIN_PASSWORD: ci-only-fake-admin-password
+      ADMIN_JWT_SECRET: ci-only-fake-admin-jwt-secret
+      METRICS_ENABLED: "true"
+      LLM_PROVIDER: disabled
+      VECTOR_STORE: qdrant
+      QUEUE_BACKEND: redis_streams
+      SKIP_MONGO_STARTUP: "true"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Validate docker-compose.yml syntax
+        run: docker compose config --quiet
+
+      - name: Build and boot core Compose stack
+        run: docker compose up -d --build
+
+      - name: Probe service health endpoints
+        run: |
+          set -e
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:8000/health > /dev/null && \
+               curl -sf http://127.0.0.1:3000/healthz > /dev/null && \
+               curl -sf http://127.0.0.1:9000/admin/health > /dev/null; then
+              echo "CORE_SERVICES_HEALTHY"
+              break
+            fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:8000/health | grep -q '"status":"ok"'
+          curl -sf http://127.0.0.1:8000/metrics | grep -q 'caissaminds_http_requests_total'
+          curl -sf http://127.0.0.1:3000/healthz | grep -q 'ok'
+          curl -sf http://127.0.0.1:9000/admin/health | grep -q '"healthy"'
+          # Verify reverse proxy through Nginx -> FastAPI (NN disabled => 503)
+          test "$(curl -s -o /dev/null -w '%{http_code}' 'http://127.0.0.1:3000/api/analysis/nn?fen=rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR%20w%20KQkq%20-%200%201')" = "503"
+          # Verify Support Portal redirect returns 307
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:9001/)" = "307"
+          echo "ALL_COMPOSE_PROBES_OK"
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=80
+
+      - name: Tear down Compose stack
+        if: always()
+        run: docker compose down -v --remove-orphans
