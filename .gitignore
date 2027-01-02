@@ -40,7 +40,17 @@ bin/
 *.docx
 admin/_file_test.html
 
-# Status and internal tracking files (keep only README.md)
+# Status and internal tracking files (keep README.md and design/test docs)
 important-requirementsdocs/
 STATUS.md
 docs/STATUS.md
+!docs/design/*.md
+!docs/tests/*.md
+!ml/data_card.md
+
+# ML datasets and exported model weights (never commit)
+ml/data/
+*.cmw
+*.onnx
+*.pt
+*.zst

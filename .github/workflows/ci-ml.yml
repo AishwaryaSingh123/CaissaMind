@@ -1,0 +1,47 @@
+name: CI ML Evaluator (Part B)
+
+on:
+  push:
+    branches:
+      - feat/nn-evaluator
+      - merge/integration
+    paths:
+      - "ml/**"
+      - "tests/ml/**"
+      - "requirements-ml.txt"
+      - "backend/routers/analysis.py"
+      - ".github/workflows/ci-ml.yml"
+  pull_request:
+    branches:
+      - merge/integration
+      - main
+    paths:
+      - "ml/**"
+      - "tests/ml/**"
+      - "requirements-ml.txt"
+      - "backend/routers/analysis.py"
+      - ".github/workflows/ci-ml.yml"
+
+jobs:
+  ml-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install backend and ML dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -r requirements-ml.txt
+
+      - name: Run ML test suite
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          pytest tests/ml/ -v --tb=short
