@@ -13,7 +13,17 @@ export interface ApiError {
 
 export function getBaseUrl(): string {
   const metaEnv = (import.meta as unknown as { env?: Record<string, string> }).env;
-  return metaEnv?.VITE_API_BASE_URL || 'http://localhost:8000';
+  if (metaEnv?.VITE_API_BASE_URL) {
+    return metaEnv.VITE_API_BASE_URL.replace(/\/+$/, '');
+  }
+  if (typeof window !== 'undefined') {
+    const { hostname, port } = window.location;
+    if ((hostname === 'localhost' || hostname === '127.0.0.1') && port === '3000') {
+      return `http://${hostname}:8000`;
+    }
+  }
+  // In production behind Nginx/Caddy/ALB, use same-origin relative paths (/api/...).
+  return '';
 }
 
 export function getToken(): string | null {
@@ -42,7 +52,7 @@ async function refreshTokens(): Promise<boolean> {
   if (!refreshToken) return false;
   refreshInFlight = (async () => {
     try {
-      const response = await fetch(`${getBaseUrl()}/auth/refresh`, {
+      const response = await fetch(`${getBaseUrl()}/api/auth/refresh`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ refresh_token: refreshToken }),

@@ -1,5 +1,7 @@
 ﻿(() => {
-  const API = 'http://localhost:8000';
+  const API = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port === '3000'
+    ? `http://${window.location.hostname}:8000`
+    : '';
   const token = window.AuthSession.getToken();
   const list = document.getElementById('ticketList');
   let activeTicketId = null;
@@ -26,7 +28,7 @@
     badge.className = `rounded-full border px-3 py-1 text-xs font-semibold ${completed ? 'border-emerald-700 text-emerald-300' : 'border-amber-700 text-amber-300'}`;
   }
   async function loadTicket(ticketId) {
-    const ticket = await api(`/support/tickets/${encodeURIComponent(ticketId)}`);
+    const ticket = await api(`/api/support/tickets/${encodeURIComponent(ticketId)}`);
     activeTicketId = ticket.ticket_id;
     document.getElementById('loaded').classList.remove('hidden');
     document.getElementById('ticketId').textContent = ticket.ticket_id;
@@ -57,7 +59,7 @@
   async function loadList() {
     const status = document.getElementById('listStatus'); status.textContent = 'Loading tickets…'; list.replaceChildren();
     try {
-      const data = await api('/support/tickets');
+      const data = await api('/api/support/tickets');
       if (!data.tickets.length) list.appendChild(text('p', 'rounded border border-border-color p-3 text-sm text-text-muted', 'You have no support tickets yet.'));
       for (const ticket of data.tickets) {
         const button = document.createElement('button'); button.type='button'; button.className='w-full rounded-lg border border-border-color bg-bg-secondary p-3 text-left hover:bg-bg-hover';
@@ -85,7 +87,7 @@
         payload.image_filename = image.name;
         payload.image_mime = mime;
       }
-      const ticket = await api('/support/tickets', { method:'POST', body:JSON.stringify(payload) });
+      const ticket = await api('/api/support/tickets', { method:'POST', body:JSON.stringify(payload) });
       status.textContent = `Ticket created · ${ticket.ticket_id}`; event.target.reset(); await loadTicket(ticket.ticket_id);
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
@@ -98,7 +100,7 @@
     const button = event.submitter; button.disabled = true;
     const status = document.getElementById('replyStatus'); status.textContent = 'Sending reply…';
     try {
-      await api(`/support/tickets/${encodeURIComponent(activeTicketId)}/replies`, {method:'POST',body:JSON.stringify({message:document.getElementById('replyText').value.trim()})});
+      await api(`/api/support/tickets/${encodeURIComponent(activeTicketId)}/replies`, {method:'POST',body:JSON.stringify({message:document.getElementById('replyText').value.trim()})});
       document.getElementById('replyText').value = ''; status.textContent = 'Reply sent. Status is Open.'; await loadTicket(activeTicketId);
     } catch (error) { status.textContent = error.message; }
     finally { button.disabled = false; }
