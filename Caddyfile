@@ -1,0 +1,31 @@
+# Automatic HTTPS / TLS reverse proxy via Caddy (Let's Encrypt).
+# Set DOMAIN in .env (e.g., DOMAIN=app.yourdomain.com).
+{$DOMAIN:localhost} {
+    encode gzip zstd
+
+    header {
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        -Server
+    }
+
+    # REST API + WebSockets (never expose /metrics publicly)
+    handle /metrics {
+        respond "Forbidden" 403
+    }
+
+    handle /api/* {
+        reverse_proxy backend:8000
+    }
+
+    handle /health {
+        reverse_proxy backend:8000
+    }
+
+    # Frontend static bundle served by Nginx
+    handle {
+        reverse_proxy frontend:80
+    }
+}

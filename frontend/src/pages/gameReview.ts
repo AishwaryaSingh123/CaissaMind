@@ -1,9 +1,10 @@
 import { ChessBoard } from '../board/ChessBoard';
 import { Chess } from 'chess.js';
 import { GazeHeatmap } from '../eye_tracking/GazeHeatmap';
-import { GazePoint } from '../eye_tracking/EyeTrackingController';
+import { LiveGazeTracker, type LiveTrackerSnapshot } from '../eye_tracking/LiveGazeTracker';
+import { getBaseUrl, safeFetch } from '../api/client';
 
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = getBaseUrl();
 
 interface ReviewMove {
   ply: number;
@@ -29,40 +30,7 @@ interface GameRecord {
   created_at?: string;
 }
 
-// Fallback masterpiece in case no game ID and offline
-const FALLBACK_MOVES_DATA: Array<{ san: string; eval: number; cls: ReviewMove['classification']; comment?: string }> = [
-  { san: 'e4', eval: 25, cls: 'book', comment: 'Tal opens with the king pawn, seizing center space.' },
-  { san: 'c5', eval: 20, cls: 'book', comment: 'Larsen responds with the sharp Sicilian Defense.' },
-  { san: 'Nf3', eval: 30, cls: 'book', comment: 'Developing knight toward center control.' },
-  { san: 'Nc6', eval: 35, cls: 'book', comment: 'Standard classical Sicilian development.' },
-  { san: 'd4', eval: 40, cls: 'best', comment: 'Open Sicilian — opens lines for both bishops.' },
-  { san: 'cxd4', eval: 35, cls: 'best', comment: 'Black trades wing pawn for center pawn.' },
-  { san: 'Nxd4', eval: 40, cls: 'best', comment: 'White reclaims center with an active centralized knight.' },
-  { san: 'e6', eval: 30, cls: 'book', comment: 'Paulsen / Taimanov structure.' },
-  { san: 'Nc3', eval: 45, cls: 'best', comment: 'Developing queen knight to defend e4.' },
-  { san: 'd6', eval: 40, cls: 'book', comment: 'Solid pawn structure controlling e5.' },
-  { san: 'Be3', eval: 50, cls: 'best', comment: 'Preparing kingside storm with f3 and Qd2.' },
-  { san: 'Nf6', eval: 45, cls: 'best', comment: 'Developing kingside knight and pressuring e4.' },
-  { san: 'f4', eval: 65, cls: 'excellent', comment: 'Aggressive expansion! White claims spatial superiority.' },
-  { san: 'Be7', eval: 55, cls: 'best', comment: 'Calm preparatory move preparing short castling.' },
-  { san: 'Qf3', eval: 80, cls: 'excellent', comment: 'Queen joins the attack along the long diagonal.' },
-  { san: 'O-O', eval: 70, cls: 'best', comment: 'Black castles into safety before the center ignites.' },
-  { san: 'O-O-O', eval: 110, cls: 'excellent', comment: 'Opposite-side castling! Uncompromising pawn storm ahead.' },
-  { san: 'Qc7', eval: 95, cls: 'best', comment: 'Connecting rooks and pressuring the c-file.' },
-  { san: 'Ndb5', eval: 140, cls: 'excellent', comment: 'Probing black queen and gaining tempo!' },
-  { san: 'Qb8', eval: 130, cls: 'best', comment: 'Retreating queen to b8 keeps defense of b7.' },
-  { san: 'g4', eval: 180, cls: 'best', comment: 'The pawn storm begins! Marching toward the black king.' },
-  { san: 'a6', eval: 170, cls: 'inaccuracy', comment: 'A slight inaccuracy. Larsen kicks the knight, but time is critical.' },
-  { san: 'Nd4', eval: 190, cls: 'best', comment: 'Knight returns to the epicenter.' },
-  { san: 'Nxd4', eval: 210, cls: 'inaccuracy', comment: 'Trading pieces opens the diagonal for White bishop.' },
-  { san: 'Bxd4', eval: 240, cls: 'best', comment: 'The dark-squared bishop breathes fire toward g7!' },
-  { san: 'b5', eval: 220, cls: 'best', comment: 'Larsen creates counterplay on the queenside.' },
-  { san: 'g5', eval: 320, cls: 'excellent', comment: 'Driving away the key defender of the black king!' },
-  { san: 'Nd7', eval: 310, cls: 'best', comment: 'Knight forced to retreat.' },
-  { san: 'Nd5', eval: 580, cls: 'brilliant', comment: 'TAL\'S FAMOUS SACRIFICE!! A thunderous knight sacrifice on d5 that shattered Larsen\'s defense!' },
-  { san: 'exd5', eval: 610, cls: 'best', comment: 'Acceptance is mandatory, but opens all diagonals directly against black king.' },
-  { san: 'exd5', eval: 630, cls: 'best', comment: 'Recapturing with pawn creates a devastating pin and discovered threats.' },
-];
+// No mock fallback games — shows an honest empty board when no game is loaded.
 
 export class GameReviewController {
   private board: ChessBoard | null = null;
@@ -70,6 +38,8 @@ export class GameReviewController {
   private currentPly: number = 0;
   private autoPlayTimer: number | null = null;
   private gazeHeatmap: GazeHeatmap | null = null;
+  private liveTracker: LiveGazeTracker | null = null;
+  private latestSnapshot: LiveTrackerSnapshot | null = null;
   private isHeatmapActive: boolean = false;
   private currentGame: GameRecord | null = null;
   private coachName: string = 'Mikhail Tal';
@@ -484,33 +454,11 @@ export class GameReviewController {
         color: 'w',
         san: 'Start',
         fen: chess.fen(),
-        eval: 20,
+        eval: 0,
         classification: 'book',
-        commentary: 'Starting position of master review match.',
+        commentary: 'No game loaded yet — import or select a game from your dashboard to review moves.',
       }
     ];
-
-    FALLBACK_MOVES_DATA.forEach((m, idx) => {
-      try {
-        chess.move(m.san);
-        const ply = idx + 1;
-        const moveNum = Math.floor(idx / 2) + 1;
-        const color: 'w' | 'b' = idx % 2 === 0 ? 'w' : 'b';
-
-        this.moves.push({
-          ply,
-          moveNum,
-          color,
-          san: m.san,
-          fen: chess.fen(),
-          eval: m.eval,
-          classification: m.cls,
-          commentary: m.comment || `${m.san} played with strategic precision.`,
-        });
-      } catch {
-        // ignore
-      }
-    });
   }
 
   private renderMoveList(): void {
@@ -596,98 +544,277 @@ export class GameReviewController {
   }
 
   private initHeatmapControls(): void {
-    // 1. Render mini heatmap preview in card
-    const previewContainer = document.getElementById('gaze-heatmap-preview') || document.querySelector('.bg-bg-secondary.rounded-lg.p-8');
-    
-    if (previewContainer) {
-      // Build 8x8 heat cell matrix
-      let cellsHtml = '';
-      const hotSquares = new Set(['3,3', '3,4', '4,3', '4,4', '2,4', '5,2']); // e4, e5, d4, d5, f7
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const key = `${r},${c}`;
-          const isHot = hotSquares.has(key);
-          const isMed = (r >= 2 && r <= 5 && c >= 2 && c <= 5);
-          const bg = isHot ? 'bg-danger/80 animate-pulse' : isMed ? 'bg-warning/50' : ((r + c) % 2 === 0 ? 'bg-bg-card' : 'bg-bg-secondary/40');
-          cellsHtml += `<div class="w-4 h-4 rounded-xs ${bg} border border-border-color/10"></div>`;
-        }
-      }
+    const boardContainer = document.getElementById('review-board');
+    const previewContainer = document.getElementById('gaze-heatmap-preview');
+    if (!boardContainer || !previewContainer) return;
 
-      previewContainer.className = 'bg-bg-secondary rounded-lg p-4 border border-border-color space-y-3';
-      previewContainer.innerHTML = `
-        <div class="flex items-center gap-4">
-          <div class="grid grid-cols-8 gap-0.5 p-1 bg-bg-primary rounded border border-border-color">
-            ${cellsHtml}
+    this.liveTracker = new LiveGazeTracker(
+      boardContainer,
+      (snap) => this.renderLiveGazeUI(snap),
+      this.currentGame ? String(this.currentGame.id) : undefined
+    );
+
+    previewContainer.className = 'bg-bg-secondary rounded-lg p-4 border border-border-color space-y-3';
+    previewContainer.innerHTML = `
+      <label class="flex items-start gap-2 text-xs text-text-secondary cursor-pointer">
+        <input id="gaze-consent-checkbox" type="checkbox" class="mt-0.5 accent-accent-gold" />
+        <span>Allow local webcam eye &amp; face analysis <strong class="text-text-primary">(video never leaves your browser; only numeric stress/focus scores are saved).</strong></span>
+      </label>
+
+      <div class="flex items-center gap-4">
+        <div id="gaze-mini-grid" class="grid grid-cols-8 gap-0.5 p-1 bg-bg-primary rounded border border-border-color shrink-0"></div>
+        <div class="flex-1 text-xs space-y-1">
+          <div class="flex justify-between text-text-secondary">
+            <span>Peak Fixation:</span>
+            <span id="gaze-peak-stat" class="text-accent-gold font-bold">—</span>
           </div>
-          <div class="flex-1 text-xs space-y-1">
-            <div class="flex justify-between text-text-secondary">
-              <span>Peak Fixation:</span>
-              <span class="text-accent-gold font-bold">d5, e4 (3.8s)</span>
-            </div>
-            <div class="flex justify-between text-text-secondary">
-              <span>Central Tension:</span>
-              <span class="text-success font-bold">78% focus</span>
-            </div>
-            <div class="flex justify-between text-text-secondary">
-              <span>Eye Scan Path:</span>
-              <span class="text-text-primary font-mono">142 fixations</span>
-            </div>
+          <div class="flex justify-between text-text-secondary">
+            <span>Focus Score:</span>
+            <span id="gaze-focus-stat" class="text-success font-bold">—</span>
+          </div>
+          <div class="flex justify-between text-text-secondary">
+            <span>Stress Score:</span>
+            <span id="gaze-stress-stat" class="text-warning font-bold">—</span>
+          </div>
+          <div class="flex justify-between text-text-secondary">
+            <span>Blink Rate:</span>
+            <span id="gaze-blink-stat" class="text-text-primary font-mono">—</span>
+          </div>
+          <div class="flex justify-between text-text-secondary">
+            <span>Samples:</span>
+            <span id="gaze-samples-stat" class="text-text-primary font-mono">0</span>
           </div>
         </div>
-        <button id="toggle-heatmap-btn" class="w-full py-2 px-3 rounded-lg text-xs font-semibold bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary border border-accent-gold/30 transition-colors flex items-center justify-center gap-2">
-          <span>👁</span>
-          <span id="heatmap-toggle-text">Show Heatmap Overlay on Board</span>
-        </button>
-      `;
+      </div>
 
-      const toggleBtn = document.getElementById('toggle-heatmap-btn');
-      if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => this.toggleBoardHeatmap());
+      <p id="gaze-status-text" class="text-[11px] text-text-secondary">Idle — grant camera consent to start.</p>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="gaze-start-btn" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 border border-emerald-500/30 transition-colors">
+          Start Live Tracking
+        </button>
+        <button id="gaze-calibrate-btn" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold bg-bg-card text-text-primary hover:bg-bg-hover border border-border-color transition-colors" disabled>
+          Calibrate (5 pts)
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="toggle-heatmap-btn" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold bg-accent-gold/20 text-accent-gold hover:bg-accent-gold hover:text-bg-primary border border-accent-gold/30 transition-colors">
+          <span id="heatmap-toggle-text">Show Live Heatmap</span>
+        </button>
+        <button id="gaze-clear-btn" type="button" class="py-2 px-3 rounded-lg text-xs font-semibold bg-bg-card text-text-secondary hover:text-danger border border-border-color transition-colors">
+          Clear Data
+        </button>
+      </div>
+    `;
+
+    const consentEl = document.getElementById('gaze-consent-checkbox') as HTMLInputElement | null;
+    const startBtn = document.getElementById('gaze-start-btn') as HTMLButtonElement | null;
+    const calBtn = document.getElementById('gaze-calibrate-btn') as HTMLButtonElement | null;
+    const toggleBtn = document.getElementById('toggle-heatmap-btn') as HTMLButtonElement | null;
+    const clearBtn = document.getElementById('gaze-clear-btn') as HTMLButtonElement | null;
+
+    consentEl?.addEventListener('change', () => {
+      this.liveTracker?.setConsent(Boolean(consentEl.checked));
+    });
+
+    startBtn?.addEventListener('click', async () => {
+      if (!this.liveTracker) return;
+      if (this.liveTracker.isRunning()) {
+        this.liveTracker.stop();
+        startBtn.textContent = 'Start Live Tracking';
+        if (calBtn) calBtn.disabled = true;
+      } else {
+        const started = await this.liveTracker.start();
+        if (started) {
+          startBtn.textContent = 'Stop Camera';
+          if (calBtn) calBtn.disabled = false;
+        }
       }
+    });
+
+    calBtn?.addEventListener('click', () => this.openCalibrationOverlay());
+    toggleBtn?.addEventListener('click', () => this.toggleBoardHeatmap());
+    clearBtn?.addEventListener('click', () => {
+      this.liveTracker?.clearData();
+      this.gazeHeatmap?.clear();
+      this.isHeatmapActive = false;
+      const txt = document.getElementById('heatmap-toggle-text');
+      if (txt) txt.textContent = 'Show Live Heatmap';
+    });
+
+    window.addEventListener('beforeunload', () => this.liveTracker?.stop());
+
+    this.renderLiveGazeUI(this.liveTracker.getSnapshot());
+    void this.loadSavedSensorSummary();
+  }
+
+  private async loadSavedSensorSummary(): Promise<void> {
+    if (!this.currentGame) return;
+    const res = await safeFetch<{
+      count: number;
+      avgBlinkRate: number | null;
+      avgStressScore: number | null;
+      avgFocusScore: number | null;
+    }>(`/api/face-scores?gameId=${encodeURIComponent(String(this.currentGame.id))}`);
+    if ('error' in res || res.count === 0) return;
+
+    const focusEl = document.getElementById('gaze-focus-stat');
+    const stressEl = document.getElementById('gaze-stress-stat');
+    const blinkEl = document.getElementById('gaze-blink-stat');
+    const statusEl = document.getElementById('gaze-status-text');
+    if (focusEl && res.avgFocusScore !== null) focusEl.textContent = `${Math.round(res.avgFocusScore * 100)}% (saved)`;
+    if (stressEl && res.avgStressScore !== null) stressEl.textContent = `${Math.round(res.avgStressScore * 100)}% (saved)`;
+    if (blinkEl && res.avgBlinkRate !== null) blinkEl.textContent = `${res.avgBlinkRate.toFixed(1)}/min`;
+    if (statusEl) statusEl.textContent = `Loaded ${res.count} saved sensor readings for this game.`;
+  }
+
+  private renderLiveGazeUI(snap: LiveTrackerSnapshot): void {
+    this.latestSnapshot = snap;
+    const badge = document.getElementById('gaze-status-badge');
+    const statusEl = document.getElementById('gaze-status-text');
+    const peakEl = document.getElementById('gaze-peak-stat');
+    const focusEl = document.getElementById('gaze-focus-stat');
+    const stressEl = document.getElementById('gaze-stress-stat');
+    const blinkEl = document.getElementById('gaze-blink-stat');
+    const samplesEl = document.getElementById('gaze-samples-stat');
+    const miniGrid = document.getElementById('gaze-mini-grid');
+
+    if (badge) {
+      if (this.liveTracker?.isRunning() && snap.faceDetected) {
+        badge.textContent = snap.calibrated ? 'Live • Calibrated' : 'Live • Face Detected';
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+      } else if (this.liveTracker?.isRunning()) {
+        badge.textContent = 'Live • Searching Face';
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-warning/15 text-warning border border-warning/30';
+      } else {
+        badge.textContent = snap.fixationCount > 0 ? 'Recorded' : 'Idle';
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-semibold bg-bg-secondary text-text-secondary border border-border-color';
+      }
+    }
+
+    if (statusEl) statusEl.textContent = snap.status;
+    if (peakEl) {
+      peakEl.textContent = snap.peakSquare ? `${snap.peakSquare} (${(snap.peakDwellMs / 1000).toFixed(1)}s)` : '—';
+    }
+    if (snap.latestMetrics) {
+      if (focusEl) focusEl.textContent = `${Math.round(snap.latestMetrics.focusScore * 100)}%`;
+      if (stressEl) stressEl.textContent = `${Math.round(snap.latestMetrics.stressScore * 100)}%`;
+      if (blinkEl) blinkEl.textContent = `${snap.latestMetrics.blinkRate.toFixed(1)}/min`;
+    }
+    if (samplesEl) samplesEl.textContent = String(snap.fixationCount);
+
+    // Build real 8x8 mini preview strictly from recorded gazeHistory (never hardcoded hotspots)
+    if (miniGrid) {
+      const boardContainer = document.getElementById('review-board');
+      const rect = boardContainer?.getBoundingClientRect();
+      const counts = Array.from({ length: 8 }, () => Array<number>(8).fill(0));
+      let maxCount = 0;
+      if (rect && rect.width > 0 && rect.height > 0) {
+        const cellW = rect.width / 8;
+        const cellH = rect.height / 8;
+        for (const pt of snap.gazeHistory) {
+          const rx = pt.x - rect.left;
+          const ry = pt.y - rect.top;
+          if (rx >= 0 && rx < rect.width && ry >= 0 && ry < rect.height) {
+            const c = Math.floor(rx / cellW);
+            const r = Math.floor(ry / cellH);
+            counts[r][c] += 1;
+            if (counts[r][c] > maxCount) maxCount = counts[r][c];
+          }
+        }
+      }
+      miniGrid.textContent = '';
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const cell = document.createElement('div');
+          const count = counts[r][c];
+          let bg = (r + c) % 2 === 0 ? 'bg-bg-card' : 'bg-bg-secondary/40';
+          if (count > 0 && maxCount > 0) {
+            const ratio = count / maxCount;
+            bg = ratio > 0.7 ? 'bg-danger/80' : ratio > 0.4 ? 'bg-warning/60' : 'bg-success/50';
+          }
+          cell.className = `w-4 h-4 rounded-xs ${bg} border border-border-color/10`;
+          miniGrid.appendChild(cell);
+        }
+      }
+    }
+
+    if (this.isHeatmapActive && this.gazeHeatmap) {
+      this.gazeHeatmap.render(snap.gazeHistory);
     }
   }
 
+  private openCalibrationOverlay(): void {
+    if (!this.liveTracker || !this.liveTracker.isRunning()) return;
+    document.getElementById('gaze-calibration-overlay')?.remove();
+    this.liveTracker.resetCalibration();
+
+    const points = [
+      { label: 'Center', left: '50%', top: '50%' },
+      { label: 'Top-Left', left: '12%', top: '16%' },
+      { label: 'Top-Right', left: '88%', top: '16%' },
+      { label: 'Bottom-Right', left: '88%', top: '84%' },
+      { label: 'Bottom-Left', left: '12%', top: '84%' },
+    ];
+    let step = 0;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'gaze-calibration-overlay';
+    overlay.className = 'fixed inset-0 bg-bg-primary/85 z-50 flex flex-col items-center justify-center';
+
+    const instructions = document.createElement('p');
+    instructions.className = 'text-sm text-text-primary mb-4 font-medium';
+    instructions.textContent = 'Look at the glowing dot and click it (1/5: Center)';
+    overlay.appendChild(instructions);
+
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.className = 'fixed top-4 right-4 px-3 py-1.5 rounded bg-bg-card text-text-secondary border border-border-color text-xs';
+    cancelBtn.textContent = 'Cancel';
+    cancelBtn.addEventListener('click', () => overlay.remove());
+    overlay.appendChild(cancelBtn);
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'fixed w-7 h-7 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-gold shadow-lg ring-4 ring-accent-gold/40 cursor-pointer';
+    dot.style.left = points[0].left;
+    dot.style.top = points[0].top;
+
+    dot.addEventListener('click', () => {
+      const rect = dot.getBoundingClientRect();
+      this.liveTracker?.recordCalibrationSample(rect.left + rect.width / 2, rect.top + rect.height / 2);
+      step += 1;
+      if (step >= points.length) {
+        overlay.remove();
+        return;
+      }
+      dot.style.left = points[step].left;
+      dot.style.top = points[step].top;
+      instructions.textContent = `Look at the glowing dot and click it (${step + 1}/5: ${points[step].label})`;
+    });
+
+    overlay.appendChild(dot);
+    document.body.appendChild(overlay);
+  }
+
   private toggleBoardHeatmap(): void {
-    const boardContainer = document.getElementById('review-board');
-    if (!boardContainer || !this.gazeHeatmap) return;
+    if (!this.gazeHeatmap) return;
+    const toggleText = document.getElementById('heatmap-toggle-text');
+    const history = this.latestSnapshot?.gazeHistory ?? [];
+
+    if (!this.isHeatmapActive && history.length === 0) {
+      const statusEl = document.getElementById('gaze-status-text');
+      if (statusEl) statusEl.textContent = 'No live gaze data yet — enable consent and start live tracking first.';
+      return;
+    }
 
     this.isHeatmapActive = !this.isHeatmapActive;
-    const toggleText = document.getElementById('heatmap-toggle-text');
-
     if (this.isHeatmapActive) {
-      if (toggleText) toggleText.innerText = 'Hide Heatmap Overlay';
-      const rect = boardContainer.getBoundingClientRect();
-      const cellW = rect.width / 8;
-      const cellH = rect.height / 8;
-
-      // Synthesize realistic gaze coordinates centered on d4, d5, e4, e5, f7
-      const simulatedPoints: GazePoint[] = [];
-      const now = Date.now();
-      const centerCoords = [
-        { col: 3, row: 3, count: 40 }, // d5
-        { col: 4, row: 3, count: 45 }, // e5
-        { col: 3, row: 4, count: 35 }, // d4
-        { col: 4, row: 4, count: 50 }, // e4
-        { col: 5, row: 1, count: 25 }, // f7
-        { col: 2, row: 2, count: 18 }, // c6
-        { col: 6, row: 7, count: 12 }, // g1
-      ];
-
-      centerCoords.forEach(({ col, row, count }) => {
-        for (let i = 0; i < count; i++) {
-          const jitterX = (Math.random() - 0.5) * cellW * 0.8;
-          const jitterY = (Math.random() - 0.5) * cellH * 0.8;
-          simulatedPoints.push({
-            x: rect.left + (col + 0.5) * cellW + jitterX,
-            y: rect.top + (row + 0.5) * cellH + jitterY,
-            timestamp: now + i * 20,
-          });
-        }
-      });
-
-      this.gazeHeatmap.render(simulatedPoints);
+      if (toggleText) toggleText.textContent = 'Hide Live Heatmap';
+      this.gazeHeatmap.render(history);
     } else {
-      if (toggleText) toggleText.innerText = 'Show Heatmap Overlay on Board';
+      if (toggleText) toggleText.textContent = 'Show Live Heatmap';
       this.gazeHeatmap.clear();
     }
   }

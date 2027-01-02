@@ -1,6 +1,8 @@
 /* Shared browser token refresh for pages that use direct fetch calls. */
 (function () {
-  const API_BASE = 'http://localhost:8000';
+  const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') && window.location.port === '3000'
+    ? `http://${window.location.hostname}:8000`
+    : '';
   let refreshInFlight = null;
 
   function read(key) { return localStorage.getItem(key) || sessionStorage.getItem(key); }
@@ -22,7 +24,7 @@
     if (refreshInFlight) return refreshInFlight;
     const refreshToken = read('refresh_token');
     if (!refreshToken) return false;
-    refreshInFlight = fetch(`${API_BASE}/auth/refresh`, {
+    refreshInFlight = fetch(`${API_BASE}/api/auth/refresh`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ refresh_token: refreshToken })
     }).then(async response => {

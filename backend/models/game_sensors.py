@@ -32,8 +32,8 @@ class GameSensorRecord(Base):
     __tablename__ = "game_sensors"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
-    game_id: Mapped[str] = mapped_column(
-        String(64),
+    game_id: Mapped[int] = mapped_column(
+        Integer,
         ForeignKey("games.id", ondelete="CASCADE"),
         nullable=False,
         index=True,
