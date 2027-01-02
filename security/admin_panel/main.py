@@ -23,6 +23,14 @@ from security.admin_panel.auth import (
     create_admin_token, require_ip_whitelist,
     require_admin_auth
 )
+from security.admin_panel.totp import (
+    build_otpauth_uri,
+    check_login_lockout,
+    clear_failed_logins,
+    record_failed_login,
+    verify_and_consume_backup_code,
+    verify_totp,
+)
 from security.admin_panel.routers import logs, banned, metrics, forensics
 from security.admin_panel.routers import crypto_performance, crypto_tickets, simulations
 from security.anomaly.anomaly_logger import AnomalyLogger
@@ -105,6 +113,28 @@ if os.path.exists(admin_dir):
 class LoginRequest(BaseModel):
     username: str
     password: str
+    totp_code: str | None = None
+    backup_code: str | None = None
+
+
+def _totp_enabled() -> bool:
+    return os.getenv("ADMIN_TOTP_ENABLED", "false").strip().lower() == "true"
+
+
+def _load_backup_code_hashes() -> set[str]:
+    raw = os.getenv("ADMIN_BACKUP_CODES_SHA256", "")
+    return {h.strip().lower() for h in raw.split(",") if h.strip()}
+
+
+_runtime_backup_hashes: set[str] | None = None
+
+
+def _get_backup_hashes() -> set[str]:
+    global _runtime_backup_hashes
+    env_hashes = _load_backup_code_hashes()
+    if _runtime_backup_hashes is None:
+        _runtime_backup_hashes = set(env_hashes)
+    return _runtime_backup_hashes
 
 
 # --- Core Endpoints ---
@@ -138,17 +168,55 @@ async def admin_login(
                    your password.
     Phase: 9 | Sprint: 9-1
     """
+    # Brute-force lockout check
+    lock_remaining = check_login_lockout(ip)
+    if lock_remaining > 0:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Too many failed login attempts. Try again in {lock_remaining}s.",
+        )
+
+    max_attempts = int(os.getenv("ADMIN_MAX_LOGIN_ATTEMPTS", "5"))
+    lockout_seconds = float(os.getenv("ADMIN_LOCKOUT_SECONDS", "300"))
+
     # Check credentials
     valid_usernames = {ADMIN_USERNAME.lower(), "admin@caissaminds.com", "admin"}
     if req.username.strip().lower() not in valid_usernames or req.password != ADMIN_PASSWORD:
+        locked = record_failed_login(ip, max_attempts=max_attempts, lockout_seconds=lockout_seconds)
         _anomaly_logger.log_event(
             event_type="ADMIN_LOGIN_FAILED",
             source_ip=ip,
             severity="HIGH",
-            details={"username": req.username, "reason": "bad_credentials"}
+            details={"username": req.username, "reason": "bad_credentials", "locked_out": locked}
         )
+        if locked:
+            raise HTTPException(status_code=429, detail="Account temporarily locked due to failed logins.")
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
+    # Optional TOTP 2FA verification (enforced when ADMIN_TOTP_ENABLED=true)
+    if _totp_enabled():
+        secret = os.getenv("ADMIN_TOTP_SECRET", "").strip()
+        if not secret:
+            raise HTTPException(status_code=503, detail="Admin TOTP is enabled but ADMIN_TOTP_SECRET is unset.")
+        totp_ok = verify_totp(secret, req.totp_code) if req.totp_code else False
+        backup_ok = (
+            verify_and_consume_backup_code(req.backup_code, _get_backup_hashes())
+            if (not totp_ok and req.backup_code)
+            else False
+        )
+        if not (totp_ok or backup_ok):
+            locked = record_failed_login(ip, max_attempts=max_attempts, lockout_seconds=lockout_seconds)
+            _anomaly_logger.log_event(
+                event_type="ADMIN_TOTP_FAILED",
+                source_ip=ip,
+                severity="HIGH",
+                details={"username": req.username, "reason": "invalid_or_replayed_2fa", "locked_out": locked}
+            )
+            if locked:
+                raise HTTPException(status_code=429, detail="Account temporarily locked due to failed 2FA attempts.")
+            raise HTTPException(status_code=401, detail="Invalid or replayed 2FA code")
+
+    clear_failed_logins(ip)
     # Success — create JWT
     token = create_admin_token(req.username)
     _anomaly_logger.log_event(
@@ -162,6 +230,28 @@ async def admin_login(
         "token_type": "bearer",
         "username": req.username
     }
+@app.get("/admin/totp/setup")
+async def totp_setup(
+    ip: str = Depends(require_ip_whitelist),
+    payload: dict = Depends(require_admin_auth),
+):
+    """Returns Google Authenticator otpauth:// URI when ADMIN_TOTP_ENABLED=true."""
+    if not _totp_enabled():
+        raise HTTPException(status_code=404, detail="Admin TOTP 2FA is not enabled.")
+    secret = os.getenv("ADMIN_TOTP_SECRET", "").strip()
+    if not secret:
+        raise HTTPException(status_code=503, detail="ADMIN_TOTP_SECRET is not configured.")
+    account = str(payload.get("sub") or ADMIN_USERNAME)
+    return {
+        "issuer": "CaissaMinds-Admin",
+        "account": account,
+        "otpauth_uri": build_otpauth_uri(secret, account),
+        "algorithm": "SHA1",
+        "digits": 6,
+        "period": 30,
+    }
+
+
 @app.get("/admin/whoami")
 async def whoami(
     payload: dict = Depends(require_admin_auth)

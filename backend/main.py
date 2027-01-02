@@ -167,8 +167,16 @@ def create_app() -> FastAPI:
         Phase: 9-security
         """
         request_started = time.perf_counter()
+        peer_ip = request.client.host if request.client else "unknown"
+        trusted_proxies = {
+            p.strip() for p in os.getenv("TRUSTED_PROXIES", "").split(",") if p.strip()
+        }
         forwarded = request.headers.get("X-Forwarded-For")
-        client_ip = forwarded.split(",")[0].strip() if forwarded else (request.client.host if request.client else "unknown")
+        client_ip = (
+            forwarded.split(",")[0].strip()
+            if (forwarded and peer_ip in trusted_proxies)
+            else peer_ip
+        )
 
         try:
             from backend.database.redis_client import ip_ban_cache_add, ip_ban_cache_contains
@@ -203,8 +211,13 @@ def create_app() -> FastAPI:
                     status_code=403,
                     content={"detail": f"Access denied: IP {client_ip} has been blocked by CaissaMinds security firewall."}
                 )
-        except Exception:
-            pass
+        except Exception as exc:
+            logger.error("FIREWALL_CHECK_ERROR ip=%s path=%s err=%s", client_ip, request.url.path, exc)
+            if os.getenv("FIREWALL_FAIL_CLOSED", "false").strip().lower() == "true":
+                return JSONResponse(
+                    status_code=503,
+                    content={"detail": "Security firewall temporarily unavailable."},
+                )
 
         return await call_next(request)
 

@@ -15,6 +15,7 @@ Phase: 3 | Sprint: 9-security | Author: Antigravity
 
 from __future__ import annotations
 
+import asyncio
 import logging
 import os
 import threading
@@ -140,6 +141,16 @@ def verify_password(plain_password: str, hashed_password: str) -> bool:
     Phase: 3 | Sprint: 9 | Author: Cursor
     """
     return pwd_context.verify(plain_password, hashed_password)
+
+
+async def async_hash_password(plain_password: str) -> str:
+    """Runs password hashing off the asyncio event loop."""
+    return await asyncio.to_thread(hash_password, plain_password)
+
+
+async def async_verify_password(plain_password: str, hashed_password: str) -> bool:
+    """Runs password verification off the asyncio event loop."""
+    return await asyncio.to_thread(verify_password, plain_password, hashed_password)
 
 
 def create_access_token(user_id: int) -> str:
