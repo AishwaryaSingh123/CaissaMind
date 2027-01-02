@@ -643,7 +643,9 @@ def get_nn_eval_endpoint(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=f"Invalid FEN: {exc}") from exc
 
-    cache_key = f"fen_eval:nn:{_canonical_fen_key(fen)}"
+    nn_backend = os.getenv("NN_BACKEND", "onnx").strip().lower()
+    model_id = os.getenv("CM_CMW_PATH", "") if nn_backend == "cpp" else os.getenv("NN_MODEL_PATH", "")
+    cache_key = f"fen_eval:nn:{nn_backend}:{os.path.basename(model_id)}:{_canonical_fen_key(fen)}"
     cached_nn = cache_get_json(cache_key)
     if isinstance(cached_nn, dict):
         return cached_nn

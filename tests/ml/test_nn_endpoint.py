@@ -12,9 +12,19 @@ os.environ.setdefault("ADMIN_JWT_SECRET", "test-only-fake-admin-jwt-secret")
 os.environ.setdefault("SKIP_MONGO_STARTUP", "true")
 
 import chess
+import pytest
 from fastapi.testclient import TestClient
 
+from backend.database import redis_client
 from backend.main import create_app
+
+
+@pytest.fixture(autouse=True)
+def _reset_nn_cache(monkeypatch):
+    monkeypatch.delenv("REDIS_URL", raising=False)
+    redis_client.reset_redis_client_for_tests(None)
+    yield
+    redis_client.reset_redis_client_for_tests(None)
 
 
 def _client() -> TestClient:
