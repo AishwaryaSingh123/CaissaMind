@@ -1,0 +1,58 @@
+name: CI Wave 6 (Omnichannel Bots, Voice & Companion Daemon)
+
+on:
+  push:
+    branches:
+      - main
+      - "wave6/**"
+      - "wave*/**"
+    paths:
+      - "backend/routers/comms.py"
+      - "backend/services/omnichannel_service.py"
+      - "backend/services/live_game_daemon.py"
+      - "backend/services/voice_service.py"
+      - "scripts/live_companion_daemon.py"
+      - "tests/phase3/test_wave6_comms_daemon.py"
+      - ".github/workflows/ci-wave6.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "backend/routers/comms.py"
+      - "backend/services/omnichannel_service.py"
+      - "backend/services/live_game_daemon.py"
+      - "backend/services/voice_service.py"
+      - "scripts/live_companion_daemon.py"
+      - "tests/phase3/test_wave6_comms_daemon.py"
+      - ".github/workflows/ci-wave6.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  omnichannel-and-daemon-tests:
+    name: Webhooks, Ed25519, Guest Mode, Daemon & Voice Tests
+    runs-on: ubuntu-latest
+    env:
+      JWT_SECRET: ci-only-fake-jwt-secret-wave6
+      ADMIN_USERNAME: ci-admin
+      ADMIN_PASSWORD: ci-only-fake-admin-password
+      ADMIN_JWT_SECRET: ci-only-fake-admin-jwt-secret
+      PREMIUM_MODE: "false"
+      SKIP_MONGO_STARTUP: "true"
+      PYTHONPATH: ${{ github.workspace }}
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - run: |
+          python -m pip install --upgrade pip
+          pip install -r backend/requirements.txt -r security/admin_panel/requirements.txt
+      - run: |
+          pytest tests/phase3/test_wave6_comms_daemon.py -v --tb=short
+      - run: |
+          python -m py_compile scripts/live_companion_daemon.py

@@ -31,7 +31,7 @@ from backend.database import init_mongo_indexes, init_postgres
 from backend.limiter import limiter
 from backend.metrics import is_metrics_enabled, record_request, render_prometheus
 from backend.middleware.llm_input_guard import LLMInputGuardMiddleware
-from backend.routers import analysis, auth, coaching, face_scores, games, puzzles, rooms, support_tickets
+from backend.routers import analysis, auth, coaching, comms, face_scores, games, puzzles, rooms, support_tickets
 
 load_dotenv()
 
@@ -231,6 +231,7 @@ def create_app() -> FastAPI:
         application.include_router(face_scores.router, prefix=prefix)
         application.include_router(coaching.router, prefix=prefix)
         application.include_router(support_tickets.router, prefix=prefix)
+        application.include_router(comms.router, prefix=prefix)
 
     # â”€â”€ Startup â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
     @application.get("/health")
