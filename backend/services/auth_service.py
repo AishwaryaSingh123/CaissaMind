@@ -51,32 +51,31 @@ ACCESS_TOKEN_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
 REFRESH_TOKEN_DAYS = int(os.getenv("REFRESH_TOKEN_EXPIRE_DAYS", "7"))
 
 # ---------------------------------------------------------------------------
-# JTI Revocation Store (in-memory; use Redis in production for multi-process)
+# JTI Revocation Store (Redis with TTL when REDIS_URL is set; TTL in-mem fallback)
 # ---------------------------------------------------------------------------
-_revoked_jtis: set[str] = set()
-_revocation_lock = threading.Lock()
+from backend.database.redis_client import is_key_revoked, revoke_key_with_ttl
+
+_REVOKED_JTI_PREFIX = "jwt:revoked:"
+_DEFAULT_JTI_TTL_SECONDS = max(60, ACCESS_TOKEN_MINUTES * 60)
 
 
-def revoke_jti(jti: str) -> None:
+def revoke_jti(jti: str, ttl_seconds: int | None = None) -> None:
     """
-    TECHNICAL: Adds a JTI to the in-memory revocation set.
-               Revoked tokens are rejected by decode_token even if
-               they are otherwise cryptographically valid.
-    PLAIN ENGLISH: Marks a token as no longer valid (used for logout).
-    Phase: 9-security
+    TECHNICAL: Stores a revoked JTI key with bounded TTL in Redis (or TTL-pruned
+               in-memory fallback when Redis is unset/offline).
+    PLAIN ENGLISH: Marks a token as logged out without leaking memory forever.
     """
-    with _revocation_lock:
-        _revoked_jtis.add(jti)
-    logger.info("TOKEN_REVOKED jti=%s", jti)
+    ttl = max(1, int(ttl_seconds if ttl_seconds is not None else _DEFAULT_JTI_TTL_SECONDS))
+    revoke_key_with_ttl(f"{_REVOKED_JTI_PREFIX}{jti}", ttl)
+    logger.info("TOKEN_REVOKED jti=%s ttl=%ss", jti, ttl)
 
 
 def is_jti_revoked(jti: str) -> bool:
     """
-    TECHNICAL: Returns True if the JTI has been added to the revocation set.
+    TECHNICAL: Returns True if the JTI revocation key is still active (unexpired).
     PLAIN ENGLISH: Checks if a token has been invalidated.
-    Phase: 9-security
     """
-    return jti in _revoked_jtis
+    return is_key_revoked(f"{_REVOKED_JTI_PREFIX}{jti}")
 
 
 # ---------------------------------------------------------------------------

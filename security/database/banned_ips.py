@@ -78,6 +78,11 @@ class BannedIPStore:
                      datetime.now(timezone.utc).isoformat(), banned_by)
                 )
                 conn.commit()
+            try:
+                from backend.database.redis_client import ip_ban_cache_add
+                ip_ban_cache_add(ip_address)
+            except Exception:
+                pass
             return True
         except sqlite3.IntegrityError:
             return False
@@ -93,7 +98,14 @@ class BannedIPStore:
                 (ip_address,)
             )
             conn.commit()
-            return cursor.rowcount > 0
+            removed = cursor.rowcount > 0
+        if removed:
+            try:
+                from backend.database.redis_client import ip_ban_cache_remove
+                ip_ban_cache_remove(ip_address)
+            except Exception:
+                pass
+        return removed
 
     def is_banned(self, ip_address: str) -> bool:
         """

@@ -60,6 +60,7 @@ def init_postgres() -> None:
     TECHNICAL: Creates SQLAlchemy tables from registered models if missing.
     PLAIN ENGLISH: Builds PostgreSQL tables when the application starts.
     """
+    from backend.models import face_score as _face_score  # noqa: F401
     from backend.models import game as _game  # noqa: F401
     from backend.models import user as _user  # noqa: F401
 

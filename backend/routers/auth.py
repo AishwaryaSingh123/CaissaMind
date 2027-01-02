@@ -15,6 +15,7 @@ Phase: 3 | Sprint: 9-security | Author: Antigravity
 from __future__ import annotations
 
 import logging
+from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials
@@ -180,7 +181,10 @@ def logout_user(
         try:
             token_data = decode_token(credentials.credentials)
             if token_data.jti:
-                revoke_jti(token_data.jti)
+                remaining_ttl: int | None = None
+                if token_data.exp:
+                    remaining_ttl = max(1, int(token_data.exp - datetime.now(timezone.utc).timestamp()))
+                revoke_jti(token_data.jti, ttl_seconds=remaining_ttl)
         except HTTPException:
             pass  # Token already invalid — treat as logged out
     logger.info("LOGOUT user_id=%s", current_user.id)
