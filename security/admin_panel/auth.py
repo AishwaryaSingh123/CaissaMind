@@ -36,19 +36,23 @@ JWT_EXPIRY_HOURS = int(os.getenv("ADMIN_JWT_EXPIRY_HOURS", "8"))
 security_scheme = HTTPBearer(auto_error=False)
 
 
+def _trusted_proxies() -> set[str]:
+    raw = os.getenv("TRUSTED_PROXIES", "")
+    return {item.strip() for item in raw.split(",") if item.strip()}
+
+
 def get_client_ip(request: Request) -> str:
     """
-    TECHNICAL: Extracts client IP from X-Forwarded-For header
-               (reverse proxy) or falls back to request.client.host.
-    PLAIN ENGLISH: Figures out the real IP of the visitor.
-    Phase: 9 | Sprint: 9-1
+    TECHNICAL: Uses socket peer IP directly unless the peer is explicitly listed
+               in TRUSTED_PROXIES, in which case X-Forwarded-For is honoured.
+    PLAIN ENGLISH: Figures out the real visitor IP without letting attackers
+                   spoof X-Forwarded-For to bypass IP whitelisting.
     """
+    peer_ip = request.client.host if request.client else "unknown"
     forwarded = request.headers.get("X-Forwarded-For")
-    if forwarded:
+    if forwarded and peer_ip in _trusted_proxies():
         return forwarded.split(",")[0].strip()
-    if request.client:
-        return request.client.host
-    return "unknown"
+    return peer_ip
 
 
 async def require_ip_whitelist(request: Request) -> str:
